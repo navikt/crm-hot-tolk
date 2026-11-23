@@ -398,10 +398,6 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     syncRecordState() {
-        console.log('ServiceAppointment wire data loaded:', {
-            recordId: this.effectiveRecordId,
-            fields: this.recordData?.fields
-        });
 
         this.hasCancellationDetails = CANCELLATION_FIELDS.some((fieldName) => {
             const value = this.getFieldValue(fieldName);
