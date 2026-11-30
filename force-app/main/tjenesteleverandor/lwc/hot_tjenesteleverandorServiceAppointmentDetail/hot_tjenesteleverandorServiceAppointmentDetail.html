@@ -113,6 +113,18 @@
             </template>
         </dialog>
 
+        <template lwc:if={hasRecordData}>
+            <c-hot_service-provider-s-a-highlight-panel
+                appointment-number={appointmentNumber}
+                account-name={accountName}
+                subject={freelanceSubject}
+                provider-status={providerStatusLabel}
+                work-type-name={workTypeName}
+                assignment-type={assignmentType}
+                service-territory={serviceTerritory}
+            ></c-hot_service-provider-s-a-highlight-panel>
+        </template>
+
         <header class="slds-assistive-text">
             <h1 class="slds-text-heading_large">Oppdragsdetaljer</h1>
             <p class="slds-text-body_regular slds-text-color_weak">Informasjonen er skrivebeskyttet.</p>

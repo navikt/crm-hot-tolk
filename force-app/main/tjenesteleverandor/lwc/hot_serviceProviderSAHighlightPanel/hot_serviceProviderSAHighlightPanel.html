@@ -1,0 +1,39 @@
+<template>
+    <section class="highlight-panel" aria-label="Oppdragsoversikt">
+        <div class="panel-heading">
+            <lightning-icon
+                class="appointment-icon"
+                icon-name="utility:event"
+                size="medium"
+                variant="inverse"
+                alternative-text=""
+                aria-hidden="true"
+            ></lightning-icon>
+            <h2 class="appointment-number"><span class="slds-assistive-text">Oppdrag </span>{appointmentNumber}</h2>
+            <div class="appointment-summary">
+                <p lwc:if={accountName} class="account-name">{accountName}</p>
+                <div class="appointment-info">
+                    <p class="subject">{subject}</p>
+                    <dl class="panel-details">
+                        <div class="detail">
+                            <dt class="slds-assistive-text">Status hos tjenesteleverandør</dt>
+                            <dd><span aria-hidden="true">/</span>{providerStatus}</dd>
+                        </div>
+                        <div class="detail">
+                            <dt class="slds-assistive-text">Arbeidstype</dt>
+                            <dd><span aria-hidden="true">/</span>{workTypeName}</dd>
+                        </div>
+                        <div class="detail">
+                            <dt class="slds-assistive-text">Oppdragstype</dt>
+                            <dd><span aria-hidden="true">/</span>{assignmentType}</dd>
+                        </div>
+                        <div class="detail">
+                            <dt class="slds-assistive-text">Tolketjeneste</dt>
+                            <dd><span aria-hidden="true">/</span>{serviceTerritory}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </section>
+</template>

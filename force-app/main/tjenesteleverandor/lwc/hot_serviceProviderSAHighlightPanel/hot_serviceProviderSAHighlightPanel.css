@@ -1,0 +1,81 @@
+@import 'c/hot_sharedFonts';
+:host {
+    display: block;
+    margin-bottom: 1.5rem;
+}
+
+.highlight-panel {
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background: #5468f0;
+    color: #ffffff;
+    font-family: inherit;
+    line-height: 1.5rem;
+    overflow-wrap: anywhere;
+}
+
+.panel-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.875rem;
+    min-height: 5.5rem;
+    padding: 0.5rem 1rem;
+}
+
+.appointment-icon {
+    flex-shrink: 0;
+}
+
+.appointment-number {
+    margin: 0;
+    color: inherit;
+    font-size: 1.5rem;
+    font-weight: normal;
+    line-height: 1.5rem;
+}
+
+.appointment-summary {
+    min-width: 0;
+}
+
+.account-name {
+    margin: 0 0 0.25rem;
+    font-size: 1.25rem;
+}
+
+.subject {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.appointment-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.25em;
+}
+
+.panel-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 0.25em;
+    margin: 0;
+    padding: 0;
+}
+
+.detail dd {
+    display: flex;
+    align-items: baseline;
+    gap: 0.25em;
+    margin: 0;
+    font-size: 1rem;
+}
+
+@media (max-width: 37.5rem) {
+    .panel-heading {
+        gap: 0.75rem 1rem;
+        padding: 1rem;
+    }
+}

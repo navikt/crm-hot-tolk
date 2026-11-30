@@ -46,6 +46,7 @@ function emitRecord(fieldOverrides = {}) {
         apiName: 'ServiceAppointment',
         fields: {
             AppointmentNumber: { value: 'SA-482649' },
+            Account: { value: { fields: { Name: { value: 'Testkonto' } } } },
             HOT_FreelanceSubject__c: { value: 'Testing' },
             HOT_Information__c: { value: '1TS, SO3 -' },
             HOT_WorkTypeName__c: { value: 'TS - Tegnspråk' },
@@ -122,6 +123,25 @@ describe('c-hot-tjenesteleverandor-service-appointment-detail', () => {
         emitRecord();
         await flushPromises();
         expect(element.shadowRoot.textContent).toContain('SA-482649');
+    });
+
+    it('shows the highlight panel above the detail header only after the appointment loads', async () => {
+        const element = createComponent();
+        const selector = 'c-hot_service-provider-s-a-highlight-panel';
+        expect(element.shadowRoot.querySelector(selector)).toBeNull();
+
+        emitRecord();
+        await flushPromises();
+
+        const panel = element.shadowRoot.querySelector(selector);
+        expect(panel.appointmentNumber).toBe('SA-482649');
+        expect(panel.accountName).toBe('Testkonto');
+        expect(panel.subject).toBe('Testing');
+        expect(panel.providerStatus).toBe('Transferred');
+        expect(panel.workTypeName).toBe('TS - Tegnspråk');
+        expect(panel.assignmentType).toBe('Dagligliv');
+        expect(panel.serviceTerritory).toBe('Troms og Finnmark');
+        expect(panel.nextElementSibling.tagName).toBe('HEADER');
     });
 
     it('renders custom wire-driven appointment detail sections', async () => {
