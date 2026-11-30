@@ -14,7 +14,16 @@ public without sharing class HOT_EventHandler extends MyTriggers {
         for (Event event : (List<Event>) records) {
             userIds.add(event.OwnerId);
         }
-        Map<Id, User> userMap = new Map<Id, User>([SELECT Id, CRM_UserProfileName__c FROM User WHERE Id IN :userIds AND (CRM_UserProfileName__c = 'HOT Tolk Ansatt' OR CRM_UserProfileName__c = 'HOT Tolk Formidler')]);
+        Map<Id, User> userMap = new Map<Id, User>(
+            [
+                SELECT Id, CRM_UserProfileName__c
+                FROM User
+                WHERE
+                    Id IN :userIds
+                    AND (CRM_UserProfileName__c = 'HOT Tolk Ansatt'
+                    OR CRM_UserProfileName__c = 'HOT Tolk Formidler')
+            ]
+        );
 
         for (Event event : (List<Event>) records) {
             Boolean userWithProfileExists = userMap.containsKey(event.OwnerId);
@@ -25,10 +34,7 @@ public without sharing class HOT_EventHandler extends MyTriggers {
             ) {
                 serviceAppointmentEvents.add(event);
                 serviceAppointmentIds.add(event.WhatId);
-            } else if (
-                userWithProfileExists &&
-                event.WhatId == null
-            ) {
+            } else if (userWithProfileExists && event.WhatId == null) {
                 resourceAbsenceEvents.add(event);
             }
         }
@@ -87,8 +93,8 @@ public without sharing class HOT_EventHandler extends MyTriggers {
     }
 
     private static void setDefaultValuesRA(List<Event> events) {
-         for (Event event : events) {
-            if (event.ShowAs == 'Busy') {
+        for (Event event : events) {
+            if (event.ShowAs == 'Busy' || event.ShowAs == 'OutOfOffice') {
                 event.Type = 'Outlook Absence';
             }
         }
