@@ -1,0 +1,52 @@
+:host {
+    display: block;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.snowfall {
+    position: absolute;
+    inset: 0;
+}
+
+.snowflake {
+    position: absolute;
+    top: -0.5rem;
+    left: var(--left);
+    width: var(--size);
+    height: calc(100% + 1rem);
+    animation: snowfall 5s linear both;
+    animation-delay: var(--delay);
+}
+
+.snowflake::before {
+    content: '';
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: #ffffff;
+    opacity: 0.7;
+}
+
+@keyframes snowfall {
+    from {
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        transform: translate3d(var(--drift), 100%, 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :host {
+        display: none;
+    }
+
+    .snowflake {
+        animation: none;
+    }
+}
