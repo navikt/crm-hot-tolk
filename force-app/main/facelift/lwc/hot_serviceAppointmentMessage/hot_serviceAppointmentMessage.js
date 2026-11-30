@@ -38,7 +38,6 @@ export default class Hot_serviceAppointmentMessage extends LightningElement {
         }
         if (error) {
             console.error('Kunne ikke hente beskjeder til oppdraget', error);
-            this.errorMessage = 'Kunne ikke hente beskjeder til oppdraget. Prøv igjen senere.';
             this.messages = [];
         } else if (data) {
             this.messages = data.map((message, index) => ({
