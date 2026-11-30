@@ -18,7 +18,7 @@
     left: var(--left);
     width: var(--size);
     height: calc(100% + 1rem);
-    animation: snowfall 5s linear both;
+    animation: snowfall var(--duration, 5s) linear both;
     animation-delay: var(--delay);
 }
 
@@ -29,7 +29,7 @@
     height: var(--size);
     border-radius: 50%;
     background: #ffffff;
-    opacity: 0.7;
+    opacity: var(--opacity, 0.7);
 }
 
 @keyframes snowfall {
