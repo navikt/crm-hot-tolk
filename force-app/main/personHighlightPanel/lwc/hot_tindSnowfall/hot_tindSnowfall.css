@@ -2,6 +2,8 @@
     display: block;
     position: absolute;
     inset: 0;
+    /* Group animated flakes below the later positioned content without trapping its dialogs. */
+    z-index: 0;
     border-radius: inherit;
     overflow: hidden;
     pointer-events: none;
