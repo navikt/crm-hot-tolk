@@ -1,7 +1,6 @@
 .highlightPanel,
 .highlightPanelConfidential {
     position: relative;
-    z-index: 1;
     line-height: 1.5rem;
     width: 100%;
 }
@@ -99,7 +98,6 @@
 
 .panelBackground {
     position: relative;
-    isolation: isolate;
     background-color: var(--primaryBackgroundColor, #0056b4);
     border-radius: 0.25rem;
 }
