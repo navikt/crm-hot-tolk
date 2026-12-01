@@ -112,8 +112,8 @@ export default class Hot_tjenesteleverandorUserInfo extends LightningElement {
                 selectedRegions: this.regionOptions.filter((region) => region.selected).map((region) => region.value)
             });
             this.savedRegionValues = submittedRegionValues;
-            this.showSaveSuccess = this.selectedRegionValues === submittedRegionValues;
             await refreshApex(this.wiredServiceResourceResult);
+            this.showSaveSuccess = this.selectedRegionValues === submittedRegionValues;
         } catch (error) {
             this.saveError = error.body?.message || 'Kunne ikke lagre regionvalgene.';
         } finally {

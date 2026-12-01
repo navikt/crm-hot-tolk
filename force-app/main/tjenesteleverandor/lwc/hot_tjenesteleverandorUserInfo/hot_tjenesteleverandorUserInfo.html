@@ -19,7 +19,7 @@
                                 <template for:each={leftRegionOptions} for:item="region">
                                     <div key={region.value} class="region-option">
                                         <c-checkbox
-                                            default-val={region.selected}
+                                            default-value={region.selected}
                                             data-value={region.value}
                                             oncheckboxclick={handleRegionSelectionChange}
                                             label={region.label}
