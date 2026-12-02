@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
-    <label>Endret av</label>
+    <label>Alternativt mobilnummer endret av</label>
     <name>HOT_MobilePhoneOverrideBy__c</name>
 </CustomFieldTranslation>
