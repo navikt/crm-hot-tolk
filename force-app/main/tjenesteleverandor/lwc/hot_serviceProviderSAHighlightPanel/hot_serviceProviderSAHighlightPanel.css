@@ -27,6 +27,44 @@
     flex-shrink: 0;
 }
 
+.panel-actions {
+    display: flex;
+    padding: 0.5rem;
+}
+
+.panel-actions .slds-button {
+    min-width: 0;
+    min-height: 2.75rem;
+    margin-left: 0;
+    padding: 0.375rem 1rem;
+    border-radius: 0;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+}
+
+.panel-actions .slds-button + .slds-button {
+    margin-left: -1px;
+}
+
+.panel-actions .slds-button:first-child {
+    border-top-left-radius: 999px;
+    border-bottom-left-radius: 999px;
+}
+
+.panel-actions .slds-button:last-child {
+    border-top-right-radius: 999px;
+    border-bottom-right-radius: 999px;
+}
+
+.panel-actions .slds-button:focus {
+    z-index: 1;
+}
+
+.panel-actions .slds-button:hover:not(:disabled) {
+    background-color: #ffffff;
+    color: #5468f0;
+}
+
 .appointment-number {
     margin: 0;
     color: inherit;
@@ -39,21 +77,13 @@
     min-width: 0;
 }
 
-.account-name {
-    margin: 0 0 0.25rem;
-    font-size: 1.25rem;
-}
-
-.subject {
-    margin: 0;
-    font-size: 1rem;
-}
-
-.appointment-info {
+.summary-title {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0 0.25em;
+    margin: 0;
+    font-size: 1.25rem;
 }
 
 .panel-details {
@@ -70,7 +100,7 @@
     align-items: baseline;
     gap: 0.25em;
     margin: 0;
-    font-size: 1rem;
+    font-size: 1.125rem;
 }
 
 @media (max-width: 37.5rem) {

@@ -11,29 +11,49 @@
             ></lightning-icon>
             <h2 class="appointment-number"><span class="slds-assistive-text">Oppdrag </span>{appointmentNumber}</h2>
             <div class="appointment-summary">
-                <p lwc:if={accountName} class="account-name">{accountName}</p>
-                <div class="appointment-info">
-                    <p class="subject">{subject}</p>
-                    <dl class="panel-details">
-                        <div class="detail">
-                            <dt class="slds-assistive-text">Status hos tjenesteleverandør</dt>
-                            <dd><span aria-hidden="true">/</span>{providerStatus}</dd>
+                <p class="summary-title">
+                    <span lwc:if={accountName} class="account-name">Bruker: {accountName}</span>
+                    <span lwc:if={showTitleSeparator} aria-hidden="true">/</span>
+                    <span lwc:if={subject} class="subject">Tema: {subject}</span>
+                </p>
+                <dl class="panel-details">
+                    <template for:each={inlineDetails} for:item="detail">
+                        <div key={detail.id} class="detail">
+                            <dt class="slds-assistive-text">{detail.label}</dt>
+                            <dd>
+                                <span lwc:if={detail.showSeparator} aria-hidden="true">/</span>
+                                <template lwc:if={detail.isDateTime}>
+                                    <lightning-formatted-date-time
+                                        lwc:if={detail.value}
+                                        value={detail.value}
+                                        year="numeric"
+                                        month="2-digit"
+                                        day="2-digit"
+                                        hour="2-digit"
+                                        minute="2-digit"
+                                    ></lightning-formatted-date-time>
+                                    <template lwc:else>—</template>
+                                </template>
+                                <template lwc:else>{detail.value}</template>
+                            </dd>
                         </div>
-                        <div class="detail">
-                            <dt class="slds-assistive-text">Arbeidstype</dt>
-                            <dd><span aria-hidden="true">/</span>{workTypeName}</dd>
-                        </div>
-                        <div class="detail">
-                            <dt class="slds-assistive-text">Oppdragstype</dt>
-                            <dd><span aria-hidden="true">/</span>{assignmentType}</dd>
-                        </div>
-                        <div class="detail">
-                            <dt class="slds-assistive-text">Tolketjeneste</dt>
-                            <dd><span aria-hidden="true">/</span>{serviceTerritory}</dd>
-                        </div>
-                    </dl>
-                </div>
+                    </template>
+                </dl>
             </div>
+        </div>
+        <div lwc:if={hasActions} class="panel-actions" role="group" aria-label="Tolkehandlinger">
+            <template for:each={buttons} for:item="button">
+                <button
+                    key={button.value}
+                    value={button.value}
+                    type="button"
+                    class="slds-button slds-button_inverse"
+                    disabled={button.disabled}
+                    onclick={handleAction}
+                >
+                    {button.label}
+                </button>
+            </template>
         </div>
     </section>
 </template>

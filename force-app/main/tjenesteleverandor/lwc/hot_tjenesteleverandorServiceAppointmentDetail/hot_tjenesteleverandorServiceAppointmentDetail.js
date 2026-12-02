@@ -314,6 +314,20 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         return Boolean(this.recordData);
     }
 
+    get highlightPanelButtons() {
+        return [
+            {
+                label: 'Reserver eller tildel tolk',
+                value: 'assign-or-reserve',
+                show: this.showAssignOrReserveButton
+            },
+            { label: 'Endre tolk', value: 'change-interpreter', show: this.showChangeInterpreterAction },
+            { label: 'Fjern tolk', value: 'remove-interpreter', show: this.showRemoveInterpreterAction }
+        ]
+            .filter((button) => button.show)
+            .map((button) => ({ ...button, disabled: this.areAssignmentActionsDisabled }));
+    }
+
     get appointmentTags() {
         return TAG_DEFINITIONS.filter(({ field }) => this.getFieldValue(field) === true);
     }
@@ -328,6 +342,25 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     get accountName() {
         return this.getFieldValue(ACCOUNT_NAME_FIELD);
+    }
+
+    get highlightPanelDetails() {
+        return [
+            { id: 'status', label: 'Status', value: this.status },
+            { id: 'workType', label: 'Arbeidstype', value: this.workTypeName },
+            {
+                id: 'screenInterpreter',
+                label: 'Skjermtolk',
+                value: this.getFieldValue(HOT_IS_SCREEN_INTERPRETER_NEW_FIELD) === true ? 'Ja' : 'Nei'
+            },
+            {
+                id: 'earliestStartTime',
+                label: 'Tidligst tillatte start',
+                value: this.earliestStartTime,
+                isDateTime: true
+            },
+            { id: 'dueDate', label: 'Frist', value: this.dueDate, isDateTime: true }
+        ];
     }
 
     get freelanceSubject() {
@@ -545,6 +578,20 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
             this.responseFeedback = { type: 'error', message: error?.body?.message || fallbackErrorMessage };
         } finally {
             this.isResponding = false;
+        }
+    }
+
+    handleHighlightPanelAction(event) {
+        switch (event.detail.value) {
+            case 'assign-or-reserve':
+                this.handleAssignOrReserve();
+                break;
+            case 'change-interpreter':
+                this.handleChangeInterpreter();
+                break;
+            case 'remove-interpreter':
+                this.handleRemoveInterpreter();
+                break;
         }
     }
 

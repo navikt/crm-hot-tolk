@@ -11,35 +11,6 @@
                 ></lightning-icon>
                 <span>Tilbake til oppdrag</span>
             </button>
-            <template lwc:if={showAssignOrReserveAction}>
-                <div class="assignment-actions">
-                    <c-button
-                        lwc:if={showAssignOrReserveButton}
-                        button-styling="primary"
-                        button-label="Reserver eller tildel tolk"
-                        disabled={areAssignmentActionsDisabled}
-                        onbuttonclick={handleAssignOrReserve}
-                    ></c-button>
-                    <template lwc:if={showChangeInterpreterAction}>
-                        <c-hot_button
-                            data-id="change-interpreter"
-                            button-styling="primary"
-                            button-label="Endre tolk"
-                            disabled={areAssignmentActionsDisabled}
-                            onbuttonclick={handleChangeInterpreter}
-                        ></c-hot_button>
-                    </template>
-                    <template lwc:if={showRemoveInterpreterAction}>
-                        <c-hot_button
-                            data-id="remove-interpreter"
-                            button-styling="primary"
-                            button-label="Fjern tolk"
-                            disabled={areAssignmentActionsDisabled}
-                            onbuttonclick={handleRemoveInterpreter}
-                        ></c-hot_button>
-                    </template>
-                </div>
-            </template>
         </nav>
 
         <dialog
@@ -118,10 +89,9 @@
                 appointment-number={appointmentNumber}
                 account-name={accountName}
                 subject={freelanceSubject}
-                provider-status={providerStatusLabel}
-                work-type-name={workTypeName}
-                assignment-type={assignmentType}
-                service-territory={serviceTerritory}
+                details={highlightPanelDetails}
+                buttons={highlightPanelButtons}
+                onaction={handleHighlightPanelAction}
             ></c-hot_service-provider-s-a-highlight-panel>
         </template>
 
