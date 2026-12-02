@@ -92,7 +92,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0 0.25em;
+    gap: 0 0.5rem;
     margin: 0;
     padding: 0;
 }
@@ -100,7 +100,7 @@
 .detail dd {
     display: flex;
     align-items: baseline;
-    gap: 0.4em;
+    gap: 0.5rem;
     margin: 0;
     font-size: 1.25rem;
 }

@@ -13,7 +13,7 @@
             <div class="appointment-summary">
                 <p class="summary-title">
                     <span lwc:if={subject} class="subject">{subject}</span>
-                    <span lwc:if={showTitleSeparator} aria-hidden="true">|</span>
+                    <span lwc:if={showTitleSeparator} aria-hidden="true">/</span>
                     <span lwc:if={accountName} class="account-name">{accountName}</span>
                 </p>
                 <dl class="panel-details">
@@ -21,7 +21,7 @@
                         <div key={detail.id} class="detail">
                             <dt class="slds-assistive-text">{detail.label}</dt>
                             <dd>
-                                <span lwc:if={detail.showSeparator} aria-hidden="true">|</span>
+                                <span lwc:if={detail.showSeparator} aria-hidden="true"> / </span>
                                 <template lwc:if={detail.isDateTime}>
                                     <lightning-formatted-date-time
                                         lwc:if={detail.value}
