@@ -43,6 +43,10 @@
                 <behavior>Readonly</behavior>
                 <field>HOT_MobilePhoneOverrideReason__c</field>
             </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>HOT_MobilePhoneOverrideBy__c</field>
+            </layoutItems>
         </layoutColumns>
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>
