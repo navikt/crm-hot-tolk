@@ -20,7 +20,7 @@
     left: var(--left);
     width: var(--size);
     height: calc(100% + 1rem);
-    animation: snowfall var(--duration, 5s) linear both;
+    animation: snowfall var(--duration, 12s) linear both;
     animation-delay: var(--delay);
 }
 
