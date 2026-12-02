@@ -36,11 +36,11 @@
         </layoutColumns>
         <layoutColumns>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>HOT_MobilePhoneOverride__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>HOT_MobilePhoneOverrideReason__c</field>
             </layoutItems>
             <layoutItems>
