@@ -15,10 +15,6 @@ export default class HotServiceProviderSAHighlightPanel extends LightningElement
         this.dispatchEvent(new CustomEvent('action', { detail: { value: event.currentTarget.value } }));
     }
 
-    get showTitleSeparator() {
-        return Boolean(this.accountName && this.subject);
-    }
-
     get inlineDetails() {
         return this.details.map((detail, index) => ({
             ...detail,
