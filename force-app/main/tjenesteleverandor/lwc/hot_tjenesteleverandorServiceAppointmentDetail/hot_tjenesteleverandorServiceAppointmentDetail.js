@@ -346,13 +346,10 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     get highlightPanelDetails() {
         return [
-            { id: 'status', label: 'Status', value: this.status },
             { id: 'workType', label: 'Arbeidstype', value: this.workTypeName },
-            {
-                id: 'screenInterpreter',
-                label: 'Skjermtolk',
-                value: this.getFieldValue(HOT_IS_SCREEN_INTERPRETER_NEW_FIELD) === true ? 'Ja' : 'Nei'
-            },
+            ...(this.getFieldValue(HOT_IS_SCREEN_INTERPRETER_NEW_FIELD) === true
+                ? [{ id: 'screenInterpreter', label: 'Skjermtolk', value: 'Skjermtolk' }]
+                : []),
             {
                 id: 'earliestStartTime',
                 label: 'Tidligst tillatte start',

@@ -7,7 +7,7 @@
 .highlight-panel {
     overflow: hidden;
     border-radius: 0.25rem;
-    background: #5468f0;
+    background: #374082;
     color: #ffffff;
     font-family: inherit;
     line-height: 1.5rem;
@@ -18,7 +18,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem 1.875rem;
+    gap: 0.5rem 1.5rem;
     min-height: 5.5rem;
     padding: 0.5rem 1rem;
 }
@@ -29,7 +29,7 @@
 
 .panel-actions {
     display: flex;
-    padding: 0.5rem;
+    padding: 0.25rem;
 }
 
 .panel-actions .slds-button {
@@ -62,7 +62,7 @@
 
 .panel-actions .slds-button:hover:not(:disabled) {
     background-color: #ffffff;
-    color: #5468f0;
+    color: #374082;
 }
 
 .appointment-number {
@@ -83,7 +83,9 @@
     align-items: baseline;
     gap: 0 0.25em;
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.5rem;
+    padding-bottom: 0.4rem;
+    margin-top: 0.25rem;
 }
 
 .panel-details {
@@ -100,7 +102,7 @@
     align-items: baseline;
     gap: 0.25em;
     margin: 0;
-    font-size: 1.125rem;
+    font-size: 1.25rem;
 }
 
 @media (max-width: 37.5rem) {

@@ -12,9 +12,9 @@
             <h2 class="appointment-number"><span class="slds-assistive-text">Oppdrag </span>{appointmentNumber}</h2>
             <div class="appointment-summary">
                 <p class="summary-title">
-                    <span lwc:if={accountName} class="account-name">Bruker: {accountName}</span>
+                    <span lwc:if={subject} class="subject">{subject}</span>
                     <span lwc:if={showTitleSeparator} aria-hidden="true">/</span>
-                    <span lwc:if={subject} class="subject">Tema: {subject}</span>
+                    <span lwc:if={accountName} class="account-name">{accountName}</span>
                 </p>
                 <dl class="panel-details">
                     <template for:each={inlineDetails} for:item="detail">
