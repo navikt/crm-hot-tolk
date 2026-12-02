@@ -89,7 +89,7 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
             return [];
         }
 
-        const normalizedQuery = query.toLocaleLowerCase('nb-NO');
+        const normalizedQuery = query.toLocaleLowerCase('nb-NO').replace(/\s+/g, ' ');
         return this.serviceResources
             .filter((resource) => resource.Name)
             .map((resource) => {
