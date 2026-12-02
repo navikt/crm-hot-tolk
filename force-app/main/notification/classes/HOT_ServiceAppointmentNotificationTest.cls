@@ -61,6 +61,80 @@ private class HOT_ServiceAppointmentNotificationTest {
     }
 
     @IsTest
+    private static void expiredServiceProviderAcceptTimeEmptyListTest() {
+        Test.startTest();
+        HOT_ServiceAppointmentNotification.notifyDispatcherOnExpiredServiceProviderAcceptTime(
+            new List<ServiceAppointment>()
+        );
+        Integer queries = Limits.getQueries();
+        Integer dmlStatements = Limits.getDmlStatements();
+        Test.stopTest();
+
+        System.assertEquals(0, queries, 'Empty input must not query notification types or dispatcher groups');
+        System.assertEquals(0, dmlStatements, 'Empty input must not perform DML');
+    }
+
+    @IsTest
+    private static void expiredServiceProviderAcceptTimeSingleAppointmentTest() {
+        verifyExpiredServiceProviderAcceptTimeNotifications(1, false);
+    }
+
+    @IsTest
+    private static void expiredServiceProviderAcceptTimeMultipleQueuesTest() {
+        verifyExpiredServiceProviderAcceptTimeNotifications(3, true);
+    }
+
+    private static void verifyExpiredServiceProviderAcceptTimeNotifications(
+        Integer appointmentCount,
+        Boolean includeMissingStartTime
+    ) {
+        List<Group> dispatcherGroups = new List<Group>{
+            new Group(Name = 'Expiry dispatcher one', DeveloperName = 'HOT_group_999021_formidler', Type = 'Regular'),
+            new Group(Name = 'Expiry dispatcher two', DeveloperName = 'HOT_group_999022_formidler', Type = 'Regular')
+        };
+        List<Group> queues = new List<Group>{
+            new Group(Name = 'Expiry queue one', DeveloperName = 'queue_999021', Type = 'Queue'),
+            new Group(Name = 'Expiry queue two', DeveloperName = 'queue_999022', Type = 'Queue')
+        };
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert dispatcherGroups;
+            insert queues;
+            insert new List<GroupMember>{
+                new GroupMember(GroupId = dispatcherGroups[0].Id, UserOrGroupId = UserInfo.getUserId()),
+                new GroupMember(GroupId = dispatcherGroups[1].Id, UserOrGroupId = UserInfo.getUserId())
+            };
+        }
+
+        List<ServiceAppointment> appointments = [
+            SELECT Id, OwnerId, AppointmentNumber, Subject, EarliestStartTime
+            FROM ServiceAppointment
+            WHERE Subject = 'subject'
+            ORDER BY Id
+            LIMIT :appointmentCount
+        ];
+        System.assertEquals(appointmentCount, appointments.size(), 'The test requires the requested appointments');
+        for (Integer index = 0; index < appointments.size(); index++) {
+            appointments[index].OwnerId = queues[Math.mod(index, queues.size())].Id;
+        }
+        if (includeMissingStartTime) {
+            appointments[0].EarliestStartTime = null;
+        }
+        Integer notificationCountBefore = [SELECT COUNT() FROM HOT_Notification__c];
+
+        Test.startTest();
+        HOT_ServiceAppointmentNotification.notifyDispatcherOnExpiredServiceProviderAcceptTime(appointments);
+        Integer queries = Limits.getQueries();
+        Test.stopTest();
+
+        System.assertEquals(3, queries, 'Dispatcher groups and notification type must be queried once per batch');
+        System.assertEquals(
+            notificationCountBefore,
+            [SELECT COUNT() FROM HOT_Notification__c],
+            'Dispatcher custom notifications must not create interpreter or service provider notification records'
+        );
+    }
+
+    @IsTest
     private static void resourceCanceledNotifiesTLDispatcherTest() {
         verifyNotificationRecipients(true, false, false);
     }
