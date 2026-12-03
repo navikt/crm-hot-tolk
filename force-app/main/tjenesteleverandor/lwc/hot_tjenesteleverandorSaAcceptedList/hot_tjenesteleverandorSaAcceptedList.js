@@ -403,7 +403,7 @@ export default class Hot_tjenesteleverandorSaAcceptedList extends NavigationMixi
             this.hasLoadedPreferences = true;
             this.applyCurrentFilters();
         } else if (error) {
-            this.error = error;
+            this.dispatchEvent(new CustomEvent('preferredregionerror'));
         }
     }
 

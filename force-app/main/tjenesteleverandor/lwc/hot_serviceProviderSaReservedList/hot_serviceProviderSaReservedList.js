@@ -42,7 +42,7 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
             this.hasLoadedPreferences = true;
             this.applyCurrentFilters();
         } else if (error) {
-            this.error = error;
+            this.dispatchEvent(new CustomEvent('preferredregionerror'));
         }
     }
 

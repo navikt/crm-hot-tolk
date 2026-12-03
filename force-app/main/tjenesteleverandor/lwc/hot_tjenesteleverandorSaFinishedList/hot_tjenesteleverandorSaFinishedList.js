@@ -35,7 +35,7 @@ export default class Hot_tjenesteleverandorSaFinishedList extends NavigationMixi
             this.preferredRegions = new Set((data?.HOT_PreferredRegions__c || '').split(';').filter(Boolean));
             this.applyCurrentFilters();
         } else if (error) {
-            this.error = error;
+            this.dispatchEvent(new CustomEvent('preferredregionerror'));
         }
     }
 

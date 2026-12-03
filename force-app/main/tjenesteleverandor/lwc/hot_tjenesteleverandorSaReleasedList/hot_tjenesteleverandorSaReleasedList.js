@@ -39,7 +39,7 @@ export default class Hot_tjenesteleverandorSaReleasedList extends NavigationMixi
             this.hasLoadedPreferences = true;
             this.applyCurrentFilters();
         } else if (error) {
-            this.error = error;
+            this.dispatchEvent(new CustomEvent('preferredregionerror'));
         }
     }
 

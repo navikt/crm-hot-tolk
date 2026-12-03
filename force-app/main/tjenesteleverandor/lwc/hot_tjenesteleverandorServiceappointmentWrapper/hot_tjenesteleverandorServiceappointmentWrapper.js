@@ -9,6 +9,7 @@ export default class Hot_tjenesteleverandorServiceappointmentWrapper extends Nav
     recordId;
     filters = [];
     showOnlyPreferredRegions = false;
+    preferredRegionsError;
 
     tabs = [
         { name: 'transferred', label: 'Overførte oppdrag' },
@@ -55,6 +56,11 @@ export default class Hot_tjenesteleverandorServiceappointmentWrapper extends Nav
 
     handlePreferredRegionsSwitchChange(event) {
         this.showOnlyPreferredRegions  = event.detail.checked;
+    }
+
+    handlePreferredRegionError() {
+        this.showOnlyPreferredRegions = false;
+        this.preferredRegionsError = "Uventet feil. Kunne ikke laste foretrukne regioner. Last siden på nytt.";
     }
 
     applyFilter(event) {

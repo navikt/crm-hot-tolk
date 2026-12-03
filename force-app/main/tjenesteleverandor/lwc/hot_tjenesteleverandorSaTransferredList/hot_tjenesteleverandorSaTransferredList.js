@@ -247,7 +247,7 @@ export default class Hot_tjenesteleverandorSaTransferredList extends NavigationM
             this.hasLoadedPreferences = true;
             this.applyCurrentFilters();
         } else if (error) {
-            this.error = error;
+            this.dispatchEvent(new CustomEvent('preferredregionerror'));
         }
     }
 
