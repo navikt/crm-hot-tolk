@@ -221,11 +221,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Event.TaskEvent__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>Event.Type</field>
         <readable>true</readable>
@@ -1863,11 +1858,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Task.HOT_IsCreatedFromSA__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>Task.TaskEvent__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
