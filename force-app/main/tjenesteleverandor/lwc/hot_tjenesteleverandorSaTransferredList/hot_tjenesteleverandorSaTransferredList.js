@@ -3,9 +3,9 @@ import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
 import getTransferredServiceAppointments from '@salesforce/apex/HOT_TjenesteleverandorListController.getTransferredServiceAppointments';
 import canAcceptAppointments from '@salesforce/customPermission/HOT_AcceptTjenesteleverandorOppdrag';
-import icons from '@salesforce/resourceUrl/ikoner';
-
+import getCurrentUserServiceResource from '@salesforce/apex/HOT_TLUserInformationController.getCurrentUserServiceResource';
 import { columns, mobileColumns, inDetailsColumns } from './columns';
+import icons from '@salesforce/resourceUrl/ikoner';
 import { formatRecord } from 'c/datetimeFormatterNorwegianTime';
 import { getDayOfWeek } from 'c/hot_commonUtils';
 import { filterRecords, restoreFilters } from 'c/hot_tjenesteleverandorFilters';
@@ -18,6 +18,11 @@ const FILTER_STORAGE_KEY = 'tjenesteleverandorTransferredFilters';
 export default class Hot_tjenesteleverandorSaTransferredList extends NavigationMixin(LightningElement) {
     @api recordId;
 
+    hasLoadedAppointments = false;
+    hasLoadedPreferences = false;
+    preferredRegions = new Set();
+    _showOnlyPreferredRegions = false;
+    
     exitCrossIcon = icons + '/Close/Close.svg';
     dataLoader = true;
     allRecords = [];
@@ -117,6 +122,19 @@ export default class Hot_tjenesteleverandorSaTransferredList extends NavigationM
         this.inDetailsColumns = inDetailsColumns;
     }
 
+    @api
+    get showOnlyPreferredRegions() {
+        return this._showOnlyPreferredRegions;
+    }
+
+    set showOnlyPreferredRegions(value) {
+        this._showOnlyPreferredRegions = value;
+        
+        if (this.isConnected) {
+            this.applyCurrentFilters();
+        }
+    }
+
     restoreCheckedRows() {
         const storedRows = sessionStorage.getItem(CHECKED_ROWS_STORAGE_KEY);
         if (!storedRows) {
@@ -158,6 +176,10 @@ export default class Hot_tjenesteleverandorSaTransferredList extends NavigationM
 
     get noFilteredRecordsResult() {
         return !this.dataLoader && this.allRecords.length > 0 && this.records.length === 0;
+    }
+
+    get selectedRecords() {
+        return this.checkedServiceAppointments.length > 0;
     }
 
     get selectedAppointmentCount() {
@@ -202,6 +224,7 @@ export default class Hot_tjenesteleverandorSaTransferredList extends NavigationM
                     weekday: getDayOfWeek(record.EarliestStartTime)
                 };
             });
+            this.hasLoadedAppointments = true;
             this.applyCurrentFilters();
             this.error = undefined;
             this.dataLoader = false;
@@ -212,6 +235,19 @@ export default class Hot_tjenesteleverandorSaTransferredList extends NavigationM
             this.allRecords = [];
             this.records = [];
             this.dataLoader = false;
+        }
+    }
+
+    @wire(getCurrentUserServiceResource)
+    wiredServiceResource({ data, error }) {
+        if (data) {
+            this.preferredRegions = new Set(
+                (data.HOT_PreferredRegions__c || '').split(';').filter(Boolean)
+            );
+            this.hasLoadedPreferences = true;
+            this.applyCurrentFilters();
+        } else if (error) {
+            this.error = error;
         }
     }
 
@@ -244,25 +280,45 @@ export default class Hot_tjenesteleverandorSaTransferredList extends NavigationM
 
     @api
     applyFilter(event) {
-        if (Array.isArray(event.detail?.filterArray)) {
-            this.filters = event.detail.filterArray;
-            sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(this.filters));
-        }
+        const candidateFilters = Array.isArray(event.detail?.filterArray) ? event.detail.filterArray : this.filters;
 
-        const filteredRecords = filterRecords(this.allRecords, this.filters);
+        const filteredRecords = filterRecords(this.allRecords, candidateFilters).filter(
+            (record) =>
+                !this.showOnlyPreferredRegions ||
+                this.preferredRegions.has(record.HOT_ServiceTerritoryDeveloperName__c)
+        );
+
         if (event.detail?.setRecords) {
-            this.records = filteredRecords;
+            this.filters = candidateFilters;
+
+            sessionStorage.setItem(
+                FILTER_STORAGE_KEY, 
+                JSON.stringify(this.filters)
+            );
+
+            this.records = filteredRecords
             this.reconcileCheckedRows();
         }
         return filteredRecords.length;
     }
 
     applyCurrentFilters() {
-        this.records = filterRecords(this.allRecords, this.filters);
+        this.records = filterRecords(this.allRecords, this.filters).filter(
+            (record) =>
+                !this.showOnlyPreferredRegions ||
+                this.preferredRegions.has(record.HOT_ServiceTerritoryDeveloperName__c)
+        );
         this.reconcileCheckedRows();
     }
 
     reconcileCheckedRows() {
+        if (
+            !this.hasLoadedAppointments ||
+            (this.showOnlyPreferredRegions && !this.hasLoadedPreferences)
+        ) {
+            return;
+        }   
+
         const visibleRecordIds = new Set(this.records.map((record) => record.Id));
         this.checkedServiceAppointments = this.checkedServiceAppointments.filter((recordId) =>
             visibleRecordIds.has(recordId)

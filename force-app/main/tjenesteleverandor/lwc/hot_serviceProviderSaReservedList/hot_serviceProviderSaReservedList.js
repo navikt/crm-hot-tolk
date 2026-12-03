@@ -1,6 +1,7 @@
 import { LightningElement, wire, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
+import getCurrentUserServiceResource from '@salesforce/apex/HOT_TLUserInformationController.getCurrentUserServiceResource';
 import getReservedServiceAppointments from '@salesforce/apex/HOT_TjenesteleverandorListController.getReservedServiceAppointments';
 import icons from '@salesforce/resourceUrl/ikoner';
 
@@ -16,6 +17,34 @@ const LIST_REFRESH_KEY = 'tjenesteleverandorReservedListRefresh';
 
 export default class HotServiceProviderSaReservedList extends NavigationMixin(LightningElement) {
     @api recordId;
+
+    preferredRegions = new Set();
+    _showOnlyPreferredRegions = false;
+    hasLoadedAppointments = false;
+    hasLoadedPreferences = false;
+
+    @api
+    get showOnlyPreferredRegions() {
+        return this._showOnlyPreferredRegions;
+    }
+
+    set showOnlyPreferredRegions(value) {
+        this._showOnlyPreferredRegions = value;
+        if (this.isConnected) {
+            this.applyCurrentFilters();
+        }
+    }
+
+    @wire(getCurrentUserServiceResource)
+    wiredServiceResource({ data, error }) {
+        if (data !== undefined) {
+            this.preferredRegions = new Set((data?.HOT_PreferredRegions__c || '').split(';').filter(Boolean));
+            this.hasLoadedPreferences = true;
+            this.applyCurrentFilters();
+        } else if (error) {
+            this.error = error;
+        }
+    }
 
     exitCrossIcon = icons + '/Close/Close.svg';
     dataLoader = true;
@@ -126,6 +155,10 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
         return !this.dataLoader && this.allRecords.length > 0 && this.records.length === 0;
     }
 
+    get selectedRecords() {
+        return this.checkedServiceAppointments.length > 0;
+    }
+
     get isTransferDisabled() {
         return this.checkedServiceAppointments.length === 0 || this.showTransferModal;
     }
@@ -148,8 +181,8 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
                     isOtherProvider: record.HOT_IsOtherEconomicProvicer__c ? 'Ja' : 'Nei'
                 };
             });
-            this.records = filterRecords(this.allRecords, this.filters);
-            this.reconcileCheckedRows();
+            this.hasLoadedAppointments = true;
+            this.applyCurrentFilters();
             this.error = undefined;
             this.sendFilters();
 
@@ -204,17 +237,27 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
 
     @api
     applyFilter(event) {
-        if (Array.isArray(event.detail?.filterArray)) {
-            this.filters = event.detail.filterArray;
-            sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(this.filters));
-        }
+        const candidateFilters = Array.isArray(event.detail?.filterArray) ? event.detail.filterArray : this.filters;
 
-        const filteredRecords = filterRecords(this.allRecords, this.filters);
+        const filteredRecords = filterRecords(this.allRecords, candidateFilters).filter(
+            (record) =>
+                !this.showOnlyPreferredRegions || this.preferredRegions.has(record.HOT_ServiceTerritoryDeveloperName__c)
+        );
         if (event.detail?.setRecords) {
+            this.filters = candidateFilters;
+            sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(this.filters));
             this.records = filteredRecords;
             this.reconcileCheckedRows();
         }
         return filteredRecords.length;
+    }
+
+    applyCurrentFilters() {
+        this.records = filterRecords(this.allRecords, this.filters).filter(
+            (record) =>
+                !this.showOnlyPreferredRegions || this.preferredRegions.has(record.HOT_ServiceTerritoryDeveloperName__c)
+        );
+        this.reconcileCheckedRows();
     }
 
     handleRowChecked(event) {
@@ -263,6 +306,9 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
     }
 
     reconcileCheckedRows() {
+        if (!this.hasLoadedAppointments || (this.showOnlyPreferredRegions && !this.hasLoadedPreferences)) {
+            return;
+        }
         const visibleIds = new Set(this.records.map((record) => record.Id));
         this.checkedServiceAppointments = this.checkedServiceAppointments.filter((id) => visibleIds.has(id));
     }

@@ -8,6 +8,7 @@ export default class Hot_tjenesteleverandorServiceappointmentWrapper extends Nav
     activeTab = DEFAULT_TAB;
     recordId;
     filters = [];
+    showOnlyPreferredRegions = false;
 
     tabs = [
         { name: 'transferred', label: 'Overførte oppdrag' },
@@ -52,8 +53,14 @@ export default class Hot_tjenesteleverandorServiceappointmentWrapper extends Nav
         this.filters = event.detail;
     }
 
+    handlePreferredRegionsSwitchChange(event) {
+        this.showOnlyPreferredRegions  = event.detail.checked;
+    }
+
     applyFilter(event) {
-        this.filters = event.detail.filterArray;
+        if (event.detail?.setRecords) {
+            this.filters = event.detail.filterArray;
+        }
         return this.template.querySelector(`[data-name="${this.activeTab}"]`)?.applyFilter(event) ?? 0;
     }
 

@@ -12,18 +12,20 @@
         ></c-hot_local-alert>
     </template>
     <template lwc:if={hasResult}>
-        <div class="bulk-action-bar">
-            <p aria-live="polite">{selectedAppointmentsLabel}</p>
-            <div class="bulk-action-buttons">
-                <c-button
-                    data-id="transfer"
-                    button-styling="secondary"
-                    button-label="Overfør"
-                    disabled={isTransferDisabled}
-                    onbuttonclick={handleTransfer}
-                ></c-button>
+        <template lwc:if={selectedRecords}>
+            <div class="bulk-action-bar">
+                <p aria-live="polite">{selectedAppointmentsLabel}</p>
+                <div class="bulk-action-buttons">
+                    <c-button
+                        data-id="transfer"
+                        button-styling="secondary"
+                        button-label="Overfør"
+                        disabled={isTransferDisabled}
+                        onbuttonclick={handleTransfer}
+                    ></c-button>
+                </div>
             </div>
-        </div>
+        </template>
         <div class="main-content">
             <c-hot_freelance-common-table
                 checkbox="true"

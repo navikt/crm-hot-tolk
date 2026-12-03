@@ -25,21 +25,23 @@
         </template>
 
         <template lwc:elseif={hasResult}>
-            <div class="bulk-action-bar">
-                <p aria-live="polite">{selectedAppointmentsLabel}</p>
-                <div class="bulk-action-buttons">
-                    <template lwc:if={canShowBulkAcceptance}>
-                        <c-button
-                            data-id="start-bulk-acceptance"
-                            button-styling="primary"
-                            button-label={bulkAcceptButtonLabel}
-                            aria-label={bulkAcceptButtonAriaLabel}
-                            disabled={isBulkResponseDisabled}
-                            onbuttonclick={handleStartBulkAcceptReview}
-                        ></c-button>
-                    </template>
+            <template lwc:if={selectedRecords}>
+                <div class="bulk-action-bar">
+                    <p aria-live="polite">{selectedAppointmentsLabel}</p>
+                    <div class="bulk-action-buttons">
+                        <template lwc:if={canShowBulkAcceptance}>
+                            <c-button
+                                data-id="start-bulk-acceptance"
+                                button-styling="primary"
+                                button-label={bulkAcceptButtonLabel}
+                                aria-label={bulkAcceptButtonAriaLabel}
+                                disabled={isBulkResponseDisabled}
+                                onbuttonclick={handleStartBulkAcceptReview}
+                            ></c-button>
+                        </template>
+                    </div>
                 </div>
-            </div>
+            </template>
             <div class="main-content">
                 <c-hot_freelance-common-table
                     records={records}

@@ -4,14 +4,6 @@
             <div class="list">
                 <div class="header-row">
                     <h1 class="header-title">Tjenesteleverandør Oppdrag</h1>
-                    <div class="filter-anchor">
-                        <c-list-filters-button
-                            header="Filtrer søket"
-                            filters={filters}
-                            onapplyfilter={applyFilter}
-                            ongetfilteredrecordslength={sendFilteredRecordsLength}
-                        ></c-list-filters-button>
-                    </div>
                 </div>
 
                 <div class="tabset desktop-only" role="tablist">
@@ -32,6 +24,22 @@
                     </template>
                 </div>
 
+                <div class="filter-row">
+                    <c-hot_switch
+                        class="owner-switch"
+                        label="Vis bare foretrukne regioner"
+                        size="medium"
+                        checked={showOnlyPreferredRegions}
+                        onchange={handlePreferredRegionsSwitchChange}
+                    ></c-hot_switch>    
+                    <c-list-filters-button
+                        header="Filtrer søket"
+                        filters={filters}
+                        onapplyfilter={applyFilter}
+                        ongetfilteredrecordslength={sendFilteredRecordsLength}
+                    ></c-list-filters-button>
+                </div>
+
                 <div class="tabset picklist-service mobile">
                     <c-picklist choices={tabMap} onpicklistvaluechange={setActiveTabMobile}></c-picklist>
                 </div>
@@ -41,6 +49,7 @@
                         <c-hot_tjenesteleverandor-sa-transferred-list
                             record-id={recordId}
                             data-name="transferred"
+                            show-only-preferred-regions={showOnlyPreferredRegions}
                             onsendfilters={handleFilters}
                         ></c-hot_tjenesteleverandor-sa-transferred-list>
                     </div>
@@ -51,6 +60,7 @@
                         <c-hot_tjenesteleverandor-sa-accepted-list
                             record-id={recordId}
                             data-name="accepted"
+                            show-only-preferred-regions={showOnlyPreferredRegions}  
                             onsendfilters={handleFilters}
                         ></c-hot_tjenesteleverandor-sa-accepted-list>
                     </div>
@@ -60,6 +70,7 @@
                         <c-hot_tjenesteleverandor-sa-released-list
                             record-id={recordId}
                             data-name="released"
+                            show-only-preferred-regions={showOnlyPreferredRegions}
                             onsendfilters={handleFilters}
                         ></c-hot_tjenesteleverandor-sa-released-list>
                     </div>
@@ -69,6 +80,7 @@
                         <c-hot_service-provider-sa-reserved-list
                             record-id={recordId}
                             data-name="reserved"
+                            show-only-preferred-regions={showOnlyPreferredRegions}  
                             onsendfilters={handleFilters}
                         ></c-hot_service-provider-sa-reserved-list>
                     </div>
@@ -78,6 +90,7 @@
                         <c-hot_tjenesteleverandor-sa-dispatched-list
                             record-id={recordId}
                             data-name="dispatched"
+                            show-only-preferred-regions={showOnlyPreferredRegions}
                             onsendfilters={handleFilters}
                         ></c-hot_tjenesteleverandor-sa-dispatched-list>
                     </div>
@@ -87,6 +100,7 @@
                         <c-hot_tjenesteleverandor-sa-finished-list
                             record-id={recordId}
                             data-name="finished"
+                            show-only-preferred-regions={showOnlyPreferredRegions}
                             onsendfilters={handleFilters}
                         ></c-hot_tjenesteleverandor-sa-finished-list>
                     </div>
