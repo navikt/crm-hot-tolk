@@ -131,7 +131,7 @@ describe('c-hot-tjenesteleverandor-sa-accepted-list', () => {
         expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
         expect(element.shadowRoot.querySelector('.modal-body').textContent).toContain('SA-0001');
 
-        element.shadowRoot.querySelector('.modal-footer c-button').dispatchEvent(new CustomEvent('buttonclick'));
+        element.shadowRoot.querySelector('.modal-footer c-hot_button').dispatchEvent(new CustomEvent('buttonclick'));
         await flushPromises();
 
         expect(Navigate).toHaveBeenCalledWith(

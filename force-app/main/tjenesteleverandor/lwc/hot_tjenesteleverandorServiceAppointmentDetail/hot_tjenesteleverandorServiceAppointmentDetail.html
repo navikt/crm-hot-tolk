@@ -13,13 +13,13 @@
             </button>
             <template lwc:if={showAssignOrReserveAction}>
                 <div class="assignment-actions">
-                    <c-button
+                    <c-hot_button
                         lwc:if={showAssignOrReserveButton}
                         button-styling="primary"
                         button-label="Reserver eller tildel tolk"
                         disabled={areAssignmentActionsDisabled}
                         onbuttonclick={handleAssignOrReserve}
-                    ></c-button>
+                    ></c-hot_button>
                     <template lwc:if={showChangeInterpreterAction}>
                         <c-hot_button
                             data-id="change-interpreter"
@@ -171,14 +171,14 @@
                         </p>
                     </template>
                     <div class="acceptance-actions">
-                        <c-button
+                        <c-hot_button
                             data-id="accept-appointment"
                             button-styling="primary"
                             button-label="Bekreft oppdrag"
                             aria-label="Bekreft oppdraget"
                             disabled={isResponding}
                             onbuttonclick={handleAccept}
-                        ></c-button>
+                        ></c-hot_button>
                     </div>
                 </div>
                 <template lwc:if={isResponding}>

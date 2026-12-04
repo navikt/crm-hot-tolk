@@ -2,7 +2,9 @@
     <section class="bulk-page" aria-labelledby="bulk-response-heading">
         <header class="slds-m-bottom_large">
             <h2 id="bulk-response-heading" class="slds-text-heading_large">Bekreft valgte oppdrag</h2>
-            <p class="slds-text-body_regular slds-text-color_weak" style="font-size:large; margin-top:0.25rem">{instructionText}</p>
+            <p class="slds-text-body_regular slds-text-color_weak" style="font-size: large; margin-top: 0.25rem">
+                {instructionText}
+            </p>
         </header>
 
         <template lwc:if={errorMessage}>
@@ -47,21 +49,21 @@
         </div>
 
         <footer class="bulk-footer slds-m-top_large">
-            <c-button
+            <c-hot_button
                 button-styling="secondary"
                 button-label="Tilbake"
                 aria-label="Tilbake til overførte oppdrag"
                 disabled={isProcessing}
                 onbuttonclick={handleCancel}
-            ></c-button>
-            <c-button
+            ></c-hot_button>
+            <c-hot_button
                 data-id="confirm-bulk-response"
                 button-styling="primary"
                 button-label={confirmButtonLabel}
                 aria-label={confirmButtonAriaLabel}
                 disabled={isConfirmDisabled}
                 onbuttonclick={handleConfirm}
-            ></c-button>
+            ></c-hot_button>
         </footer>
 
         <template lwc:if={isProcessing}>

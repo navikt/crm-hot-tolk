@@ -20,20 +20,20 @@
             <div class="bulk-action-bar">
                 <p aria-live="polite">{selectedAppointmentsLabel}</p>
                 <div class="bulk-action-buttons">
-                    <c-button
+                    <c-hot_button
                         data-id="transfer"
                         button-styling="secondary"
                         button-label="Overfør"
                         disabled={isReleaseDisabled}
                         onbuttonclick={handleTransfer}
-                    ></c-button>
-                    <c-button
+                    ></c-hot_button>
+                    <c-hot_button
                         data-id="release"
                         button-styling="primary"
                         button-label="Frigi til tolker"
                         disabled={isReleaseDisabled}
                         onbuttonclick={handleRelease}
-                    ></c-button>
+                    ></c-hot_button>
                 </div>
             </div>
         </template>
@@ -233,13 +233,13 @@
                     ></c-hot_tjenesteleverandor-sa-threads>
 
                     <div class="modal-footer">
-                        <c-button
+                        <c-hot_button
                             button-styling="primary"
                             button-label="Vis mer info"
                             aria-label="Vis mer informasjon om oppdraget"
                             title="Vis mer info om oppdraget"
                             onbuttonclick={handleViewMoreInfo}
-                        ></c-button>
+                        ></c-hot_button>
                     </div>
                 </template>
             </div>
