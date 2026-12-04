@@ -12,6 +12,9 @@
     justify-content: space-between;
     gap: 1rem;
     margin-bottom: 1rem;
+    background: #eef5fc;
+    padding: 0.65rem 1rem;
+    border-radius: 0.4rem;
 }
 
 .bulk-action-buttons {

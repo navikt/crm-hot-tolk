@@ -16,25 +16,27 @@
         ></c-hot_local-alert>
     </template>
     <template lwc:elseif={hasResult}>
-        <div class="bulk-action-bar">
-            <p aria-live="polite">{selectedAppointmentsLabel}</p>
-            <div class="bulk-action-buttons">
-                <c-button
-                    data-id="transfer"
-                    button-styling="secondary"
-                    button-label="Overfør"
-                    disabled={isReleaseDisabled}
-                    onbuttonclick={handleTransfer}
-                ></c-button>
-                <c-button
-                    data-id="release"
-                    button-styling="primary"
-                    button-label="Frigi til tolker"
-                    disabled={isReleaseDisabled}
-                    onbuttonclick={handleRelease}
-                ></c-button>
+        <template lwc:if={selectedRecords}>
+            <div class="bulk-action-bar">
+                <p aria-live="polite">{selectedAppointmentsLabel}</p>
+                <div class="bulk-action-buttons">
+                    <c-hot_button
+                        data-id="transfer"
+                        button-styling="secondary"
+                        button-label="Overfør"
+                        disabled={isReleaseDisabled}
+                        onbuttonclick={handleTransfer}
+                    ></c-hot_button>
+                    <c-hot_button
+                        data-id="release"
+                        button-styling="primary"
+                        button-label="Frigi til tolker"
+                        disabled={isReleaseDisabled}
+                        onbuttonclick={handleRelease}
+                    ></c-hot_button>
+                </div>
             </div>
-        </div>
+        </template>
         <div class="main-content">
             <c-hot_freelance-common-table
                 checkbox="true"
@@ -231,13 +233,13 @@
                     ></c-hot_tjenesteleverandor-sa-threads>
 
                     <div class="modal-footer">
-                        <c-button
+                        <c-hot_button
                             button-styling="primary"
                             button-label="Vis mer info"
                             aria-label="Vis mer informasjon om oppdraget"
                             title="Vis mer info om oppdraget"
                             onbuttonclick={handleViewMoreInfo}
-                        ></c-button>
+                        ></c-hot_button>
                     </div>
                 </template>
             </div>

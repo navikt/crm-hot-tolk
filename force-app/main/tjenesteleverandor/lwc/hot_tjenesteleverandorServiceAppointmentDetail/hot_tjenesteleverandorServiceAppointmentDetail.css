@@ -527,7 +527,7 @@ dialog.modal-container .close-btn:hover {
     }
 
     .acceptance-actions,
-    .acceptance-actions c-button {
+    .acceptance-actions c-hot_button {
         display: block;
         width: 100%;
     }
