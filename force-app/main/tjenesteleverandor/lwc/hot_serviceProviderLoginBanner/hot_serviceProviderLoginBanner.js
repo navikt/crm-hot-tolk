@@ -159,6 +159,13 @@ export default class hot_serviceProviderLoginBanner extends NavigationMixin(Ligh
         this.isDropdownOpen = false;
         this.isNotificationDropdownOpen = false;
         this.isNavDropdownOpen = false;
+        this.template.querySelector('c-hot_search')?.closeResults();
+    }
+
+    handleSearchResultsOpen() {
+        this.isDropdownOpen = false;
+        this.isNotificationDropdownOpen = false;
+        this.isNavDropdownOpen = false;
     }
 
     handleDocumentClick(event) {
@@ -170,6 +177,7 @@ export default class hot_serviceProviderLoginBanner extends NavigationMixin(Ligh
     }
 
     toggleNavDropdown() {
+        this.template.querySelector('c-hot_search')?.closeResults();
         this.isDropdownOpen = false;
         this.isNotificationDropdownOpen = false;
         this.isNavDropdownOpen = !this.isNavDropdownOpen;
@@ -209,6 +217,7 @@ export default class hot_serviceProviderLoginBanner extends NavigationMixin(Ligh
     }
 
     toggleDropdown() {
+        this.template.querySelector('c-hot_search')?.closeResults();
         this.isNavDropdownOpen = false;
         this.isNotificationDropdownOpen = false;
         this.isDropdownOpen = !this.isDropdownOpen;
@@ -225,6 +234,7 @@ export default class hot_serviceProviderLoginBanner extends NavigationMixin(Ligh
     }
 
     toggleNotificationDropdown() {
+        this.template.querySelector('c-hot_search')?.closeResults();
         if (!this.isNotificationDropdownOpen && this.hasUnreadNotifications) {
             this.markAllAsRead();
         }
