@@ -2,7 +2,7 @@
 <Flow xmlns="http://soap.sforce.com/2006/04/metadata">
     <actionCalls>
         <name>Prepare_Shifts</name>
-        <label>Klargjør gjentakende vakter</label>
+        <label>Prepare Recurring Shifts</label>
         <locationX>176</locationX>
         <locationY>242</locationY>
         <actionName>HOT_ShiftRecurrenceService</actionName>
@@ -30,10 +30,10 @@
     <apiVersion>66.0</apiVersion>
     <decisions>
         <name>Has_Repeats</name>
-        <label>Flere vakter?</label>
+        <label>Has Recurring Shifts?</label>
         <locationX>176</locationX>
         <locationY>350</locationY>
-        <defaultConnectorLabel>Nei</defaultConnectorLabel>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
         <rules>
             <name>Yes</name>
             <conditionLogic>and</conditionLogic>
@@ -47,11 +47,11 @@
             <connector>
                 <targetReference>Create_Shifts</targetReference>
             </connector>
-            <label>Ja</label>
+            <label>Yes</label>
         </rules>
     </decisions>
     <description
-    >Oppretter flere vakter når en ny vakt lagres med et gjentakelsesintervall valgt. Sluttdato er inkludert. Genererte vakter har tomt gjentakelsesintervall, og endringer oppretter ikke en ny serie.</description>
+    >Oppretter gjentakende vakter til og med sluttdato, basert på valgt intervall og ukedager. Kjøres kun ved opprettelse, ikke ved endringer.</description>
     <environments>Default</environments>
     <interviewLabel>HOT Create Recurring Shifts {!$Flow.CurrentDateTime}</interviewLabel>
     <label>HOT Create Recurring Shifts</label>
@@ -70,7 +70,7 @@
     <processType>AutoLaunchedFlow</processType>
     <recordCreates>
         <name>Create_Shifts</name>
-        <label>Opprett vakter</label>
+        <label>Create Shifts</label>
         <locationX>176</locationX>
         <locationY>458</locationY>
         <inputReference>ShiftsToCreate</inputReference>

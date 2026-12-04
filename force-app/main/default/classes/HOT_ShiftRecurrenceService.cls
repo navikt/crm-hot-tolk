@@ -44,14 +44,15 @@ public with sharing class HOT_ShiftRecurrenceService {
                     throw new InvalidRecurrenceException('Sluttdato må være på eller etter startdato.');
                 }
                 Integer interval = intervals.get(original.HOT_RepeatFrequency__c);
-                Integer days = firstDate.daysBetween(original.HOT_RepeatEndDate__c);
-                plannedRows += days / interval;
-                if (plannedRows > remainingRows) {
-                    throw new InvalidRecurrenceException(
-                        'For mange vakter i samme lagring. Velg en tidligere sluttdato.'
-                    );
-                }
-                for (Integer offset = interval; offset <= days; offset += interval) {
+                List<Integer> offsets = getOccurrenceOffsets(
+                    firstDate,
+                    original.HOT_RepeatEndDate__c,
+                    interval,
+                    original.HOT_RepeatDays__c,
+                    remainingRows - plannedRows
+                );
+                plannedRows += offsets.size();
+                for (Integer offset : offsets) {
                     output.shifts.add(
                         new Shift(
                             OwnerId = original.OwnerId,
@@ -76,5 +77,53 @@ public with sharing class HOT_ShiftRecurrenceService {
             outputs.add(output);
         }
         return outputs;
+    }
+
+    private static List<Integer> getOccurrenceOffsets(
+        Date firstDate,
+        Date endDate,
+        Integer interval,
+        String repeatDays,
+        Integer availableRows
+    ) {
+        List<String> dayNames = new List<String>{
+            'monday',
+            'tuesday',
+            'wednesday',
+            'thursday',
+            'friday',
+            'saturday',
+            'sunday'
+        };
+        Set<String> selectedDays;
+        if (interval == 1) {
+            selectedDays = new Set<String>(dayNames);
+        } else {
+            if (String.isBlank(repeatDays)) {
+                throw new InvalidRecurrenceException('Velg minst én ukedag ved ukentlig gjentakelse.');
+            }
+            selectedDays = new Set<String>(repeatDays.split(';'));
+            if (!new Set<String>(dayNames).containsAll(selectedDays)) {
+                throw new InvalidRecurrenceException('Ugyldig gjentakelsesdag.');
+            }
+        }
+        Integer firstWeekday = Math.mod(Math.mod(Date.newInstance(1900, 1, 1).daysBetween(firstDate), 7) + 7, 7);
+        Integer days = firstDate.daysBetween(endDate);
+        Integer weekInterval = interval == 1 ? 7 : interval;
+        List<Integer> offsets = new List<Integer>();
+        for (Integer weekOffset = -firstWeekday; weekOffset <= days; weekOffset += weekInterval) {
+            for (Integer dayIndex = 0; dayIndex < dayNames.size(); dayIndex++) {
+                Integer offset = weekOffset + dayIndex;
+                if (offset > 0 && offset <= days && selectedDays.contains(dayNames[dayIndex])) {
+                    offsets.add(offset);
+                    if (offsets.size() > availableRows) {
+                        throw new InvalidRecurrenceException(
+                            'For mange vakter i samme lagring. Velg en tidligere sluttdato.'
+                        );
+                    }
+                }
+            }
+        }
+        return offsets;
     }
 }

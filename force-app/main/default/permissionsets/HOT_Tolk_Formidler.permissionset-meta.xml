@@ -1806,6 +1806,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Shift.HOT_RepeatDays__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Shift.HOT_RepeatEndDate__c</field>
         <readable>true</readable>
     </fieldPermissions>
