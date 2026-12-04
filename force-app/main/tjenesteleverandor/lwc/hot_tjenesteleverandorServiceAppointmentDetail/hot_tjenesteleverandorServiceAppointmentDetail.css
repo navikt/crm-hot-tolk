@@ -31,7 +31,6 @@
     margin-left: -1rem;
 }
 
-.assignment-actions,
 .removal-actions {
     display: flex;
     flex-wrap: wrap;

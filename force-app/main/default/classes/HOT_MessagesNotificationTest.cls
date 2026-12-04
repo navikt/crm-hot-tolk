@@ -55,7 +55,90 @@ private class HOT_MessagesNotificationTest {
             insert serviceResource;
             ServiceResource serviceResource2 = HOT_TestDataFactory.createServiceResource(users[1].Id);
             insert serviceResource2;
+
+            Group serviceProviderGroup = [
+                SELECT Id
+                FROM Group
+                WHERE DeveloperName = 'HOT_Tolk_Tjenesteleverandor' AND Type = 'Regular'
+            ];
+            Group nestedGroup = new Group(
+                Name = 'Message service provider members',
+                DeveloperName = 'MessageServiceProviderMembers',
+                Type = 'Regular'
+            );
+            insert nestedGroup;
+            insert new List<GroupMember>{
+                new GroupMember(GroupId = serviceProviderGroup.Id, UserOrGroupId = users[0].Id),
+                new GroupMember(GroupId = serviceProviderGroup.Id, UserOrGroupId = nestedGroup.Id),
+                new GroupMember(GroupId = nestedGroup.Id, UserOrGroupId = users[0].Id),
+                new GroupMember(GroupId = nestedGroup.Id, UserOrGroupId = users[1].Id)
+            };
         }
+    }
+
+    @IsTest
+    static void notifyServiceProviderGroupOnlyWhenDispatcherIsMissing() {
+        Set<Id> expectedGroupRecipients = new Set<Id>();
+        for (ServiceResource resource : [SELECT RelatedRecordId FROM ServiceResource]) {
+            expectedGroupRecipients.add(resource.RelatedRecordId);
+        }
+        Thread__c firstUnassignedThread = HOT_TestDataFactory.createThread('HOT_TJENESTELEVERANDOR-TOLK');
+        Thread__c secondUnassignedThread = HOT_TestDataFactory.createThread('HOT_TJENESTELEVERANDOR-TOLK');
+        Thread__c assignedThread = HOT_TestDataFactory.createThread('HOT_TJENESTELEVERANDOR-TOLK');
+        assignedThread.HOT_TLDispatcher__c = UserInfo.getUserId();
+        insert new List<Thread__c>{ firstUnassignedThread, secondUnassignedThread, assignedThread };
+
+        Test.startTest();
+        HOT_MessagesNotification.NotifyTjenesteleverandorOnNewMessage(
+            new List<Id>{
+                firstUnassignedThread.Id,
+                secondUnassignedThread.Id,
+                assignedThread.Id,
+                firstUnassignedThread.Id
+            }
+        );
+        Test.stopTest();
+
+        List<HOT_Notification__c> notifications = [
+            SELECT Tjenesteleverandor__c, HOT_RelatedObject__c
+            FROM HOT_Notification__c
+            WHERE HOT_RelatedObjectType__c = 'threadTjenesteleverandor'
+        ];
+        System.assertEquals(5, notifications.size(), 'Each thread should notify each recipient only once');
+        Map<Id, Set<Id>> recipientsByThread = new Map<Id, Set<Id>>();
+        for (HOT_Notification__c notification : notifications) {
+            Id threadId = (Id) notification.HOT_RelatedObject__c;
+            if (!recipientsByThread.containsKey(threadId)) {
+                recipientsByThread.put(threadId, new Set<Id>());
+            }
+            recipientsByThread.get(threadId).add(notification.Tjenesteleverandor__c);
+        }
+        System.assertEquals(expectedGroupRecipients, recipientsByThread.get(firstUnassignedThread.Id));
+        System.assertEquals(expectedGroupRecipients, recipientsByThread.get(secondUnassignedThread.Id));
+        System.assertEquals(new Set<Id>{ UserInfo.getUserId() }, recipientsByThread.get(assignedThread.Id));
+    }
+
+    @IsTest
+    static void doesNotCreateRecipientlessServiceProviderNotification() {
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            delete [
+                SELECT Id
+                FROM GroupMember
+                WHERE Group.DeveloperName = 'HOT_Tolk_Tjenesteleverandor'
+            ];
+        }
+        Thread__c thread = HOT_TestDataFactory.createThread('HOT_TJENESTELEVERANDOR-TOLK');
+        insert thread;
+
+        Test.startTest();
+        HOT_MessagesNotification.NotifyTjenesteleverandorOnNewMessage(new List<Id>{ thread.Id });
+        Test.stopTest();
+
+        System.assertEquals(
+            0,
+            [SELECT COUNT() FROM HOT_Notification__c WHERE HOT_RelatedObject__c = :thread.Id],
+            'An empty service provider group must not create a notification without a recipient'
+        );
     }
 
     @IsTest

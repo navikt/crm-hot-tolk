@@ -15,6 +15,7 @@ import canAcceptAppointments from '@salesforce/customPermission/HOT_AcceptTjenes
 import acceptServiceAppointments from '@salesforce/apex/HOT_TjenesteleverandorAcceptanceService.acceptServiceAppointments';
 
 import APPOINTMENT_NUMBER_FIELD from '@salesforce/schema/ServiceAppointment.AppointmentNumber';
+import ACCOUNT_NAME_FIELD from '@salesforce/schema/ServiceAppointment.Account.Name';
 import HOT_FREELANCE_SUBJECT_FIELD from '@salesforce/schema/ServiceAppointment.HOT_FreelanceSubject__c';
 import HOT_INFORMATION_FIELD from '@salesforce/schema/ServiceAppointment.HOT_Information__c';
 import HOT_WORK_TYPE_NAME_FIELD from '@salesforce/schema/ServiceAppointment.HOT_WorkTypeName__c';
@@ -56,7 +57,11 @@ const CANCELLATION_FIELDS = [
 const TRANSFERRED_LIST_REFRESH_KEY = 'tjenesteleverandorTransferredListRefresh';
 const ACCEPTED_LIST_REFRESH_KEY = 'tjenesteleverandorAcceptedListRefresh';
 const RESERVED_LIST_REFRESH_KEY = 'tjenesteleverandorReservedListRefresh';
-const PERSON_INFORMATION_FIELDS = [HOT_PERSON_RESERVATIONS_FIELD, HOT_PERSON_LANGUAGE_AND_COMMUNICATION_METHODS_FIELD];
+const PERSON_INFORMATION_FIELDS = [
+    HOT_PERSON_RESERVATIONS_FIELD,
+    HOT_PERSON_LANGUAGE_AND_COMMUNICATION_METHODS_FIELD,
+    ACCOUNT_NAME_FIELD
+];
 
 const TAG_DEFINITIONS = [
     { id: 'acute', field: HOT_IS_ACUTE_FIELD, label: 'Akuttvaktoppdrag', color: 'danger' },
@@ -309,6 +314,20 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         return Boolean(this.recordData);
     }
 
+    get highlightPanelButtons() {
+        return [
+            {
+                label: 'Reserver eller tildel tolk',
+                value: 'assign-or-reserve',
+                show: this.showAssignOrReserveButton
+            },
+            { label: 'Endre tolk', value: 'change-interpreter', show: this.showChangeInterpreterAction },
+            { label: 'Fjern tolk', value: 'remove-interpreter', show: this.showRemoveInterpreterAction }
+        ]
+            .filter((button) => button.show)
+            .map((button) => ({ ...button, disabled: this.areAssignmentActionsDisabled }));
+    }
+
     get appointmentTags() {
         return TAG_DEFINITIONS.filter(({ field }) => this.getFieldValue(field) === true);
     }
@@ -319,6 +338,26 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     get appointmentNumber() {
         return this.displayValue(this.getFieldValue(APPOINTMENT_NUMBER_FIELD));
+    }
+
+    get accountName() {
+        return this.getFieldValue(ACCOUNT_NAME_FIELD);
+    }
+
+    get highlightPanelDetails() {
+        return [
+            { id: 'workType', label: 'Arbeidstype', value: this.workTypeName },
+            ...(this.getFieldValue(HOT_IS_SCREEN_INTERPRETER_NEW_FIELD) === true
+                ? [{ id: 'screenInterpreter', label: 'Skjermtolk', value: 'Skjermtolk' }]
+                : []),
+            {
+                id: 'earliestStartTime',
+                label: 'Tidligst tillatte start',
+                value: this.earliestStartTime,
+                isDateTime: true
+            },
+            { id: 'dueDate', label: 'Frist', value: this.dueDate, isDateTime: true }
+        ];
     }
 
     get freelanceSubject() {
@@ -532,6 +571,20 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
             this.responseFeedback = { type: 'error', message: error?.body?.message || fallbackErrorMessage };
         } finally {
             this.isResponding = false;
+        }
+    }
+
+    handleHighlightPanelAction(event) {
+        switch (event.detail.value) {
+            case 'assign-or-reserve':
+                this.handleAssignOrReserve();
+                break;
+            case 'change-interpreter':
+                this.handleChangeInterpreter();
+                break;
+            case 'remove-interpreter':
+                this.handleRemoveInterpreter();
+                break;
         }
     }
 
