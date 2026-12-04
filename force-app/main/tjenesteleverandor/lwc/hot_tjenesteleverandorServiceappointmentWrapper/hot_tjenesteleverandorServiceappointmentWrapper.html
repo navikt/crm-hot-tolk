@@ -39,13 +39,15 @@
                         size="medium"
                         checked={showOnlyPreferredRegions}
                         onchange={handlePreferredRegionsSwitchChange}
-                        ></c-hot_switch>    
-                        <c-list-filters-button
-                        header="Filtrer søket"
-                        filters={filters}
-                        onapplyfilter={applyFilter}
-                        ongetfilteredrecordslength={sendFilteredRecordsLength}
-                        ></c-list-filters-button>
+                        ></c-hot_switch>
+                        <div class="filter-anchor">
+                            <c-list-filters-button
+                            header="Filtrer søket"
+                            filters={filters}
+                            onapplyfilter={applyFilter}
+                            ongetfilteredrecordslength={sendFilteredRecordsLength}
+                            ></c-list-filters-button>
+                        </div>
                     </template>
                 </div>
 

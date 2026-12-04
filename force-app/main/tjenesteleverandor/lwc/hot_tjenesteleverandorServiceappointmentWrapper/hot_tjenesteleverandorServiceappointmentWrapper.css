@@ -43,8 +43,14 @@
 
 .filter-row {
     display: flex;
-    flex: 0 0 auto;
+    position: relative;
     justify-content: space-between;
+}
+
+.filter-anchor {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
 }
 
 .tab-content {
