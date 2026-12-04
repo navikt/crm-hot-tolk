@@ -14,9 +14,13 @@
             ISPICKVAL(HOT_RepeatFrequency__c, "Every4Weeks")
         ),
         ISBLANK(HOT_RepeatDays__c)
+    ),
+    AND(
+        ISPICKVAL(HOT_RepeatFrequency__c, "Daily"),
+        NOT(ISBLANK(HOT_RepeatDays__c))
     )
 )</errorConditionFormula>
     <errorDisplayField>HOT_RepeatFrequency__c</errorDisplayField>
     <errorMessage
-    >Angi sluttdato når Gjenta er valgt. Ved Hver uke, Hver 2. uke eller Hver 4. uke må du også velge minst én ukedag.</errorMessage>
+    >Angi sluttdato når Gjenta er valgt. Ved Hver uke, Hver 2. uke eller Hver 4. uke må du også velge minst én ukedag. Ved Hver dag må Ukedager være tomt.</errorMessage>
 </ValidationRule>

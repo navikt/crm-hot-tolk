@@ -222,6 +222,17 @@ private class HOT_ShiftRecurrenceServiceTest {
             System.assert(missingDays.getErrors()[0].getMessage().contains('ukedag'));
         }
         original.HOT_RepeatFrequency__c = 'Daily';
+        for (String days : new List<String>{ 'monday', 'monday;friday' }) {
+            original.HOT_RepeatDays__c = days;
+            Database.SaveResult dailyWithDays = Database.insert(original, false);
+            System.assertEquals(false, dailyWithDays.isSuccess());
+            System.assertEquals(
+                StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION,
+                dailyWithDays.getErrors()[0].getStatusCode()
+            );
+            System.assert(dailyWithDays.getErrors()[0].getMessage().contains('Ved Hver dag'));
+        }
+        original.HOT_RepeatDays__c = null;
         insert original;
         original.HOT_RepeatEndDate__c = Date.newInstance(2027, 3, 30);
         update original;
