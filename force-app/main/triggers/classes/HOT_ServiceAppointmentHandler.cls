@@ -25,6 +25,7 @@ public without sharing class HOT_ServiceAppointmentHandler extends MyTriggers {
         List<ServiceAppointment> serviceAppointmentsWithoutActualTimeSet = new List<ServiceAppointment>();
         List<ServiceAppointment> serviceAppointmentsToChangeOwnerToArchive = new List<ServiceAppointment>();
         List<ServiceAppointment> serviceAppointmentsWithStatusNone = new List<ServiceAppointment>();
+        List<ServiceAppointment> serviceAppointmentsWithExpiredAcceptTimeServiceProvider = new List<ServiceAppointment>();
 
         Map<Id, Id> resourceByAppointmentCreateWageClaim = new Map<Id, Id>();
 
@@ -172,6 +173,12 @@ public without sharing class HOT_ServiceAppointmentHandler extends MyTriggers {
             ) {
                 serviceAppointmentsWithStatusNone.add(serviceAppointment);
             }
+            if (
+                triggerOldMap.get(serviceAppointment.Id).get('HOT_TjenesteleverandorStatus__c') == 'Transferred' &&
+                serviceAppointment.HOT_TjenesteleverandorStatus__c == 'Expired'
+            ) {
+                serviceAppointmentsWithExpiredAcceptTimeServiceProvider.add(serviceAppointment);
+            }
         }
 
         if (recievedNewInterpreter.size() > 0) {
@@ -195,6 +202,11 @@ public without sharing class HOT_ServiceAppointmentHandler extends MyTriggers {
         if (SAnotifyDispatcher.size() > 0) {
             HOT_ServiceAppointmentNotification.dispatcherServiceAppointmentChanged(SAnotifyDispatcher, triggerOldMap);
             resetNotifyDispatcher(SAnotifyDispatcher);
+        }
+        if (serviceAppointmentsWithExpiredAcceptTimeServiceProvider.size() > 0) {
+            HOT_ServiceAppointmentNotification.notifyDispatcherOnExpiredServiceProviderAcceptTime(
+                serviceAppointmentsWithExpiredAcceptTimeServiceProvider
+            );
         }
         if (annulServiceAppointments.size() > 0) {
             removeCustomAccountLookup(annulServiceAppointments);
