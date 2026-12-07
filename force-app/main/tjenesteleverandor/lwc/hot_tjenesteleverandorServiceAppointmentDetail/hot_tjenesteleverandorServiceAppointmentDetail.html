@@ -153,14 +153,14 @@
                         </p>
                     </template>
                     <div class="acceptance-actions">
-                        <c-button
+                        <c-hot_button
                             data-id="accept-appointment"
                             button-styling="primary"
                             button-label="Bekreft oppdrag"
                             aria-label="Bekreft oppdraget"
                             disabled={isResponding}
                             onbuttonclick={handleAccept}
-                        ></c-button>
+                        ></c-hot_button>
                     </div>
                 </div>
                 <template lwc:if={isResponding}>
