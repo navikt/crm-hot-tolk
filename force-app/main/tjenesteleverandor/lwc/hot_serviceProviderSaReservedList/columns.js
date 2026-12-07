@@ -1,5 +1,10 @@
 export let columns = [
     {
+        label: 'Oppdragsnummer',
+        name: 'AppointmentNumber',
+        type: 'String'
+    },    
+    {
         label: 'Tid',
         name: 'StartAndEndDate',
         type: 'Datetime'
