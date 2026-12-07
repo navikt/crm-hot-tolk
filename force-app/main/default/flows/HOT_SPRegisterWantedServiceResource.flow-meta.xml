@@ -200,8 +200,6 @@
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>HOT_InterestedResource__c</object>
         <queriedFields>Id</queriedFields>
-        <queriedFields>HOT_Wanted_by__c</queriedFields>
-        <queriedFields>Status__c</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
