@@ -41,11 +41,7 @@ export default class hot_personHighlightPanelBot extends NavigationMixin(Lightni
 
     handleStatusChange(event) {
         if (event.detail.status === 'FINISHED' || event.detail.status === 'FINISHED_SCREEN') {
-            if (this.currentFlow === 'HOT_OverrideKRRMobilePhoneNumber') {
-                window.location.reload();
-            } else {
-                this.closeModal();
-            }
+            this.closeModal();
         }
     }
 
