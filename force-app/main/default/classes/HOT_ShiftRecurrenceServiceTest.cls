@@ -204,13 +204,54 @@ private class HOT_ShiftRecurrenceServiceTest {
         singleShift.Label = 'Enkeltvakt';
         singleShift.HOT_RepeatFrequency__c = null;
         singleShift.HOT_RepeatEndDate__c = null;
+        singleShift.EndTime = singleShift.EndTime.addDays(1);
         insert singleShift;
         System.assertEquals(1, [SELECT COUNT() FROM Shift WHERE Label = 'Enkeltvakt']);
+        for (Integer durationHours : new List<Integer>{ 8, 24 }) {
+            Shift overnightShift = original.clone(false, false, false, false);
+            overnightShift.Label = 'Nattevakt ' + durationHours;
+            overnightShift.StartTime = Datetime.newInstance(2027, 3, 22, 22, 0, 0);
+            overnightShift.EndTime = overnightShift.StartTime.addHours(durationHours);
+            insert overnightShift;
+        }
+        Shift multiDayShift = original.clone(false, false, false, false);
+        multiDayShift.EndTime = multiDayShift.StartTime.addHours(24).addSeconds(1);
+        for (String frequency : new List<String>{ 'Daily', 'Weekly', 'Biweekly', 'Every4Weeks' }) {
+            multiDayShift.HOT_RepeatFrequency__c = frequency;
+            multiDayShift.HOT_RepeatDays__c = frequency == 'Daily' ? null : 'monday';
+            Database.SaveResult excessiveDuration = Database.insert(multiDayShift, false);
+            System.assertEquals(false, excessiveDuration.isSuccess());
+            System.assertEquals(
+                StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION,
+                excessiveDuration.getErrors()[0].getStatusCode()
+            );
+            System.assert(excessiveDuration.getErrors()[0].getMessage().contains('24 timer'));
+            System.assertEquals(new List<String>{ 'EndTime' }, excessiveDuration.getErrors()[0].getFields());
+        }
         original.HOT_RepeatEndDate__c = null;
         Database.SaveResult invalid = Database.insert(original, false);
         System.assertEquals(false, invalid.isSuccess());
         System.assertEquals(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION, invalid.getErrors()[0].getStatusCode());
+        System.assertEquals(new List<String>{ 'HOT_RepeatEndDate__c' }, invalid.getErrors()[0].getFields());
         original.HOT_RepeatEndDate__c = Date.newInstance(2027, 3, 24);
+        Shift invalidEndDateShift = original.clone(false, false, false, false);
+        invalidEndDateShift.HOT_RepeatEndDate__c = invalidEndDateShift.StartTime.date().addDays(-1);
+        Database.SaveResult invalidEndDate = Database.insert(invalidEndDateShift, false);
+        System.assertEquals(false, invalidEndDate.isSuccess());
+        System.assertEquals(
+            StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION,
+            invalidEndDate.getErrors()[0].getStatusCode()
+        );
+        System.assertEquals(
+            'Sluttdato for gjentakelse må være etter startdato for vakten.',
+            invalidEndDate.getErrors()[0].getMessage()
+        );
+        System.assertEquals(new List<String>{ 'HOT_RepeatEndDate__c' }, invalidEndDate.getErrors()[0].getFields());
+        Shift sameDateShift = original.clone(false, false, false, false);
+        sameDateShift.Label = 'Sluttdato lik startdato';
+        sameDateShift.HOT_RepeatEndDate__c = sameDateShift.StartTime.date();
+        insert sameDateShift;
+        System.assertEquals(1, [SELECT COUNT() FROM Shift WHERE Label = 'Sluttdato lik startdato']);
         for (String frequency : new List<String>{ 'Weekly', 'Biweekly', 'Every4Weeks' }) {
             original.HOT_RepeatFrequency__c = frequency;
             Database.SaveResult missingDays = Database.insert(original, false);
@@ -220,6 +261,7 @@ private class HOT_ShiftRecurrenceServiceTest {
                 missingDays.getErrors()[0].getStatusCode()
             );
             System.assert(missingDays.getErrors()[0].getMessage().contains('ukedag'));
+            System.assertEquals(new List<String>{ 'HOT_RepeatDays__c' }, missingDays.getErrors()[0].getFields());
         }
         original.HOT_RepeatFrequency__c = 'Daily';
         for (String days : new List<String>{ 'monday', 'monday;friday' }) {
@@ -231,6 +273,7 @@ private class HOT_ShiftRecurrenceServiceTest {
                 dailyWithDays.getErrors()[0].getStatusCode()
             );
             System.assert(dailyWithDays.getErrors()[0].getMessage().contains('Ved Hver dag'));
+            System.assertEquals(new List<String>{ 'HOT_RepeatDays__c' }, dailyWithDays.getErrors()[0].getFields());
         }
         original.HOT_RepeatDays__c = null;
         insert original;
