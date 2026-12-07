@@ -14,6 +14,7 @@ import icons from '@salesforce/resourceUrl/ikoner';
 import canAcceptAppointments from '@salesforce/customPermission/HOT_AcceptTjenesteleverandorOppdrag';
 import acceptServiceAppointments from '@salesforce/apex/HOT_TjenesteleverandorAcceptanceService.acceptServiceAppointments';
 
+import HOT_MESSAGE_TO_SERVICE_PROVIDER_FIELD from '@salesforce/schema/ServiceAppointment.HOT_MessageToServiceProvider__c';
 import APPOINTMENT_NUMBER_FIELD from '@salesforce/schema/ServiceAppointment.AppointmentNumber';
 import ACCOUNT_NAME_FIELD from '@salesforce/schema/ServiceAppointment.Account.Name';
 import HOT_FREELANCE_SUBJECT_FIELD from '@salesforce/schema/ServiceAppointment.HOT_FreelanceSubject__c';
@@ -100,6 +101,7 @@ const FIELDS = [
     HOT_CANCEL_COMMENT_FIELD,
     HOT_CANCELED_BY_INTERPRETER_FIELD,
     HOT_CANCELED_DATE_FIELD,
+    HOT_MESSAGE_TO_SERVICE_PROVIDER_FIELD,
     HOT_LATE_CANCELLATION_FIELD
 ];
 export default class HotTjenesteleverandorServiceAppointmentDetail extends NavigationMixin(LightningElement) {
@@ -366,6 +368,11 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     get information() {
         return this.displayValue(this.getFieldValue(HOT_INFORMATION_FIELD));
+    }
+
+    get messageToServiceProvider() {
+        const message = this.getFieldValue(HOT_MESSAGE_TO_SERVICE_PROVIDER_FIELD);
+        return message?.trim() ? message : '';
     }
 
     get workTypeName() {

@@ -267,6 +267,13 @@
                         </div>
                     </section>
 
+                    <template lwc:if={messageToServiceProvider}>
+                        <section class="detail-card message-card" aria-labelledby="nav-message-heading">
+                            <h2 id="nav-message-heading" class="card-heading">Beskjed fra NAV</h2>
+                            <p class="message-body multiline-value">{messageToServiceProvider}</p>
+                        </section>
+                    </template>
+
                     <template lwc:if={hasCancellationDetails}>
                         <section class="detail-card cancellation-card" aria-labelledby="cancellation-heading">
                             <h2 id="cancellation-heading" class="card-heading">Avlysning</h2>
