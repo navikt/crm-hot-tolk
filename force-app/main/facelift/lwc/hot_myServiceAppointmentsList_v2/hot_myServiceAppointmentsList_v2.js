@@ -243,9 +243,9 @@ export default class Hot_myServiceAppointmentsList_v2 extends NavigationMixin(Li
     get accountName() {
         const sa = this.serviceAppointment;
         const acc = sa?.HOT_Request__r?.Account__r;
-        const confidentiality = acc?.CRM_Person__r?.INT_Confidential__c;
+        const person = acc?.CRM_Person__r;
 
-        if (confidentiality === 'FORTROLIG') {
+        if (person?.INT_Confidential__c === 'FORTROLIG' || person?.INT_IsNavEmployee__c) {
             return sa?.HOT_NavEmployeeName__c ?? '';
         }
 
