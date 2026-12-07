@@ -1,7 +1,7 @@
 import { LightningElement, wire } from 'lwc';
 import { CurrentPageReference } from 'lightning/navigation';
 
-const FLOW_API_NAME = 'HOT_RegisterWantedServiceResource';
+const FLOW_API_NAME = 'HOT_SPRegisterWantedServiceResource';
 
 export default class Hot_wantedServiceResource extends LightningElement {
     recordId;

@@ -42,35 +42,28 @@
         </value>
     </choices>
     <decisions>
-        <name>check_if_sr_is_freelance</name>
-        <label>check if sr is freelance</label>
+        <name>check_service_resource_selected</name>
+        <label>Check service resource selected</label>
         <locationX>380</locationX>
         <locationY>566</locationY>
         <defaultConnector>
-            <targetReference>Is_not_freelance_message</targetReference>
+            <targetReference>select_service_resource_message</targetReference>
         </defaultConnector>
-        <defaultConnectorLabel>Is not freelance</defaultConnectorLabel>
+        <defaultConnectorLabel>No service resource selected</defaultConnectorLabel>
         <rules>
-            <name>Is_freelance</name>
+            <name>Service_resource_selected</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>check_if_freelance.HOT_IsFreelanceInterpreter__c</leftValueReference>
-                <operator>EqualTo</operator>
+                <leftValueReference>wantedServiceResourceSearch.value</leftValueReference>
+                <operator>IsBlank</operator>
                 <rightValue>
-                    <booleanValue>true</booleanValue>
-                </rightValue>
-            </conditions>
-            <conditions>
-                <leftValueReference>check_if_freelance.IsActive</leftValueReference>
-                <operator>EqualTo</operator>
-                <rightValue>
-                    <booleanValue>true</booleanValue>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
                 <targetReference>get_IR</targetReference>
             </connector>
-            <label>Is freelance</label>
+            <label>Service resource selected</label>
         </rules>
     </decisions>
     <decisions>
@@ -111,10 +104,10 @@
             <name>Change_status_on_IR</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
-                <leftValueReference>get_IR.ServiceResource__r.Id</leftValueReference>
-                <operator>Contains</operator>
+                <leftValueReference>get_IR.Id</leftValueReference>
+                <operator>IsNull</operator>
                 <rightValue>
-                    <elementReference>wantedServiceResourceSearch.value</elementReference>
+                    <booleanValue>false</booleanValue>
                 </rightValue>
             </conditions>
             <connector>
@@ -124,8 +117,8 @@
         </rules>
     </decisions>
     <environments>Default</environments>
-    <interviewLabel>Register wanted service resource {!$Flow.CurrentDateTime}</interviewLabel>
-    <label>HOT_Register wanted service resource</label>
+    <interviewLabel>HOT_SPRegisterWantedServiceResource {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>HOT_SPRegisterWantedServiceResource</label>
     <processMetadataValues>
         <name>BuilderType</name>
         <value>
@@ -181,32 +174,11 @@
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordCreates>
     <recordLookups>
-        <name>check_if_freelance</name>
-        <label>check if freelance</label>
-        <locationX>380</locationX>
-        <locationY>458</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
-        <connector>
-            <targetReference>check_if_sr_is_freelance</targetReference>
-        </connector>
-        <filterLogic>and</filterLogic>
-        <filters>
-            <field>Id</field>
-            <operator>EqualTo</operator>
-            <value>
-                <elementReference>wantedServiceResourceSearch.value</elementReference>
-            </value>
-        </filters>
-        <getFirstRecordOnly>true</getFirstRecordOnly>
-        <object>ServiceResource</object>
-        <storeOutputAutomatically>true</storeOutputAutomatically>
-    </recordLookups>
-    <recordLookups>
         <name>get_IR</name>
         <label>get IR</label>
         <locationX>182</locationX>
         <locationY>674</locationY>
-        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>if_IR_not_exist</targetReference>
         </connector>
@@ -227,6 +199,9 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>HOT_InterestedResource__c</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>HOT_Wanted_by__c</queriedFields>
+        <queriedFields>Status__c</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -248,6 +223,8 @@
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>ServiceAppointment</object>
+        <queriedFields>Id</queriedFields>
+        <queriedFields>HOT_TjenesteleverandorStatus__c</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordUpdates>
@@ -261,8 +238,8 @@
         <inputReference>get_IR</inputReference>
     </recordUpdates>
     <screens>
-        <name>Is_not_freelance_message</name>
-        <label>Is not freelance message</label>
+        <name>select_service_resource_message</name>
+        <label>Select service resource message</label>
         <locationX>578</locationX>
         <locationY>674</locationY>
         <allowBack>true</allowBack>
@@ -276,7 +253,7 @@
             <inputParameters>
                 <name>text</name>
                 <value>
-                    <stringValue>Ønsket tolk må være en aktiv tjenesteressurs. Trykk på tilbake og velg en annen</stringValue>
+                    <stringValue>Velg en tolk fra søkeresultatene. Trykk på tilbake og velg en tolk.</stringValue>
                 </value>
             </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
@@ -364,7 +341,7 @@
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
         <connector>
-            <targetReference>check_if_freelance</targetReference>
+            <targetReference>check_service_resource_selected</targetReference>
         </connector>
         <fields>
             <name>infotext1</name>
@@ -408,6 +385,12 @@
                 <name>recordId</name>
                 <value>
                     <elementReference>recordId</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>searchFreelances</name>
+                <value>
+                    <booleanValue>true</booleanValue>
                 </value>
             </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
