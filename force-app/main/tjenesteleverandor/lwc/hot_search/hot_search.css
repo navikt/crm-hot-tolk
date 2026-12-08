@@ -61,7 +61,8 @@
     width: 18px;
     height: 18px;
     pointer-events: none;
-    filter: brightness(0) invert(1);
+    object-fit: cover;
+    border-radius: 50%;
 }
 
 .search-tips {

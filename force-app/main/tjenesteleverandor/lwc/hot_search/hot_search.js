@@ -482,6 +482,7 @@ export default class Hot_search extends NavigationMixin(LightningElement) {
         if (this.recordSearch) {
             this.resetSearchResults();
             if (this.hasSearchTerm) {
+                this.isLoading = true;
                 this.searchTimer = setTimeout(() => this.loadResults(), 1300);
             }
         }
