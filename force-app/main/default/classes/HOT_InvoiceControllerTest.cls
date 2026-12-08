@@ -170,7 +170,7 @@ private class HOT_InvoiceControllerTest {
         update ar;
         Test.stopTest();
 
-        HOT_Invoice__c updatedInvoice = [
+        List<HOT_Invoice__c> updatedInvoices = [
             SELECT
                 Id,
                 SubsistenceAllowanceDay1__c,
@@ -208,8 +208,9 @@ private class HOT_InvoiceControllerTest {
                 PreparationTimeMinutes__c
             FROM HOT_Invoice__c
             WHERE ServiceAppointment__c = :serviceAppointment.Id AND ServiceResource__c = :serviceResource2.Id
-            LIMIT 1
         ];
+        System.assertEquals(1, updatedInvoices.size(), 'Invoice skulle blitt oppdatert med ny tjenesteressurs.');
+        HOT_Invoice__c updatedInvoice = updatedInvoices[0];
         System.assertEquals(
             new List<Object>{
                 null,
