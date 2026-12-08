@@ -1,12 +1,24 @@
 import { LightningElement, api, wire } from 'lwc';
 import { CurrentPageReference } from 'lightning/navigation';
 import interestedResourcesOfServiceAppointment from '@salesforce/apex/HOT_ServiceResourceController.interestedResourcesOfServiceAppointment';
+import { refreshApex } from '@salesforce/apex';
 
 export default class Hot_tjenesteleverandorInterestedResources extends LightningElement {
     @api recordId;
     routeRecordId;
     interestedResources = [];
     interestedResourcesError;
+    wiredResourcesResult;
+
+    @api
+    async refresh() {
+        try {
+            await refreshApex(this.wiredResourcesResult);
+            this.interestedResourcesError = undefined;
+        } catch (error) {
+            this.interestedResourcesError = error;
+        }
+    }
 
     @wire(CurrentPageReference)
     handlePageReference(pageReference) {
@@ -18,7 +30,9 @@ export default class Hot_tjenesteleverandorInterestedResources extends Lightning
     }
 
     @wire(interestedResourcesOfServiceAppointment, { saID: '$effectiveRecordId' })
-    wiredResources({ data, error }) {
+    wiredResources(result) {
+        this.wiredResourcesResult = result;
+        const { data, error } = result;
         if (data) {
             this.interestedResources = data.map((resource) => ({
                 ...resource,

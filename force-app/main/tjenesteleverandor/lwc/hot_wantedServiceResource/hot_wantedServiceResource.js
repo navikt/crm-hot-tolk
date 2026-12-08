@@ -7,6 +7,7 @@ export default class Hot_wantedServiceResource extends LightningElement {
     recordId;
     showFlow = false;
     flowStarted = false;
+    showRegistrationSuccess = false;
 
     @wire(CurrentPageReference)
     handlePageReference(pageReference) {
@@ -25,6 +26,23 @@ export default class Hot_wantedServiceResource extends LightningElement {
         }
 
         this.showFlow = true;
+        this.showRegistrationSuccess = false;
+    }
+
+    handleFlowStatusChange(event) {
+        const { status, outputVariables } = event.detail;
+        if (status !== 'FINISHED' && status !== 'FINISHED_SCREEN') {
+            return;
+        }
+
+        this.showFlow = false;
+        this.flowStarted = false;
+        this.showRegistrationSuccess = (outputVariables || []).some(
+            ({ name, value }) => name === 'registrationSucceeded' && value === true
+        );
+        if (this.showRegistrationSuccess) {
+            this.dispatchEvent(new CustomEvent('resourceregistered'));
+        }
     }
 
     get wantedInterpreterButtonLabel() {

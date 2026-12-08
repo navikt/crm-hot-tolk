@@ -25,6 +25,19 @@
             <targetReference>update_IR</targetReference>
         </connector>
     </assignments>
+    <assignments>
+        <name>mark_registration_successful</name>
+        <label>Mark registration successful</label>
+        <locationX>182</locationX>
+        <locationY>1190</locationY>
+        <assignmentItems>
+            <assignToReference>registrationSucceeded</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </assignmentItems>
+    </assignments>
     <choices>
         <name>Formidler</name>
         <choiceText>Formidler</choiceText>
@@ -144,7 +157,7 @@
         <locationX>314</locationX>
         <locationY>890</locationY>
         <connector>
-            <targetReference>successScreen</targetReference>
+            <targetReference>mark_registration_successful</targetReference>
         </connector>
         <inputAssignments>
             <field>HOT_Wanted_by__c</field>
@@ -231,7 +244,7 @@
         <locationX>50</locationX>
         <locationY>998</locationY>
         <connector>
-            <targetReference>successScreen</targetReference>
+            <targetReference>mark_registration_successful</targetReference>
         </connector>
         <inputReference>get_IR</inputReference>
     </recordUpdates>
@@ -487,74 +500,6 @@
         <showFooter>false</showFooter>
         <showHeader>false</showHeader>
     </screens>
-    <screens>
-        <name>successScreen</name>
-        <label>successScreen</label>
-        <locationX>182</locationX>
-        <locationY>1190</locationY>
-        <allowBack>false</allowBack>
-        <allowFinish>true</allowFinish>
-        <allowPause>false</allowPause>
-        <fields>
-            <name>successText2</name>
-            <extensionName>c:hot_infoParagraphFlow</extensionName>
-            <fieldType>ComponentInstance</fieldType>
-            <inputParameters>
-                <name>text</name>
-                <value>
-                    <stringValue>Supert! Tolken får nå varsel om at den er ønsket til dette oppdraget.</stringValue>
-                </value>
-            </inputParameters>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
-            <storeOutputAutomatically>true</storeOutputAutomatically>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
-        </fields>
-        <fields>
-            <name>buttonBottom4</name>
-            <extensionName>c:hot_flowFooterButtons</extensionName>
-            <fieldType>ComponentInstance</fieldType>
-            <inputParameters>
-                <name>finishLabel</name>
-                <value>
-                    <stringValue>Registrer flere</stringValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>showFinish</name>
-                <value>
-                    <booleanValue>true</booleanValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>size</name>
-                <value>
-                    <stringValue>small</stringValue>
-                </value>
-            </inputParameters>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
-            <storeOutputAutomatically>true</storeOutputAutomatically>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
-        </fields>
-        <nextOrFinishButtonLabel>Ønsk flere tolker</nextOrFinishButtonLabel>
-        <showFooter>false</showFooter>
-        <showHeader>false</showHeader>
-    </screens>
     <start>
         <locationX>485</locationX>
         <locationY>0</locationY>
@@ -587,5 +532,15 @@
         <isCollection>false</isCollection>
         <isInput>true</isInput>
         <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>registrationSucceeded</name>
+        <dataType>Boolean</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>true</isOutput>
+        <value>
+            <booleanValue>false</booleanValue>
+        </value>
     </variables>
 </Flow>

@@ -682,6 +682,10 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         return 'Tolken kunne ikke fjernes fra oppdraget. Last inn siden på nytt og prøv igjen. Kontakt Nav formidler hvis feilen vedvarer.';
     }
 
+    handleWantedResourceRegistered() {
+        this.template.querySelector('c-hot_tjenesteleverandor-interested-resources')?.refresh();
+    }
+
     async handleAssignmentStatusChange(event) {
         const { status } = event.detail;
         if (status === 'ERROR') {
