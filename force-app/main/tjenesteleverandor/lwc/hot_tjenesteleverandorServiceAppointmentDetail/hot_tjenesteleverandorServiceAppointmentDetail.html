@@ -10,14 +10,15 @@
             <template lwc:if={hasRecordData}>
                 <div class="highlight-actions" role="group" aria-label="Tolkehandlinger">
                     <template for:each={highlightPanelButtons} for:item="button">
-                        <c-hot_service-provider-s-a-highlight-panel-button
+                        <c-hot_button
                             key={button.value}
+                            button-styling="primary"
                             button-label={button.label}
                             size="small"
                             value={button.value}
                             disabled={button.disabled}
                             onbuttonclick={handleHighlightPanelAction}
-                        ></c-hot_service-provider-s-a-highlight-panel-button>
+                        ></c-hot_button>
                     </template>
                 </div>
             </template>
