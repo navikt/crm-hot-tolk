@@ -241,6 +241,7 @@ public without sharing class HOT_ServiceAppointmentHandler extends MyTriggers {
         Map<Id, ServiceAppointment> newServiceAppointmentsSchedTimeChanged = new Map<Id, ServiceAppointment>();
         Map<Id, ServiceAppointment> serviceAppointmentWithNewAssignedResource = new Map<Id, ServiceAppointment>();
         List<ServiceAppointment> serviceAppointmentsWithUpdatedOwnerOrDispatcher = new List<ServiceAppointment>();
+        List<ServiceAppointment> serviceAppointmentsToNotifyAboutInvoice = new List<ServiceAppointment>();
         Set<Id> serviceAppointmentsWithStatusCannotComplete = new Set<Id>();
 
         for (ServiceAppointment serviceAppointment : (List<ServiceAppointment>) records) {
@@ -341,8 +342,11 @@ public without sharing class HOT_ServiceAppointmentHandler extends MyTriggers {
                 triggerOldMap.get(serviceAppointment.Id).get('Status') == 'Dispatched' &&
                 (triggerOldMap.get(serviceAppointment.Id).get('Status') != serviceAppointment.Status)
             ) {
-                HOT_InvoiceController.notifyInterpretersAboutInvoice((List<ServiceAppointment>) records);
+                serviceAppointmentsToNotifyAboutInvoice.add(serviceAppointment);
             }
+        }
+        if (!serviceAppointmentsToNotifyAboutInvoice.isEmpty()) {
+            HOT_InvoiceController.notifyInterpretersAboutInvoice(serviceAppointmentsToNotifyAboutInvoice);
         }
         HOT_ServiceAppointmentNotification.resourceServiceAppointmentChanged(
             (List<ServiceAppointment>) records,
