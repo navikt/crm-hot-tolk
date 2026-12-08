@@ -286,6 +286,69 @@ private class HOT_InvoiceControllerTest {
         );
     }
     @IsTest
+    static void invoiceHoursUseNorwayTime() {
+        ServiceAppointment appointment = [
+            SELECT Id, HOT_WorkOrderID__c
+            FROM ServiceAppointment
+            LIMIT 1
+        ];
+        HOT_Invoice__c invoice = new HOT_Invoice__c(
+            ServiceAppointment__c = appointment.Id,
+            WorkOrder__c = appointment.HOT_WorkOrderID__c
+        );
+        insert invoice;
+
+        List<Datetime> starts = new List<Datetime>{
+            Datetime.newInstanceGmt(2026, 1, 15, 8, 0, 0),
+            Datetime.newInstanceGmt(2026, 7, 15, 7, 0, 0),
+            Datetime.newInstanceGmt(2026, 3, 29, 0, 59, 0),
+            Datetime.newInstanceGmt(2026, 3, 29, 1, 0, 0),
+            Datetime.newInstanceGmt(2026, 10, 25, 0, 59, 0),
+            Datetime.newInstanceGmt(2026, 10, 25, 1, 0, 0),
+            Datetime.newInstanceGmt(2027, 3, 28, 0, 59, 0),
+            Datetime.newInstanceGmt(2026, 7, 15, 22, 0, 0),
+            Datetime.newInstanceGmt(2024, 12, 31, 23, 0, 0)
+        };
+        List<Datetime> ends = new List<Datetime>{
+            Datetime.newInstanceGmt(2026, 1, 15, 9, 0, 0),
+            Datetime.newInstanceGmt(2026, 7, 15, 8, 0, 0),
+            Datetime.newInstanceGmt(2026, 3, 29, 1, 0, 0),
+            Datetime.newInstanceGmt(2026, 3, 29, 1, 1, 0),
+            Datetime.newInstanceGmt(2026, 10, 25, 1, 0, 0),
+            Datetime.newInstanceGmt(2026, 10, 25, 1, 1, 0),
+            Datetime.newInstanceGmt(2027, 3, 28, 1, 0, 0),
+            Datetime.newInstanceGmt(2026, 7, 15, 23, 0, 0),
+            Datetime.newInstanceGmt(2025, 1, 1, 0, 0, 0)
+        };
+        List<Integer> expectedStarts = new List<Integer>{ 9, 9, 1, 3, 2, 2, 1, 0, 0 };
+        List<Integer> expectedEnds = new List<Integer>{ 10, 10, 3, 3, 2, 2, 3, 1, 1 };
+
+        for (Integer i = 0; i < starts.size(); i++) {
+            appointment.ActualStartTime = starts[i];
+            appointment.ActualEndTime = ends[i];
+            update appointment;
+            invoice = [
+                SELECT ActualStartTimeHour__c, ActualEndTimeHour__c
+                FROM HOT_Invoice__c
+                WHERE Id = :invoice.Id
+            ];
+            System.assertEquals(expectedStarts[i], invoice.ActualStartTimeHour__c, 'Start hour at ' + starts[i]);
+            System.assertEquals(expectedEnds[i], invoice.ActualEndTimeHour__c, 'End hour at ' + ends[i]);
+        }
+
+        appointment.ActualStartTime = null;
+        appointment.ActualEndTime = null;
+        update appointment;
+        invoice = [
+            SELECT ActualStartTimeHour__c, ActualEndTimeHour__c
+            FROM HOT_Invoice__c
+            WHERE Id = :invoice.Id
+        ];
+        System.assertEquals(null, invoice.ActualStartTimeHour__c);
+        System.assertEquals(null, invoice.ActualEndTimeHour__c);
+    }
+
+    @IsTest
     static void notifyAboutInvoiceOnSaStatusChangedTest() {
         ServiceResource serviceResource = [SELECT Id FROM ServiceResource LIMIT 1];
         ServiceAppointment serviceAppointment = [SELECT Id FROM ServiceAppointment LIMIT 1];
