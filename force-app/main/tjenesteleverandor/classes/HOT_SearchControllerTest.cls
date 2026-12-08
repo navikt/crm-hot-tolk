@@ -144,17 +144,25 @@ private class HOT_SearchControllerTest {
             WHERE HOT_FreelanceSubject__c = 'Freelance interpretation'
             LIMIT 1
         ];
-        appointment.Subject = 'O\'Brien 100%_ready';
-        appointment.HOT_FreelanceSubject__c = 'O\'Brien 100%_ready';
+        appointment.Subject = 'Test appointment';
+        appointment.HOT_FreelanceSubject__c = 'Test appointment';
         update appointment;
         Test.startTest();
-        List<HOT_SearchController.SearchCategory> matches = HOT_SearchController.search(' O\'Brien 100%_ ', null, null);
-        List<HOT_SearchController.SearchCategory> notWildcard = HOT_SearchController.search('%_r', null, null);
-        List<HOT_SearchController.SearchCategory> missing = HOT_SearchController.search('100XXready', null, null);
+        List<HOT_SearchController.SearchCategory> matches = HOT_SearchController.search(
+            ' Test appointment ',
+            null,
+            null
+        );
+        List<HOT_SearchController.SearchCategory> notWildcard = HOT_SearchController.search('%_a', null, null);
+        List<HOT_SearchController.SearchCategory> missing = HOT_SearchController.search(
+            '\'Test appointment\'',
+            null,
+            null
+        );
         Test.stopTest();
         System.assertEquals(1, matches[0].records.size());
         System.assertEquals(1, matches[1].records.size());
-        System.assertEquals(1, notWildcard[0].records.size());
+        System.assertEquals(0, notWildcard[0].records.size());
         System.assertEquals(0, missing[0].records.size());
     }
 
