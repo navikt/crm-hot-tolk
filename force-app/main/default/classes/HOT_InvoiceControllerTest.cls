@@ -114,9 +114,51 @@ private class HOT_InvoiceControllerTest {
             invoices.size(),
             'Det skulle blitt opprettet én invoice når en Service Appointment blir dispatched'
         );
-        //
 
         Test.startTest();
+        HOT_Invoice__c invoice = [
+            SELECT Id
+            FROM HOT_Invoice__c
+            WHERE ServiceAppointment__c = :serviceAppointment.Id
+            LIMIT 1
+        ];
+        update new HOT_Invoice__c(
+            Id = invoice.Id,
+            SubsistenceAllowanceDay1__c = 'Reise u/ overnatting 6-12 timer',
+            SubsistenceAllowanceDay2__c = 'Reise u/ overnatting 6-12 timer',
+            SubsistenceAllowanceDay3__c = 'Reise u/ overnatting 6-12 timer',
+            SubsistenceAllowanceDay4__c = 'Reise u/ overnatting 6-12 timer',
+            SubsistenceAllowanceDay5__c = 'Reise u/ overnatting 6-12 timer',
+            ExpenseTypeA__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeAAmount__c = 100,
+            ExpenseTypeB__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeBAmount__c = 100,
+            ExpenseTypeC__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeCAmount__c = 100,
+            ExpenseTypeD__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeDAmount__c = 100,
+            ExpenseTypeE__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeEAmount__c = 100,
+            ExpenseTypeF__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeFAmount__c = 100,
+            ExpenseTypeG__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeGAmount__c = 100,
+            ExpenseTypeH__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeHAmount__c = 100,
+            ExpenseTypeI__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeIAmount__c = 100,
+            ExpenseTypeJ__c = '01 Taxi, beste kl.skip, 1.kl.tog/soveplass (*kr*)',
+            ExpenseTypeJAmount__c = 100,
+            ActualStartTimeHour__c = 9,
+            ActualStartTimeMinutes__c = 15,
+            ActualEndTimeHour__c = 10,
+            ActualEndTimeMinutes__c = 30,
+            AppointmentAttendanceAddress__c = 'Previous interpreter address',
+            HasSubsistenceAllowance__c = true,
+            PreparationTimeHour__c = 1,
+            PreparationTimeMinutes__c = 30
+        );
+
         ServiceResource serviceResource2 = [
             SELECT Id
             FROM ServiceResource
@@ -128,12 +170,119 @@ private class HOT_InvoiceControllerTest {
         update ar;
         Test.stopTest();
 
-        List<HOT_Invoice__c> updatedInvoices = [
-            SELECT Id
+        HOT_Invoice__c updatedInvoice = [
+            SELECT
+                Id,
+                SubsistenceAllowanceDay1__c,
+                SubsistenceAllowanceDay2__c,
+                SubsistenceAllowanceDay3__c,
+                SubsistenceAllowanceDay4__c,
+                SubsistenceAllowanceDay5__c,
+                ExpenseTypeA__c,
+                ExpenseTypeAAmount__c,
+                ExpenseTypeB__c,
+                ExpenseTypeBAmount__c,
+                ExpenseTypeC__c,
+                ExpenseTypeCAmount__c,
+                ExpenseTypeD__c,
+                ExpenseTypeDAmount__c,
+                ExpenseTypeE__c,
+                ExpenseTypeEAmount__c,
+                ExpenseTypeF__c,
+                ExpenseTypeFAmount__c,
+                ExpenseTypeG__c,
+                ExpenseTypeGAmount__c,
+                ExpenseTypeH__c,
+                ExpenseTypeHAmount__c,
+                ExpenseTypeI__c,
+                ExpenseTypeIAmount__c,
+                ExpenseTypeJ__c,
+                ExpenseTypeJAmount__c,
+                ActualStartTimeHour__c,
+                ActualStartTimeMinutes__c,
+                ActualEndTimeHour__c,
+                ActualEndTimeMinutes__c,
+                AppointmentAttendanceAddress__c,
+                HasSubsistenceAllowance__c,
+                PreparationTimeHour__c,
+                PreparationTimeMinutes__c
             FROM HOT_Invoice__c
             WHERE ServiceAppointment__c = :serviceAppointment.Id AND ServiceResource__c = :serviceResource2.Id
+            LIMIT 1
         ];
-        System.assertEquals(1, updatedInvoices.size(), 'Invoice skulle blitt oppdatert med ny tjenesteressurs.');
+        System.assertEquals(
+            new List<Object>{
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                false,
+                null,
+                null
+            },
+            new List<Object>{
+                updatedInvoice.SubsistenceAllowanceDay1__c,
+                updatedInvoice.SubsistenceAllowanceDay2__c,
+                updatedInvoice.SubsistenceAllowanceDay3__c,
+                updatedInvoice.SubsistenceAllowanceDay4__c,
+                updatedInvoice.SubsistenceAllowanceDay5__c,
+                updatedInvoice.ExpenseTypeA__c,
+                updatedInvoice.ExpenseTypeAAmount__c,
+                updatedInvoice.ExpenseTypeB__c,
+                updatedInvoice.ExpenseTypeBAmount__c,
+                updatedInvoice.ExpenseTypeC__c,
+                updatedInvoice.ExpenseTypeCAmount__c,
+                updatedInvoice.ExpenseTypeD__c,
+                updatedInvoice.ExpenseTypeDAmount__c,
+                updatedInvoice.ExpenseTypeE__c,
+                updatedInvoice.ExpenseTypeEAmount__c,
+                updatedInvoice.ExpenseTypeF__c,
+                updatedInvoice.ExpenseTypeFAmount__c,
+                updatedInvoice.ExpenseTypeG__c,
+                updatedInvoice.ExpenseTypeGAmount__c,
+                updatedInvoice.ExpenseTypeH__c,
+                updatedInvoice.ExpenseTypeHAmount__c,
+                updatedInvoice.ExpenseTypeI__c,
+                updatedInvoice.ExpenseTypeIAmount__c,
+                updatedInvoice.ExpenseTypeJ__c,
+                updatedInvoice.ExpenseTypeJAmount__c,
+                updatedInvoice.ActualStartTimeHour__c,
+                updatedInvoice.ActualStartTimeMinutes__c,
+                updatedInvoice.ActualEndTimeHour__c,
+                updatedInvoice.ActualEndTimeMinutes__c,
+                updatedInvoice.AppointmentAttendanceAddress__c,
+                updatedInvoice.HasSubsistenceAllowance__c,
+                updatedInvoice.PreparationTimeHour__c,
+                updatedInvoice.PreparationTimeMinutes__c
+            },
+            'Reassigning an invoice should clear all fields entered by the previous interpreter.'
+        );
     }
     @IsTest
     static void notifyAboutInvoiceOnSaStatusChangedTest() {

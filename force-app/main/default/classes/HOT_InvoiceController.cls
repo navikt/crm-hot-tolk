@@ -165,6 +165,24 @@ public without sharing class HOT_InvoiceController {
                 existingInvoice.ExpenseTypeH__c = null;
                 existingInvoice.ExpenseTypeI__c = null;
                 existingInvoice.ExpenseTypeJ__c = null;
+                existingInvoice.ExpenseTypeAAmount__c = null;
+                existingInvoice.ExpenseTypeBAmount__c = null;
+                existingInvoice.ExpenseTypeCAmount__c = null;
+                existingInvoice.ExpenseTypeDAmount__c = null;
+                existingInvoice.ExpenseTypeEAmount__c = null;
+                existingInvoice.ExpenseTypeFAmount__c = null;
+                existingInvoice.ExpenseTypeGAmount__c = null;
+                existingInvoice.ExpenseTypeHAmount__c = null;
+                existingInvoice.ExpenseTypeIAmount__c = null;
+                existingInvoice.ExpenseTypeJAmount__c = null;
+                existingInvoice.ActualStartTimeHour__c = null;
+                existingInvoice.ActualStartTimeMinutes__c = null;
+                existingInvoice.ActualEndTimeHour__c = null;
+                existingInvoice.ActualEndTimeMinutes__c = null;
+                existingInvoice.AppointmentAttendanceAddress__c = null;
+                existingInvoice.HasSubsistenceAllowance__c = false;
+                existingInvoice.PreparationTimeHour__c = null;
+                existingInvoice.PreparationTimeMinutes__c = null;
                 existingInvoice.Status__c = 'New';
                 invoicesToUpdate.add(existingInvoice);
             }
