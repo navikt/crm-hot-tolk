@@ -31,21 +31,22 @@ function formatResultField(field, value, fields) {
         return null;
     }
     const fieldName = field.split('.').pop();
-    if (fieldName === 'CRM_Thread_Type__c') {
-        return THREAD_TYPE_LABELS[value] || value;
+    switch (fieldName) {
+        case 'CRM_Thread_Type__c':
+            return THREAD_TYPE_LABELS[value] || value;
+        case 'SchedStartTime': {
+            const end = fields[field.replace(/SchedStartTime$/, 'SchedEndTime')];
+            return end ? formatDatetimeinterval(value, end).replace(', ', ' ') : `Start: ${formatDatetime(value)}`;
+        }
+        case 'SchedEndTime': {
+            const start = fields[field.replace(/SchedEndTime$/, 'SchedStartTime')];
+            return start ? null : `Slutt: ${formatDatetime(value)}`;
+        }
+        case 'AppointmentNumber':
+            return `Oppdragsnummer: ${value}`;
+        default:
+            return String(value);
     }
-    if (fieldName === 'SchedStartTime') {
-        const end = fields[field.replace(/SchedStartTime$/, 'SchedEndTime')];
-        return end ? formatDatetimeinterval(value, end).replace(', ', ' ') : `Start: ${formatDatetime(value)}`;
-    }
-    if (fieldName === 'SchedEndTime') {
-        const start = fields[field.replace(/SchedEndTime$/, 'SchedStartTime')];
-        return start ? null : `Slutt: ${formatDatetime(value)}`;
-    }
-    if (fieldName === 'AppointmentNumber') {
-        return `Oppdragsnummer: ${value}`;
-    }
-    return String(value);
 }
 
 function formatResultRecord(record, category) {
