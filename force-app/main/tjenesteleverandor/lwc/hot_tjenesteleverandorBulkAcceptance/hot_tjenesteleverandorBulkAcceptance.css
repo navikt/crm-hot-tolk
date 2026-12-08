@@ -41,7 +41,7 @@
         flex-direction: column-reverse;
     }
 
-    .bulk-footer c-button {
+    .bulk-footer c-hot_button {
         display: block;
         width: 100%;
     }

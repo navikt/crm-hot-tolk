@@ -1,4 +1,9 @@
-export let columns = [
+export let columns = [ 
+    {
+        label: 'Oppdragsnummer',
+        name: 'AppointmentNumber',
+        type: 'String'
+    },
     {
         label: 'Tid',
         name: 'StartAndEndDate',

@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <assignments>
+        <name>Set_Override_By</name>
+        <label>Set Override By</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.HOT_MobilePhoneOverrideBy__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$User.Id</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <assignments>
+        <name>Clear_Override_By</name>
+        <label>Clear Override By</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.HOT_MobilePhoneOverrideBy__c</assignToReference>
+            <operator>Assign</operator>
+        </assignmentItems>
+    </assignments>
+    <customErrors>
+        <name>Require_Override_Number</name>
+        <label>Require Override Number</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Du må oppgi et alternativt mobilnummer når du oppgir en begrunnelse.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <customErrors>
+        <name>Require_Override_Reason</name>
+        <label>Require Override Reason</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>Du må oppgi en begrunnelse når du overstyrer mobilnummeret.</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>Check_Override_Changed</name>
+        <label>Check Override Changed</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No Change</defaultConnectorLabel>
+        <rules>
+            <name>Override_Changed</name>
+            <conditionLogic>or</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record__Prior.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.HOT_MobilePhoneOverride__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record__Prior.HOT_MobilePhoneOverride__c</elementReference>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.HOT_MobilePhoneOverrideReason__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>$Record__Prior.HOT_MobilePhoneOverrideReason__c</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_Has_Override</targetReference>
+            </connector>
+            <label>Override Changed</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Has_Override</name>
+        <label>Check Has Override</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Check_Reason_Without_Override</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Override</defaultConnectorLabel>
+        <rules>
+            <name>Has_Override</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Is_Override_Blank</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_Reason</targetReference>
+            </connector>
+            <label>Has Override</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Reason</name>
+        <label>Check Reason</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Set_Override_By</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Reason Provided</defaultConnectorLabel>
+        <rules>
+            <name>Reason_Is_Blank</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Is_Reason_Blank</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Require_Override_Reason</targetReference>
+            </connector>
+            <label>Reason Is Blank</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Reason_Without_Override</name>
+        <label>Check Reason Without Override</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>Clear_Override_By</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Reason</defaultConnectorLabel>
+        <rules>
+            <name>Reason_Without_Override</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Is_Reason_Blank</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Require_Override_Number</targetReference>
+            </connector>
+            <label>Reason Without Override</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <name>Is_Override_Blank</name>
+        <dataType>Boolean</dataType>
+        <expression>ISBLANK(TRIM({!$Record.HOT_MobilePhoneOverride__c}))</expression>
+    </formulas>
+    <formulas>
+        <name>Is_Reason_Blank</name>
+        <dataType>Boolean</dataType>
+        <expression>ISBLANK(TRIM({!$Record.HOT_MobilePhoneOverrideReason__c}))</expression>
+    </formulas>
+    <interviewLabel>HOT Person Mobile Phone Override {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>HOT Person Mobile Phone Override</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Check_Override_Changed</targetReference>
+        </connector>
+        <object>Person__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

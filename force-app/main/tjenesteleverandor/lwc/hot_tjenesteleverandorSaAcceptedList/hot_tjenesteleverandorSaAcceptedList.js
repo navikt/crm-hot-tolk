@@ -1,6 +1,7 @@
 import { LightningElement, wire, api } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
+import getCurrentUserServiceResource from '@salesforce/apex/HOT_TLUserInformationController.getCurrentUserServiceResource';
 import getAcceptedServiceAppointments from '@salesforce/apex/HOT_TjenesteleverandorListController.getAcceptedServiceAppointments';
 import releaseServiceAppointments from '@salesforce/apex/HOT_TjenesteleverandorReleaseService.releaseServiceAppointments';
 import icons from '@salesforce/resourceUrl/ikoner';
@@ -16,6 +17,11 @@ const LIST_REFRESH_KEY = 'tjenesteleverandorAcceptedListRefresh';
 
 export default class Hot_tjenesteleverandorSaAcceptedList extends NavigationMixin(LightningElement) {
     @api recordId;
+
+    preferredRegions = new Set();
+    _showOnlyPreferredRegions = false;
+    hasLoadedAppointments = false;
+    hasLoadedPreferences = false;
 
     exitCrossIcon = icons + '/Close/Close.svg';
     dataLoader = true;
@@ -142,6 +148,22 @@ export default class Hot_tjenesteleverandorSaAcceptedList extends NavigationMixi
         return `Frigi til tolker (${this.releaseTotal} oppdrag)`;
     }
 
+    get selectedRecords() {
+        return this.checkedServiceAppointments.length > 0;
+    }
+
+    @api
+    get showOnlyPreferredRegions() {
+        return this._showOnlyPreferredRegions;
+    }
+
+    set showOnlyPreferredRegions(value) {
+        this._showOnlyPreferredRegions = value;
+        if (this.isConnected) {
+            this.applyCurrentFilters();
+        }
+    }
+
     handleRowChecked(event) {
         this.checkedServiceAppointments = [...event.detail.checkedRows];
         this.releaseFeedback = undefined;
@@ -191,6 +213,9 @@ export default class Hot_tjenesteleverandorSaAcceptedList extends NavigationMixi
     }
 
     reconcileCheckedRows() {
+        if (!this.hasLoadedAppointments || (this.showOnlyPreferredRegions && !this.hasLoadedPreferences)) {
+            return;
+        }
         const visibleIds = new Set(this.records.map((record) => record.Id));
         this.checkedServiceAppointments = this.checkedServiceAppointments.filter((id) => visibleIds.has(id));
     }
@@ -356,8 +381,8 @@ export default class Hot_tjenesteleverandorSaAcceptedList extends NavigationMixi
                     isOtherProvider: record.HOT_IsOtherEconomicProvicer__c ? 'Ja' : 'Nei'
                 };
             });
-            this.records = filterRecords(this.allRecords, this.filters);
-            this.reconcileCheckedRows();
+            this.hasLoadedAppointments = true;
+            this.applyCurrentFilters();
             this.error = undefined;
             this.dataLoader = false;
             this.sendFilters();
@@ -368,6 +393,17 @@ export default class Hot_tjenesteleverandorSaAcceptedList extends NavigationMixi
             this.records = [];
             this.reconcileCheckedRows();
             this.dataLoader = false;
+        }
+    }
+
+    @wire(getCurrentUserServiceResource)
+    wiredServiceResource({ data, error }) {
+        if (data !== undefined) {
+            this.preferredRegions = new Set((data?.HOT_PreferredRegions__c || '').split(';').filter(Boolean));
+            this.hasLoadedPreferences = true;
+            this.applyCurrentFilters();
+        } else if (error) {
+            this.dispatchEvent(new CustomEvent('preferredregionerror'));
         }
     }
 
@@ -401,17 +437,27 @@ export default class Hot_tjenesteleverandorSaAcceptedList extends NavigationMixi
 
     @api
     applyFilter(event) {
-        if (Array.isArray(event.detail?.filterArray)) {
-            this.filters = event.detail.filterArray;
-            sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(this.filters));
-        }
+        const candidateFilters = Array.isArray(event.detail?.filterArray) ? event.detail.filterArray : this.filters;
 
-        const filteredRecords = filterRecords(this.allRecords, this.filters);
+        const filteredRecords = filterRecords(this.allRecords, candidateFilters).filter(
+            (record) =>
+                !this.showOnlyPreferredRegions || this.preferredRegions.has(record.HOT_ServiceTerritoryDeveloperName__c)
+        );
         if (event.detail?.setRecords) {
+            this.filters = candidateFilters;
+            sessionStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(this.filters));
             this.records = filteredRecords;
             this.reconcileCheckedRows();
         }
         return filteredRecords.length;
+    }
+
+    applyCurrentFilters() {
+        this.records = filterRecords(this.allRecords, this.filters).filter(
+            (record) =>
+                !this.showOnlyPreferredRegions || this.preferredRegions.has(record.HOT_ServiceTerritoryDeveloperName__c)
+        );
+        this.reconcileCheckedRows();
     }
 
     goToRecordDetails(event) {
