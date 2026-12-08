@@ -260,7 +260,7 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
             2
         );
 
-        element.shadowRoot.querySelector('.modal-footer c-button').dispatchEvent(new CustomEvent('buttonclick'));
+        element.shadowRoot.querySelector('.modal-footer c-hot_button').dispatchEvent(new CustomEvent('buttonclick'));
         await flushPromises();
 
         expect(Navigate).toHaveBeenCalledWith(

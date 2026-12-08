@@ -1,59 +1,106 @@
 <template>
     <article class="detail-page">
-        <nav class="detail-actions slds-m-bottom_medium" aria-label="Navigasjon for oppdragsdetaljer">
-            <button class="back-button" type="button" onclick={handleBack}>
-                <lightning-icon
-                    class="back-button-icon"
-                    icon-name="utility:back"
-                    size="small"
-                    alternative-text=""
-                    aria-hidden="true"
-                ></lightning-icon>
-                <span>Tilbake til oppdrag</span>
-            </button>
-            <template lwc:if={showAssignOrReserveAction}>
-                <c-button
-                    button-styling="primary"
-                    button-label="Reserver eller tildel tolk"
-                    disabled={isAssignmentOpen}
-                    onbuttonclick={handleAssignOrReserve}
-                ></c-button>
+        <nav class="detail-actions slds-m-bottom_small" aria-label="Navigasjon for oppdragsdetaljer">
+            <c-hot_button
+                button-label="Tilbake"
+                size="small"
+                button-styling="tertiary"
+                onbuttonclick={handleBack}
+            ></c-hot_button>
+            <template lwc:if={hasRecordData}>
+                <div class="highlight-actions" role="group" aria-label="Tolkehandlinger">
+                    <template for:each={highlightPanelButtons} for:item="button">
+                        <c-hot_service-provider-s-a-highlight-panel-button
+                            key={button.value}
+                            button-label={button.label}
+                            size="small"
+                            value={button.value}
+                            disabled={button.disabled}
+                            onbuttonclick={handleHighlightPanelAction}
+                        ></c-hot_service-provider-s-a-highlight-panel-button>
+                    </template>
+                </div>
             </template>
         </nav>
 
         <dialog
-            data-id="assignment-dialog"
+            data-id="action-dialog"
             class="modal-container"
-            aria-label="Reserver eller tildel tolk"
+            aria-label={actionDialogTitle}
             aria-modal="true"
-            onclose={closeAssignmentModal}
+            oncancel={handleDialogCancel}
+            onclose={closeActionModal}
         >
-            <template lwc:if={isAssignmentOpen}>
+            <template lwc:if={activeDialog}>
                 <div class="modal-header">
-                    <h2>Reserver eller tildel tolk</h2>
-                    <button class="close-btn" onclick={closeAssignmentModal} aria-label="Lukk">
-                        <img src={exitCrossIcon} alt="" aria-hidden="true" />
-                    </button>
+                    <h2>{actionDialogTitle}</h2>
+                    <template lwc:if={isFlowOpen}>
+                        <button class="close-btn" onclick={closeActionModal} aria-label="Lukk">
+                            <img src={exitCrossIcon} alt="" aria-hidden="true" />
+                        </button>
+                    </template>
                 </div>
                 <div class="modal-body">
-                    <template lwc:if={assignmentError}>
+                    <template lwc:if={isRemovalOpen}>
+                        <p class="removal-confirmation">{removalConfirmation}</p>
+                    </template>
+                    <template lwc:if={actionError}>
                         <c-hot_local-alert
                             type="error"
                             content-view="title-only"
-                            title={assignmentError}
+                            title={actionError}
                         ></c-hot_local-alert>
                     </template>
-                    <div class="flow-content">
-                        <lightning-flow
-                            flow-api-name="HOT_SPAssignOrReserveSAService"
-                            flow-input-variables={assignmentInputVariables}
-                            flow-finish-behavior="NONE"
-                            onstatuschange={handleAssignmentStatusChange}
-                        ></lightning-flow>
-                    </div>
+                    <template lwc:if={isRemovalOpen}>
+                        <div class="removal-actions">
+                            <c-hot_button
+                                data-id="cancel-removal"
+                                button-styling="secondary"
+                                button-label="Avbryt"
+                                disabled={isRemoving}
+                                onbuttonclick={closeActionModal}
+                            ></c-hot_button>
+                            <c-hot_button
+                                data-id="confirm-removal"
+                                button-styling="danger"
+                                button-label="Fjern tolk"
+                                disabled={isRemoving}
+                                is-loading={isRemoving}
+                                onbuttonclick={confirmRemoveInterpreter}
+                            ></c-hot_button>
+                        </div>
+                    </template>
+                    <template lwc:if={isAssignmentOpen}>
+                        <div class="flow-content">
+                            <lightning-flow
+                                flow-api-name="HOT_SPAssignOrReserveSAService"
+                                flow-input-variables={assignmentInputVariables}
+                                flow-finish-behavior="NONE"
+                                onstatuschange={handleAssignmentStatusChange}
+                            ></lightning-flow>
+                        </div>
+                    </template>
+                    <template lwc:if={isChangeInterpreterOpen}>
+                        <div class="flow-content">
+                            <lightning-flow
+                                flow-api-name="HOT_SPChangeInterpreter"
+                                flow-input-variables={changeInterpreterInputVariables}
+                                flow-finish-behavior="NONE"
+                                onstatuschange={handleAssignmentStatusChange}
+                            ></lightning-flow>
+                        </div>
+                    </template>
                 </div>
             </template>
         </dialog>
+
+        <template lwc:if={hasRecordData}>
+            <c-hot_service-provider-s-a-highlight-panel
+                appointment-number={appointmentNumber}
+                subject={freelanceSubject}
+                details={highlightPanelDetails}
+            ></c-hot_service-provider-s-a-highlight-panel>
+        </template>
 
         <header class="slds-assistive-text">
             <h1 class="slds-text-heading_large">Oppdragsdetaljer</h1>
@@ -113,14 +160,14 @@
                         </p>
                     </template>
                     <div class="acceptance-actions">
-                        <c-button
+                        <c-hot_button
                             data-id="accept-appointment"
                             button-styling="primary"
                             button-label="Bekreft oppdrag"
                             aria-label="Bekreft oppdraget"
                             disabled={isResponding}
                             onbuttonclick={handleAccept}
-                        ></c-button>
+                        ></c-hot_button>
                     </div>
                 </div>
                 <template lwc:if={isResponding}>

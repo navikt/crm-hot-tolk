@@ -41,6 +41,14 @@
     z-index: 999;
 }
 
+.filter-row {
+    display: flex;
+    position: relative;
+    /* Keep the entire drawer above the header (999), picklist and table cards. */
+    z-index: 1000;
+    justify-content: space-between;
+}
+
 .filter-anchor {
     display: flex;
     flex: 0 0 auto;
@@ -184,7 +192,7 @@
     }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 769px) {
     .mobile {
         display: none;
         visibility: hidden;

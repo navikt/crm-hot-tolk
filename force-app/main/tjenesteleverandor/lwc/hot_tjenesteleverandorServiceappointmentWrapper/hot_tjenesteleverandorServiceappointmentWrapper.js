@@ -8,6 +8,8 @@ export default class Hot_tjenesteleverandorServiceappointmentWrapper extends Nav
     activeTab = DEFAULT_TAB;
     recordId;
     filters = [];
+    showOnlyPreferredRegions = false;
+    preferredRegionsError;
 
     tabs = [
         { name: 'transferred', label: 'Overførte oppdrag' },
@@ -52,8 +54,19 @@ export default class Hot_tjenesteleverandorServiceappointmentWrapper extends Nav
         this.filters = event.detail;
     }
 
+    handlePreferredRegionsSwitchChange(event) {
+        this.showOnlyPreferredRegions  = event.detail.checked;
+    }
+
+    handlePreferredRegionError() {
+        this.showOnlyPreferredRegions = false;
+        this.preferredRegionsError = "Uventet feil. Kunne ikke laste foretrukne regioner. Last siden på nytt.";
+    }
+
     applyFilter(event) {
-        this.filters = event.detail.filterArray;
+        if (event.detail?.setRecords) {
+            this.filters = event.detail.filterArray;
+        }
         return this.template.querySelector(`[data-name="${this.activeTab}"]`)?.applyFilter(event) ?? 0;
     }
 

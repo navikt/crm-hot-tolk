@@ -25,21 +25,23 @@
         </template>
 
         <template lwc:elseif={hasResult}>
-            <div class="bulk-action-bar">
-                <p aria-live="polite">{selectedAppointmentsLabel}</p>
-                <div class="bulk-action-buttons">
-                    <template lwc:if={canShowBulkAcceptance}>
-                        <c-button
-                            data-id="start-bulk-acceptance"
-                            button-styling="primary"
-                            button-label={bulkAcceptButtonLabel}
-                            aria-label={bulkAcceptButtonAriaLabel}
-                            disabled={isBulkResponseDisabled}
-                            onbuttonclick={handleStartBulkAcceptReview}
-                        ></c-button>
-                    </template>
+            <template lwc:if={selectedRecords}>
+                <div class="bulk-action-bar">
+                    <p aria-live="polite">{selectedAppointmentsLabel}</p>
+                    <div class="bulk-action-buttons">
+                        <template lwc:if={canShowBulkAcceptance}>
+                            <c-hot_button
+                                data-id="start-bulk-acceptance"
+                                button-styling="primary"
+                                button-label={bulkAcceptButtonLabel}
+                                aria-label={bulkAcceptButtonAriaLabel}
+                                disabled={isBulkResponseDisabled}
+                                onbuttonclick={handleStartBulkAcceptReview}
+                            ></c-hot_button>
+                        </template>
+                    </div>
                 </div>
-            </div>
+            </template>
             <div class="main-content">
                 <c-hot_freelance-common-table
                     records={records}
@@ -128,8 +130,7 @@
 
                                 <div class="person-info-box" lwc:if={hasPersonInfo}>
                                     <p lwc:if={personReservations}>
-                                        <strong>Reservasjon:</strong>&nbsp;
-                                        {personReservations}
+                                        <strong>Reservasjon:</strong>&nbsp; {personReservations}
                                     </p>
                                     <p lwc:if={personLanguageAndCommunicationMethods}>
                                         <strong>Språk og kommunikasjonsmetoder:</strong>&nbsp;
@@ -154,13 +155,13 @@
                             service-appointment-status={serviceAppointment.HOT_TjenesteleverandorStatus__c}
                         ></c-hot_tjenesteleverandor-sa-threads>
                         <div class="modal-footer">
-                            <c-button
+                            <c-hot_button
                                 button-styling="primary"
                                 button-label="Vis mer info"
                                 aria-label="Vis mer informasjon om oppdraget"
                                 title="Vis mer info om oppdraget"
                                 onbuttonclick={handleViewMoreInfo}
-                            ></c-button>
+                            ></c-hot_button>
                         </div>
                     </template>
                 </div>

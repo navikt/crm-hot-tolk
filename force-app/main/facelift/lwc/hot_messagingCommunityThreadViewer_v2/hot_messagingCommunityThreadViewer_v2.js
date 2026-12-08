@@ -706,10 +706,12 @@ export default class Hot_messagingCommunityThreadViewer_v2 extends NavigationMix
 
                             const sa = this.serviceAppointment;
                             const acc = sa?.HOT_Request__r?.Account__r;
-                            const confidentiality = acc?.CRM_Person__r?.INT_Confidential__c;
+                            const person = acc?.CRM_Person__r;
 
                             this.accountName =
-                                confidentiality === 'FORTROLIG' ? sa?.HOT_NavEmployeeName__c || '' : acc?.Name || '';
+                                person?.INT_Confidential__c === 'FORTROLIG' || person?.INT_IsNavEmployee__c
+                                    ? sa?.HOT_NavEmployeeName__c || ''
+                                    : acc?.Name || '';
 
                             if (
                                 this.serviceAppointment &&
