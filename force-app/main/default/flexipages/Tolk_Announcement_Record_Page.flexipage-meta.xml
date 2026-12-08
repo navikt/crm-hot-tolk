@@ -120,7 +120,7 @@
             <fieldInstance>
                 <fieldInstanceProperties>
                     <name>uiBehavior</name>
-                    <value>required</value>
+                    <value>readonly</value>
                 </fieldInstanceProperties>
                 <fieldItem>Record.Audience__c</fieldItem>
                 <identifier>RecordAudience_cField</identifier>
