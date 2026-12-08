@@ -98,7 +98,7 @@
         </rules>
         <rules>
             <name>workorder_with_manual_invoice_status</name>
-            <conditionLogic>and</conditionLogic>
+            <conditionLogic>or</conditionLogic>
             <conditions>
                 <leftValueReference>getWorkOrder.HOT_InvoiceStatus__c</leftValueReference>
                 <operator>EqualTo</operator>
