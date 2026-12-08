@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ActualStartTimeHour__c</fullName>
+    <description>Faktisk start tid - timer</description>
+    <externalId>false</externalId>
+    <formula>IF(
+    ISBLANK(ServiceAppointment__r.ActualStartTime),
+    NULL,
+    MOD(
+        HOUR(TIMEVALUE(ServiceAppointment__r.ActualStartTime)) +
+        IF(
+            AND(
+                ServiceAppointment__r.ActualStartTime &gt;= DATETIMEVALUE(DATE(YEAR(DATEVALUE(ServiceAppointment__r.ActualStartTime)), 3, 31) - WEEKDAY(DATE(YEAR(DATEVALUE(ServiceAppointment__r.ActualStartTime)), 3, 31)) + 1) + 1/24,
+                ServiceAppointment__r.ActualStartTime &lt; DATETIMEVALUE(DATE(YEAR(DATEVALUE(ServiceAppointment__r.ActualStartTime)), 10, 31) - WEEKDAY(DATE(YEAR(DATEVALUE(ServiceAppointment__r.ActualStartTime)), 10, 31)) + 1) + 1/24
+            ),
+            2,
+            1
+        ),
+        24
+    )
+)</formula>
+    <label>Actual Start Time Hour</label>
+    <precision>18</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

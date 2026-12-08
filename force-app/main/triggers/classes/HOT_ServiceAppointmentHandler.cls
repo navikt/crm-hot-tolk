@@ -241,6 +241,7 @@ public without sharing class HOT_ServiceAppointmentHandler extends MyTriggers {
         Map<Id, ServiceAppointment> newServiceAppointmentsSchedTimeChanged = new Map<Id, ServiceAppointment>();
         Map<Id, ServiceAppointment> serviceAppointmentWithNewAssignedResource = new Map<Id, ServiceAppointment>();
         List<ServiceAppointment> serviceAppointmentsWithUpdatedOwnerOrDispatcher = new List<ServiceAppointment>();
+        List<ServiceAppointment> serviceAppointmentsToNotifyAboutInvoice = new List<ServiceAppointment>();
         Set<Id> serviceAppointmentsWithStatusCannotComplete = new Set<Id>();
 
         for (ServiceAppointment serviceAppointment : (List<ServiceAppointment>) records) {
@@ -336,11 +337,25 @@ public without sharing class HOT_ServiceAppointmentHandler extends MyTriggers {
             ) {
                 serviceAppointmentsWithUpdatedOwnerOrDispatcher.add(serviceAppointment);
             }
+            /* Når oppdrag endres fra Tildelt til ny status skal tolk varsles om at oppdragskvittering kan fylles ut */
+            if (
+                triggerOldMap.get(serviceAppointment.Id).get('Status') == 'Dispatched' &&
+                (triggerOldMap.get(serviceAppointment.Id).get('Status') != serviceAppointment.Status)
+            ) {
+                serviceAppointmentsToNotifyAboutInvoice.add(serviceAppointment);
+            }
+        }
+        if (!serviceAppointmentsToNotifyAboutInvoice.isEmpty()) {
+            HOT_InvoiceController.notifyInterpretersAboutInvoice(serviceAppointmentsToNotifyAboutInvoice);
         }
         HOT_ServiceAppointmentNotification.resourceServiceAppointmentChanged(
             (List<ServiceAppointment>) records,
             triggerOldMap
         );
+
+        /* Oppretter/Endrer oppdragskvittering */
+        HOT_InvoiceController.resourceServiceAppointmentChanged((List<ServiceAppointment>) records, triggerOldMap);
+
         HOT_EventController.updateServiceAppointmentEvents((List<ServiceAppointment>) records, triggerOldMap);
 
         if (serviceAppointmentsToRemoveAssignedResource.size() > 0) {
@@ -1006,12 +1021,7 @@ public without sharing class HOT_ServiceAppointmentHandler extends MyTriggers {
         // Query WorkOrders with ContentDocumentLinks
         Map<Id, WorkOrder> workOrderMap = new Map<Id, WorkOrder>(
             [
-                SELECT
-                    Id,
-                    (
-                        SELECT ContentDocumentId, LinkedEntityId, ShareType, Visibility
-                        FROM ContentDocumentLinks
-                    )
+                SELECT Id, (SELECT ContentDocumentId, LinkedEntityId, ShareType, Visibility FROM ContentDocumentLinks)
                 FROM WorkOrder
                 WHERE Id IN :workOrderIds
             ]
