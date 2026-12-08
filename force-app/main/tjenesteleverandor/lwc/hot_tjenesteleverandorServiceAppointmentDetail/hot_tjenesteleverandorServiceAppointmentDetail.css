@@ -333,13 +333,13 @@ dialog.modal-container .close-btn:hover {
 }
 
 .assignment-status-tag[data-color='info'] {
-    background-color: #99c3ff;
+    background-color: #e6f0ff;
     border-radius: 0.25rem;
 }
 
 .assignment-status-tag[data-color='info'] .assignment-status-label {
-    color: #000000;
-    font-weight: 400;
+    color: #004f96;
+    font-weight: 600;
 }
 
 .loading-container {

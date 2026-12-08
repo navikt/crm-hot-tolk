@@ -36,7 +36,13 @@ export default class Hot_tjenesteleverandorInterestedResources extends Lightning
         if (data) {
             this.interestedResources = data.map((resource) => ({
                 ...resource,
-                isInterested: resource.Status__c === 'Interested'
+                isInterested: resource.Status__c === 'Interested',
+                statusBadgeClass:
+                    resource.Status__c === 'Wanted'
+                        ? 'status-badge badge-gray'
+                        : resource.Status__c === 'Reserved'
+                          ? 'status-badge badge-yellow'
+                          : undefined
             }));
             this.interestedResourcesError = undefined;
         } else if (error) {

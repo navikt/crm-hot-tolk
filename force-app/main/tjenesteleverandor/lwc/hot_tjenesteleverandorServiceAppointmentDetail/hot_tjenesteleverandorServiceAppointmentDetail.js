@@ -416,7 +416,7 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     get statusTagVariant() {
-        return this.getFieldValue(STATUS_FIELD) === 'Dispatched' ? 'outline' : 'moderate';
+        return 'moderate';
     }
 
     get providerStatus() {

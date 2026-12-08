@@ -5,12 +5,17 @@
                 <li class="interested-resource-card" key={resource.Id}>
                     <span class="interested-resource-name">{resource.ServiceResource__r.Name}</span>
                     <div class="interested-resource-actions">
-                        <c-hot_tag
-                            label={resource.statusLabel}
-                            variant="moderate"
-                            size="small"
-                            color="info"
-                        ></c-hot_tag>
+                        <template lwc:if={resource.statusBadgeClass}>
+                            <span class={resource.statusBadgeClass}>{resource.statusLabel}</span>
+                        </template>
+                        <template lwc:else>
+                            <c-hot_tag
+                                label={resource.statusLabel}
+                                variant="moderate"
+                                size="small"
+                                color="info"
+                            ></c-hot_tag>
+                        </template>
                         <template lwc:if={resource.isInterested}>
                             <c-hot_button
                                 button-label="Tildel"
