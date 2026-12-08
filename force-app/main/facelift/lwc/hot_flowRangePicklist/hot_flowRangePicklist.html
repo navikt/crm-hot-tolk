@@ -10,7 +10,7 @@
         >
         </lightning-combobox>
 
-        <template if:true={errorMessage}>
+        <template lwc:if={errorMessage}>
             <div class="error-message">{errorMessage}</div>
         </template>
     </div>
