@@ -17,7 +17,7 @@ export default class hot_personHighlightPanelBot extends NavigationMixin(Lightni
     isAdmin = false;
 
     handleFlowButton(event) {
-        this.currentFlow = event.target.dataset.flow;
+        this.currentFlow = event.currentTarget.dataset.flow;
         this.modalTitle = `Run ${this.currentFlow}`;
         this.isModalOpen = true;
         setTimeout(() => {
@@ -41,11 +41,7 @@ export default class hot_personHighlightPanelBot extends NavigationMixin(Lightni
 
     handleStatusChange(event) {
         if (event.detail.status === 'FINISHED' || event.detail.status === 'FINISHED_SCREEN') {
-            if (this.currentFlow === 'HOT_OverrideKRRMobilePhoneNumber') {
-                window.location.reload();
-            } else {
-                this.closeModal();
-            }
+            this.closeModal();
         }
     }
 

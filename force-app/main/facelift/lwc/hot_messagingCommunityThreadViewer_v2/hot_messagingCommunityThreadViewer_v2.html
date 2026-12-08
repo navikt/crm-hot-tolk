@@ -6,7 +6,11 @@
             <div class="error-content">
                 <p>Du har ikke tilgang til denne samtalen.</p>
                 <br />
-                <c-button button-styling="Primary" button-label="Gå til hjem" onbuttonclick={goToHome}></c-button>
+                <c-hot_button
+                    button-styling="Primary"
+                    button-label="Gå til hjem"
+                    onbuttonclick={goToHome}
+                ></c-hot_button>
             </div>
         </template>
         <template lwc:if={isContentReady}>
@@ -19,6 +23,19 @@
                 <div>
                     <h1 class="header" role="heading" aria-level="1">{subject}</h1>
                 </div>
+                <!-- The banner will be shown when the service appointment is canceled -->
+                <template lwc:if={showMessageInput}>
+                    <!-- Show nothing -->
+                </template>
+                <template lwc:else>
+                    <div class="banner-container">
+                        <c-hot_info-card
+                            title="Oppdraget er avlyst"
+                            content={canceledSABannerText}
+                            type="warning"
+                        ></c-hot_info-card>
+                    </div>
+                </template>
                 <div class="navds-div">{threadType}</div>
 
                 <div class="header-buttons">
@@ -54,8 +71,7 @@
                             <div class="modal-body">
                                 <template for:each={threadParticipants} for:item="participant">
                                     <p class="participant-text" key={participant.userId}>
-                                        {participant.name}
-                                        <template if:true={participant.role}> ({participant.role}) </template>
+                                        {participant.name} {participant.roleText}
                                     </p>
                                 </template>
                             </div>
@@ -98,22 +114,22 @@
                                         <p>Adresse: <span>{serviceAppointment.HOT_AddressFormated__c}</span></p>
 
                                         <!-- Show maps if address is present -->
-                                        <template lwc:if={serviceAppointment.HOT_AddressFormated__c}>
+                                        <template lwc:if={hasServiceAppointmentAddress}>
                                             <div style="display: inline-block; padding-right: 1vw">
                                                 <p>Åpne adressen i en karttjeneste (ekstern):</p>
                                                 <div class="maps-button-container">
-                                                    <c-button
+                                                    <c-hot_button
                                                         button-styling="secondary"
                                                         button-label="Google maps"
                                                         onbuttonclick={openGoogleMaps}
-                                                    ></c-button>
+                                                    ></c-hot_button>
                                                 </div>
                                                 <div class="maps-button-container">
-                                                    <c-button
+                                                    <c-hot_button
                                                         button-styling="secondary"
                                                         button-label="Apple maps"
                                                         onbuttonclick={openAppleMaps}
-                                                    ></c-button>
+                                                    ></c-hot_button>
                                                 </div>
                                             </div>
                                         </template>
@@ -132,10 +148,18 @@
                                             </p>
                                         </template>
 
-                                        <p>Tolkemetode: <span>{serviceAppointment.HOT_WorkTypeName__c}</span></p>
-                                        <p lwc:if={serviceAppointment.HOT_PreparationTime__c}>
-                                            Kompensert forberedelse: <span>{serviceAppointment.HOT_PreparationTime__c}</span>
+                                        <p>
+                                            Tolkemetode: <span>{serviceAppointment.HOT_WorkTypeName__c}&nbsp;</span>
+                                            <span lwc:if={serviceAppointment.HOT_IsScreenInterpreterNew__c}>
+                                                (Skjermtolk)
+                                            </span>
                                         </p>
+                                        <template lwc:if={hasServiceAppointmentPreparationTime}>
+                                            <p>
+                                                Kompensasjonssats antall:
+                                                <span>{serviceAppointment.HOT_PreparationTime__c}</span>
+                                            </p>
+                                        </template>
                                         <p>Oppdragstype: <span>{serviceAppointment.HOT_AssignmentType__c}</span></p>
                                         <p>Eier: <span>{serviceAppointment.HOT_Request__r.OwnerName__c}</span></p>
                                         <p>Status: <span>{serviceAppointment.Status}</span></p>
@@ -145,11 +169,11 @@
                                             <span>{serviceAppointment.HOT_HapticCommunication__c}</span>
                                         </p>
 
-                                        <template lwc:if={serviceAppointment.HOT_Escort__c}>
+                                        <template lwc:if={hasServiceAppointmentEscort}>
                                             <p>Ledsaging: <span>{serviceAppointment.HOT_Escort__c}</span></p>
                                         </template>
 
-                                        <template lwc:if={serviceAppointment.HOT_DegreeOfHearingAndVisualImpairment__c}>
+                                        <template lwc:if={hasServiceAppointmentDegreeOfHearingAndVisualImpairment}>
                                             <p>
                                                 Vedtak:&nbsp;
                                                 <span
@@ -164,7 +188,7 @@
                                                 <span>{interestedResource.HOT_TermsOfAgreement__c}</span>
                                             </p>
                                         </template>
-                                        <template lwc:if={serviceAppointment.HOT_Interpreters__c}>
+                                        <template lwc:if={hasServiceAppointmentInterpreters}>
                                             <p>(Med)tolk: <span>{serviceAppointment.HOT_Interpreters__c}</span></p>
                                         </template>
                                         <p>
@@ -181,9 +205,16 @@
                                         </template>
                                         <p>Annen betaler: <span>{isOtherProvider}</span></p>
 
-                                        <template lwc:if={serviceAppointment.HOT_Dispatcher__c}>
+                                        <template lwc:if={hasServiceAppointmentDispatcher}>
                                             <p>Formidler: <span>{serviceAppointment.HOT_Dispatcher__c}</span></p>
                                         </template>
+
+                                        <template lwc:if={hasServiceAppointmentCanceledDate}>
+                                            <p>Avlyst dato: <span>{serviceAppointment.HOT_CanceledDate__c}</span></p>
+                                        </template>
+                                        <c-hot_service-appointment-message
+                                            record-id={serviceAppointment.Id}
+                                        ></c-hot_service-appointment-message>
                                     </div>
                                 </template>
 
@@ -197,13 +228,22 @@
                                         </p>
                                         <p>Tid: <span>{interestedResource.StartAndEndDate}</span></p>
                                         <p>Adresse: <span>{interestedResource.ServiceAppointmentAddress__c}</span></p>
-                                        <p>Tolkemetode: <span>{interestedResource.WorkTypeName__c}</span></p>
-                                        <p lwc:if={interestedResource.ServiceAppointment__r.HOT_PreparationTime__c}>
-                                            Kompensert forberedelse:&nbsp;
-                                            <span>
-                                                {interestedResource.ServiceAppointment__r.HOT_PreparationTime__c}</span
+                                        <p>
+                                            Tolkemetode: <span>{interestedResource.WorkTypeName__c}</span>
+                                            <span
+                                                lwc:if={interestedResource.ServiceAppointment__r.HOT_IsScreenInterpreterNew__c}
                                             >
+                                                &nbsp;(Skjermtolk)
+                                            </span>
                                         </p>
+                                        <template lwc:if={hasInterestedResourcePreparationTime}>
+                                            <p>
+                                                Kompensasjonssats antall:&nbsp;
+                                                <span>
+                                                    {interestedResource.ServiceAppointment__r.HOT_PreparationTime__c}</span
+                                                >
+                                            </p>
+                                        </template>
                                         <p>Oppdragstype: <span>{interestedResource.AssignmentType__c}</span></p>
                                         <p>Status: <span>{interestedResource.Status__c}</span></p>
                                         <div
@@ -245,13 +285,13 @@
                                             >
                                         </p>
 
-                                        <template lwc:if={interestedResource.WorkOrderCanceledDate__c}>
+                                        <template lwc:if={hasInterestedResourceWorkOrderCanceledDate}>
                                             <p>
                                                 Avlyst dato: <span>{interestedResource.WorkOrderCanceledDate__c}</span>
                                             </p>
                                         </template>
 
-                                        <template lwc:if={interestedResource.HOT_TermsOfAgreement__c}>
+                                        <template lwc:if={hasInterestedResourceTermsOfAgreement}>
                                             <p>
                                                 Avtalte betingelser:
                                                 <span>{interestedResource.HOT_TermsOfAgreement__c}</span>
@@ -270,7 +310,14 @@
                                             Avlyst dato:&nbsp;<span>{wageClaim.cancelledDate}</span>
                                         </p>
                                         <p>Poststed: <span>{wageClaim.ServiceAppointmentCity__c}</span></p>
-                                        <p>Tolkemetode: <span>{wageClaim.WorkTypeName__c}</span></p>
+                                        <p>
+                                            Tolkemetode: <span>{wageClaim.WorkTypeName__c}</span>
+                                            <span
+                                                lwc:if={wageClaim.ServiceAppointment__r.HOT_IsScreenInterpreterNew__c}
+                                            >
+                                                (Skjermtolk)
+                                            </span>
+                                        </p>
                                         <p>Oppdragstype: <span>{wageClaim.AssignmentType__c}</span></p>
                                         <p>
                                             Eier:&nbsp;
@@ -319,30 +366,38 @@
                         </template>
                     </div>
                 </div>
-                <div class="textarea-container">
-                    <c-textarea
-                        helptext-content={helptextContent}
-                        label="Ny melding"
-                        max-length={maxLength}
-                        error-text={textareaErrorText}
-                        ongetvalueontextareachange={handleTextChange}
-                        desktop-style="width: 100%; height: 100%;"
-                        mobile-style=""
-                    ></c-textarea>
-                </div>
+                <template lwc:if={showReplyInput}>
+                    <div class="textarea-container">
+                        <c-textarea
+                            description={helptextContent}
+                            label="Ny melding"
+                            max-length={maxLength}
+                            error-text={textareaErrorText}
+                            ongetvalueontextareachange={handleTextChange}
+                            desktop-style="width: 100%; height: 100%;"
+                            mobile-style=""
+                        ></c-textarea>
+                    </div>
 
-                <div class="send-button-container">
-                    <c-button
-                        disabled={buttonisdisabled}
-                        onbuttonclick={handleSendButtonClick}
-                        button-label="Send melding"
-                        type="submit"
-                        button-styling="primary"
-                        is-loading={buttonLoading}
-                        desktop-style="width: 10rem; justify-content: center;"
-                        mobile-style="width: 9rem; justify-content: center;"
-                    ></c-button>
-                </div>
+                    <div class="send-button-container">
+                        <c-hot_button
+                            disabled={buttonisdisabled}
+                            onbuttonclick={handleSendButtonClick}
+                            button-label="Send melding"
+                            type="submit"
+                            button-styling="primary"
+                            is-loading={buttonLoading}
+                            desktop-style="width: 10rem; justify-content: center;"
+                            mobile-style="width: 9rem; justify-content: center;"
+                        ></c-hot_button>
+                    </div>
+                </template>
+                <template lwc:elseif={showMessageInput}>
+                    <div class="closed-reply-message" role="status" aria-live="polite">
+                        <span class="closed-reply-message__icon" aria-hidden="true">i</span>
+                        <p>{replyClosedText}</p>
+                    </div>
+                </template>
             </div>
         </template>
     </div>

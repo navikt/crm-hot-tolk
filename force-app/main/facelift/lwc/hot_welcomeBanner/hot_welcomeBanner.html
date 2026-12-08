@@ -1,14 +1,22 @@
 <template>
     <div class="banner">
         <div class="banner-left">
-            <template lwc:if={isNotMobilePublisher}>
+            <template lwc:if={isChristmasSeason}>
+                <h1>
+                    <img class="logo" src={logoUrl} alt="Tolketjenesten" />
+                </h1>
+            </template>
+            <template lwc:elseif={isNotMobilePublisher}>
                 <h1>Tolketjenesten</h1>
             </template>
             <template lwc:else>
                 <h1>Hei, {personFirstName}</h1>
             </template>
             <c-hot_notification-list-viewer></c-hot_notification-list-viewer>
-            <c-hot_announcement-list-viewer announcements={announcements}></c-hot_announcement-list-viewer>
+            <c-hot_announcement-list-viewer
+                announcements={announcements}
+                unread-announcement-ids={unreadAnnouncementIds}
+            ></c-hot_announcement-list-viewer>
         </div>
 
         <div class="banner-right"></div>

@@ -16,6 +16,19 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>hot_interpreterWantedChoice</componentName>
+                <identifier>c_hot_interpreterWantedChoice</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Client.formFactor}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Small</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
                     <valueList>
@@ -118,6 +131,13 @@
                         </valueListItems>
                         <valueListItems>
                             <value>ServiceAppointment.HOT_registrerWantedServiceResource</value>
+                            <visibilityRule>
+                                <criteria>
+                                    <leftValue>{!$Permission.CustomPermission.HOT_AccessToFormidlerActions}</leftValue>
+                                    <operator>EQUAL</operator>
+                                    <rightValue>true</rightValue>
+                                </criteria>
+                            </visibilityRule>
                         </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
@@ -138,6 +158,10 @@
                     <value>false</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
+                    <name>hideSlackAction</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
                     <name>numVisibleActions</name>
                     <value>10</value>
                 </componentInstanceProperties>
@@ -149,6 +173,19 @@
             <componentInstance>
                 <componentName>hot_warningBannerServiceAppointment</componentName>
                 <identifier>hot_warningBannerServiceAppointment</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>hot_interpreterWantedChoice</componentName>
+                <identifier>c_hot_interpreterWantedChoice2</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Client.formFactor}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Large</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <name>header</name>
@@ -387,6 +424,34 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.HOT_CancelComment__c</fieldItem>
                 <identifier>RecordHOT_CancelComment_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.HOT_CancelCommentExtended__c</fieldItem>
+                <identifier>RecordHOT_CancelCommentExtended_cField</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 OR 2 OR 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.HOT_CancelComment__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Tekniske problemer</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.HOT_CancelComment__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Bruker ikke møtt</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.HOT_CancelComment__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Annet</rightValue>
+                    </criteria>
+                </visibilityRule>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -877,65 +942,6 @@
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
-                    <name>message</name>
-                    <value>Oppdraget ble avlyst mindre enn 48 timer før start.</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>type</name>
-                    <value>Warning</value>
-                </componentInstanceProperties>
-                <componentName>hot_alertBanner</componentName>
-                <identifier>c_hot_alertBanner2</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.HOT_LateCancellation__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!Record.HOT_LateCancellationScreenInterpreter__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>false</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.HOT_CanceledBanner}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
-                    <name>message</name>
-                    <value>Skjermtolkoppdraget ble avlyst mindre enn 30 minutter før start.</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>type</name>
-                    <value>Warning</value>
-                </componentInstanceProperties>
-                <componentName>hot_alertBanner</componentName>
-                <identifier>c_hot_alertBanner</identifier>
-                <visibilityRule>
-                    <booleanFilter>1 AND 2</booleanFilter>
-                    <criteria>
-                        <leftValue>{!Record.HOT_LateCancellationScreenInterpreter__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                    <criteria>
-                        <leftValue>{!$Permission.CustomPermission.HOT_CanceledBanner}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentInstanceProperties>
                     <name>columns</name>
                     <value>Facet-58d13e61-53bb-4a66-8b3f-6d0a9cf8493e</value>
                 </componentInstanceProperties>
@@ -1093,7 +1099,7 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>relatedListLabel</name>
-                    <value>Interested Resources</value>
+                    <value>Interesserte ressurser</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>showActionBar</name>
@@ -1209,6 +1215,12 @@
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>hot_tindWorkOrderHighlightMobile</componentName>
+                <identifier>c_hot_tindWorkOrderHighlightMobile</identifier>
+            </componentInstance>
+        </itemInstances>
         <itemInstances>
             <componentInstance>
                 <componentInstanceProperties>
@@ -1344,6 +1356,73 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentInstanceProperties>
+                    <name>closeButton</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>message</name>
+                    <value>Oppdraget ble avlyst mindre enn 48 timer før start.</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>type</name>
+                    <value>Warning</value>
+                </componentInstanceProperties>
+                <componentName>hot_universalAlertBanner</componentName>
+                <identifier>c_hot_universalAlertBanner</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2 AND 3</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.HOT_LateCancellation__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!Record.HOT_LateCancellationScreenInterpreter__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.HOT_CanceledBanner}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>closeButton</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>message</name>
+                    <value>Skjermtolkoppdraget ble avlyst mindre enn 30 minutter før start.</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>type</name>
+                    <value>Warning</value>
+                </componentInstanceProperties>
+                <componentName>hot_universalAlertBanner</componentName>
+                <identifier>c_hot_universalAlertBanner2</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!Record.HOT_LateCancellationScreenInterpreter__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$Permission.CustomPermission.HOT_CanceledBanner}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>hot_dispatcherMessageBanner</componentName>
                 <identifier>c_hot_dispatcherMessageBanner</identifier>
                 <visibilityRule>
@@ -1351,6 +1430,27 @@
                         <leftValue>{!$User.Profile.Name}</leftValue>
                         <operator>EQUAL</operator>
                         <rightValue>HOT Tolk Formidler</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>header</name>
+                    <value>Beskjed til tolk</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>isFormidlerView</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentName>hot_serviceAppointmentMessage</componentName>
+                <identifier>c_hot_serviceAppointmentMessage</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!$Client.formFactor}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Small</rightValue>
                     </criteria>
                 </visibilityRule>
             </componentInstance>
@@ -1397,6 +1497,60 @@
                 </componentInstanceProperties>
                 <componentName>force:relatedListSingleContainer</componentName>
                 <identifier>force_relatedListSingleContainer5</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>header</name>
+                    <value>Beskjed fra formidler til tolk</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>isFormidlerView</name>
+                    <value>true</value>
+                </componentInstanceProperties>
+                <componentName>hot_serviceAppointmentMessage</componentName>
+                <identifier>c_hot_serviceAppointmentMessage3</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$Client.formFactor}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Large</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.Profile.Name}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>HOT Tolk Formidler</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>header</name>
+                    <value>Beskjed til tolk</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>isFormidlerView</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentName>hot_serviceAppointmentMessage</componentName>
+                <identifier>c_hot_serviceAppointmentMessage2</identifier>
+                <visibilityRule>
+                    <booleanFilter>1 AND 2</booleanFilter>
+                    <criteria>
+                        <leftValue>{!$Client.formFactor}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>Large</rightValue>
+                    </criteria>
+                    <criteria>
+                        <leftValue>{!$User.Profile.Name}</leftValue>
+                        <operator>NE</operator>
+                        <rightValue>HOT Tolk Formidler</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>

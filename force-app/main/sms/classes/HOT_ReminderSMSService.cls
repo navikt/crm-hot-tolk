@@ -252,19 +252,18 @@ public without sharing class HOT_ReminderSMSService {
         }
     }
 
-    @Future
-    public static void sendSMSOnNewMessage(Set<Id> threadIds) {
+    public static void sendSMSOnNewMessage(
+        List<Thread__c> threadList,
+        Map<Id, Id> threadToLastSender,
+        Map<Id, String> threadToSenderRole
+    ) {
+        if (threadList == null || threadList.isEmpty()) {
+            return;
+        }
+
         List<SMS__c> smsList = new List<SMS__c>();
-        List<Thread__c> threadList = [
-            SELECT
-                CRM_Account__c,
-                CRM_Thread_Type__c,
-                CRM_Account__r.CRM_Person__r.HOT_MobilePhone__c,
-                CRM_Related_Object__c
-            FROM Thread__c
-            WHERE Id IN :threadIds
-        ];
         Map<Id, String> recipientByThreadId = HOT_ReminderSMSService.getRecipientByThreadIdMap(threadList);
+
         for (Thread__c thread : threadList) {
             SMS__c sms = new SMS__c();
             sms.Domain__c = 'HOT';
@@ -272,11 +271,13 @@ public without sharing class HOT_ReminderSMSService {
             sms.Account__c = thread.CRM_Account__c;
             sms.Thread__c = thread.Id;
             sms.Recipient__c = recipientByThreadId.get(thread.Id);
-            sms.Message__c = constructOnNewMessage();
+            sms.Message__c = HOT_MessageHelper.buildSMSNewMessage(threadToSenderRole.get(thread.Id), false);
+
             if (sms.Recipient__c != null) {
                 smsList.add(sms);
             }
         }
+
         try {
             HOT_DatabaseOperations.insertRecords(smsList);
         } catch (Exception e) {
@@ -285,9 +286,10 @@ public without sharing class HOT_ReminderSMSService {
     }
 
     public static void sendSMSOnNewMessageInterpreter(
-        Map<ServiceResource, List<Thread__c>> serviceResourceToThreadsMap
+        Map<ServiceResource, List<Thread__c>> serviceResourceToThreadsMap,
+        Map<Id, String> threadToSenderRole
     ) {
-        if (serviceResourceToThreadsMap.isEmpty()) {
+        if (serviceResourceToThreadsMap == null || serviceResourceToThreadsMap.isEmpty()) {
             return;
         }
 
@@ -295,17 +297,25 @@ public without sharing class HOT_ReminderSMSService {
 
         for (ServiceResource sr : serviceResourceToThreadsMap.keySet()) {
             String phoneNumber = sr.HOT_MobilePhone__c;
-            if (phoneNumber == null)
+            if (phoneNumber == null) {
                 continue;
+            }
+
+            Set<Id> processedThreadIds = new Set<Id>();
 
             for (Thread__c thread : serviceResourceToThreadsMap.get(sr)) {
+                if (processedThreadIds.contains(thread.Id)) {
+                    continue;
+                }
+                processedThreadIds.add(thread.Id);
+
                 SMS__c sms = new SMS__c();
                 sms.Domain__c = 'HOT';
                 sms.Type__c = 'Message';
                 sms.Account__c = sr.AccountId;
                 sms.Thread__c = thread.Id;
                 sms.Recipient__c = phoneNumber;
-                sms.Message__c = constructOnNewMessage();
+                sms.Message__c = HOT_MessageHelper.buildSMSNewMessage(threadToSenderRole.get(thread.Id), true);
 
                 smsList.add(sms);
             }
@@ -318,12 +328,56 @@ public without sharing class HOT_ReminderSMSService {
         }
     }
 
+    public static void sendSMSOnServiceAppointmentMessage(List<HOT_Notification__c> notifications) {
+        Set<Id> resourceIds = new Set<Id>();
+        for (HOT_Notification__c notification : notifications) {
+            resourceIds.add(notification.HOT_ServiceResource__c);
+        }
+        if (resourceIds.isEmpty()) {
+            return;
+        }
+
+        Map<Id, ServiceResource> resourcesById = new Map<Id, ServiceResource>(
+            [SELECT Id, AccountId, HOT_MobilePhone__c FROM ServiceResource WHERE Id IN :resourceIds]
+        );
+        List<SMS__c> smsList = new List<SMS__c>();
+        for (HOT_Notification__c notification : notifications) {
+            ServiceResource resource = resourcesById.get(notification.HOT_ServiceResource__c);
+            if (resource == null || String.isBlank(resource.HOT_MobilePhone__c)) {
+                handleException(
+                    new ServiceAppointmentMessageSMSException(
+                        'Missing phone number for ServiceResource ' + notification.HOT_ServiceResource__c
+                    )
+                );
+                continue;
+            }
+
+            smsList.add(
+                new SMS__c(
+                    Domain__c = 'HOT',
+                    Type__c = 'Interpreter',
+                    Account__c = resource.AccountId,
+                    ServiceAppointment__c = Id.valueOf(notification.HOT_RelatedObject__c),
+                    Recipient__c = resource.HOT_MobilePhone__c,
+                    Message__c = notification.HOT_NotificationText__c
+                )
+            );
+        }
+        if (!smsList.isEmpty()) {
+            HOT_DatabaseOperations.insertRecords(smsList);
+        }
+    }
+
+    private class ServiceAppointmentMessageSMSException extends Exception {
+    }
+
     @Future
     public static void sendSMSOnNewWantedSR(Set<Id> wantedIRIds) {
         System.debug('SendSMS');
         List<SMS__c> smsList = new List<SMS__c>();
         List<HOT_InterestedResource__c> wantedIRList = [
             SELECT
+                ServiceResource__c,
                 ServiceResource__r.Account.Id,
                 ServiceResource__r.HOT_MobilePhone__c,
                 ServiceAppointment__r.AppointmentNumber
@@ -347,6 +401,7 @@ public without sharing class HOT_ReminderSMSService {
             //creating notification object
             HOT_Notification__c notification = new HOT_Notification__c();
             notification.HOT_Account__c = ir.ServiceResource__r.Account.Id;
+            notification.HOT_ServiceResource__c = ir.ServiceResource__c;
             notification.HOT_NotificationChannel__c = 'SMS';
             notification.HOT_Subject__c = 'Du er ønsket til et oppdrag. ' + ir.ServiceAppointment__r.AppointmentNumber;
             notification.HOT_NotificationText__c =

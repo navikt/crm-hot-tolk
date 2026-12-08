@@ -72,7 +72,6 @@ public without sharing class HOT_MyServiceAppointmentListController {
                     HOT_AssignmentType__c,
                     HOT_DegreeOfHearingAndVisualImpairment__c,
                     HOT_DelPol_IsHideFilesFromFreelance__c,
-                    HOT_DelPol_ToHideRecord__c,
                     HOT_Dispatcher__c,
                     HOT_Escort__c,
                     HOT_FreelanceSubject__c,
@@ -94,9 +93,12 @@ public without sharing class HOT_MyServiceAppointmentListController {
                     HOT_ServiceTerritoryName__c,
                     HOT_TermsOfAgreement__c,
                     HOT_WorkTypeName__c,
+                    HOT_IsScreenInterpreterNew__c,
                     HOT_Request__r.Account__r.CRM_Person__r.INT_Sex__c,
                     HOT_Request__r.Account__r.CRM_Person__r.CRM_AgeNumber__c,
+                    HOT_Request__r.Account__r.CRM_Person__r.INT_IsNavEmployee__c,
                     HOT_Request__r.IsOtherEconomicProvicer__c,
+                    HOT_NavEmployeeName__c,
                     SchedEndTime,
                     SchedStartTime,
                     toLabel(Status),
@@ -143,7 +145,6 @@ public without sharing class HOT_MyServiceAppointmentListController {
                 HOT_AssignmentType__c,
                 HOT_DegreeOfHearingAndVisualImpairment__c,
                 HOT_DelPol_IsHideFilesFromFreelance__c,
-                HOT_DelPol_ToHideRecord__c,
                 HOT_Dispatcher__c,
                 HOT_Escort__c,
                 HOT_FreelanceSubject__c,
@@ -162,6 +163,7 @@ public without sharing class HOT_MyServiceAppointmentListController {
                 HOT_Request__r.Orderer__r.CRM_Person__r.INT_KrrMobilePhone__c,
                 HOT_Request__r.Account__r.CRM_Person__r.INT_Sex__c,
                 HOT_Request__r.Account__r.CRM_Person__r.CRM_AgeNumber__c,
+                HOT_Request__r.Account__r.CRM_Person__r.INT_IsNavEmployee__c,
                 HOT_Request__r.OwnerName__c,
                 HOT_Request__r.IsOtherEconomicProvicer__c,
                 HOT_NavEmployeeName__c,
@@ -169,6 +171,7 @@ public without sharing class HOT_MyServiceAppointmentListController {
                 HOT_TermsOfAgreement__c,
                 HOT_TotalNumberOfInterpreters__c,
                 HOT_WorkTypeName__c,
+                HOT_IsScreenInterpreterNew__c,
                 HOT_CanceledDate__c,
                 ParentRecordId,
                 SchedEndTime,
@@ -186,6 +189,7 @@ public without sharing class HOT_MyServiceAppointmentListController {
             WHERE
                 Id IN :serviceAppointmentIds
                 AND Status IN ('Dispatched', 'Completed')
+                AND HOT_DelPol_IsHideRecord__c = FALSE
                 AND HOT_DelPol_ToHideRecord__c = FALSE
             ORDER BY SchedStartTime ASC
         ];

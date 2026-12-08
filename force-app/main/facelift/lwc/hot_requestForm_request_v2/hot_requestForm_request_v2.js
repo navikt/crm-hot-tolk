@@ -32,6 +32,7 @@ export default class hot_requestForm_request_v2 extends LightningElement {
         Type__c: ''
     };
     errorMessageHomeAddress = 'Fant ikke hjemmeadresse.';
+    moreInfoTextAreaAriaLabel = 'Hjelpetekst: ' + this.moreInfoTextAreaDescription;
     displayError = false;
     isRequestTypeMe = false;
     @api isGetAll;
@@ -42,6 +43,13 @@ export default class hot_requestForm_request_v2 extends LightningElement {
     @api isEditOrCopyMode = false;
     @api isEditMode = false;
     @api refreshToken;
+
+    get hideRecurringInEditMode() {
+        return (
+            this.isEditMode &&
+            !(this.parentFieldValues?.Status__c === 'Åpen' && this.parentFieldValues?.IsSerieoppdrag__c === false)
+        );
+    }
 
     // Dont want to use this because focus will move to top on re-rendrering which happens on "Additional information"
     // renderedCallback() {
@@ -107,12 +115,12 @@ export default class hot_requestForm_request_v2 extends LightningElement {
         const postalCode = event.detail?.value || event.target?.value;
         this.fieldValues[postalField] = postalCode;
 
-        if (!postalCode || postalCode.length !== 4) {
-            this.fieldValues[cityField] = 'Feltet fylles automatisk';
-            return;
-        }
+        // if (!postalCode || postalCode.length !== 4) {
+        //     this.fieldValues[cityField] = 'Feltet fylles automatisk';
+        //     return;
+        // }
 
-        this.fieldValues[cityField] = 'Henter poststed...';
+        // this.fieldValues[cityField] = 'Henter poststed...';
 
         getPostalCity({ postalCode })
             .then((result) => {
@@ -120,9 +128,6 @@ export default class hot_requestForm_request_v2 extends LightningElement {
                 if (result && result.length === 1) {
                     this.fieldValues[cityField] = result[0].Name;
                     message = result[0].Name;
-                } else {
-                    this.fieldValues[cityField] = 'Kunne ikke finne poststed';
-                    message = 'Kunne ikke finne poststed';
                 }
                 setTimeout(() => {
                     this.ariaPostalStatus = message;
@@ -130,10 +135,6 @@ export default class hot_requestForm_request_v2 extends LightningElement {
             })
             .catch((error) => {
                 console.error(error);
-                this.fieldValues[cityField] = 'Feil ved henting av poststed';
-                setTimeout(() => {
-                    this.ariaPostalStatus = 'Feil ved henting av poststed';
-                }, 1000);
             });
     }
 
@@ -333,17 +334,9 @@ export default class hot_requestForm_request_v2 extends LightningElement {
             }
         });
 
-        hasErrors += this.validateCheckbox();
         hasErrors += this.template.querySelector('c-hot_recurring-time-input_v2').validateFields();
 
         return hasErrors;
-    }
-
-    validateCheckbox() {
-        if (this.hasFiles) {
-            return this.template.querySelector('c-upload-files').validateCheckbox();
-        }
-        return false;
     }
 
     getFileConsent(event) {
@@ -361,8 +354,8 @@ export default class hot_requestForm_request_v2 extends LightningElement {
         }
     }
 
-    handleOptionalCheckbox(event) {
-        this.componentValues.isOptionalFields = event.detail;
+    handleOptionalSwitch(event) {
+        this.componentValues.isOptionalFields = event.detail.checked;
     }
 
     handlePhysicalOrDigital(event) {
@@ -405,40 +398,20 @@ export default class hot_requestForm_request_v2 extends LightningElement {
         this.setFieldAndElementSelected(this.componentValues.assignmentChoices, event.detail.name, 'AssignmentType__c');
     }
 
-    handleSMSCheckbox(event) {
-        this.fieldValues.IsOrdererWantStatusUpdateOnSMS__c = event.detail;
+    handleSMSSwitch(event) {
+        this.fieldValues.IsOrdererWantStatusUpdateOnSMS__c = event.detail.checked;
     }
 
-    uploadFilesDropHandler(event) {
-        event.preventDefault();
-        this.template.querySelector('c-upload-files').dropHandler(event);
-    }
-
-    dragOverHandler(event) {
-        event.preventDefault();
-    }
-
+    /**
+     * Retained for package compatibility; files are uploaded by lightning-file-upload after submission.
+     */
     @api
-    handleFileUpload(recordId) {
-        if (this.hasFiles) {
-            this.template.querySelector('c-upload-files').handleFileUpload(recordId);
-        }
-    }
-    hasFiles = false;
-    checkFileDataLength(event) {
-        this.hasFiles = event.detail > 0;
-    }
+    handleFileUpload(recordId) {}
 
     @api deleteMarkedFiles() {
         let ele = this.template.querySelector('c-record-files-with-sharing');
         if (ele !== null) {
             ele.deleteMarkedFiles();
-        }
-    }
-
-    onUploadComplete() {
-        if (this.template.querySelector('c-record-files-with-sharing') !== null) {
-            this.template.querySelector('c-record-files-with-sharing').refreshContentDocuments();
         }
     }
 }

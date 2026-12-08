@@ -154,12 +154,14 @@ export default class Hot_myServiceAppointmentsList_v2 extends NavigationMixin(Li
     ];
 
     closeModal() {
+        this.showServiceAppointmentDetailsModal = false;
         this.updateURL();
         const dialog = this.template.querySelector('dialog');
         dialog.close();
     }
 
     showServiceAppointmentDetails() {
+        this.showServiceAppointmentDetailsModal = true;
         const dialog = this.template.querySelector('dialog');
         dialog.showModal();
         dialog.focus();
@@ -241,9 +243,9 @@ export default class Hot_myServiceAppointmentsList_v2 extends NavigationMixin(Li
     get accountName() {
         const sa = this.serviceAppointment;
         const acc = sa?.HOT_Request__r?.Account__r;
-        const confidentiality = acc?.CRM_Person__r?.INT_Confidential__c;
+        const person = acc?.CRM_Person__r;
 
-        if (confidentiality === 'FORTROLIG') {
+        if (person?.INT_Confidential__c === 'FORTROLIG' || person?.INT_IsNavEmployee__c) {
             return sa?.HOT_NavEmployeeName__c ?? '';
         }
 
@@ -281,7 +283,8 @@ export default class Hot_myServiceAppointmentsList_v2 extends NavigationMixin(Li
         return this.serviceAppointment?.HOT_Request__r?.Orderer__r?.CRM_Person__r?.HOT_MobilePhone__c ?? '';
     }
     get workType() {
-        return this.serviceAppointment?.HOT_WorkTypeName__c ?? '';
+        const workType = this.serviceAppointment?.HOT_WorkTypeName__c ?? '';
+        return this.serviceAppointment?.HOT_IsScreenInterpreterNew__c ? `${workType} (Skjermtolk)` : workType;
     }
 
     get preparationTime() {

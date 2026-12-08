@@ -9,6 +9,7 @@ public without sharing class HOT_WageClaimListController {
                 AssignmentType__c,
                 ServiceAppointmentName__c,
                 WorkTypeName__c,
+                ServiceAppointment__r.HOT_IsScreenInterpreterNew__c,
                 toLabel(Status__c),
                 ServiceTerritoryName__c,
                 ServiceAppointmentCity__c,
@@ -35,6 +36,7 @@ public without sharing class HOT_WageClaimListController {
                 AssignmentType__c,
                 ServiceAppointmentName__c,
                 WorkTypeName__c,
+                ServiceAppointment__r.HOT_IsScreenInterpreterNew__c,
                 ServiceTerritoryName__c,
                 ServiceAppointmentCity__c,
                 ParentWageClaim__c,
@@ -44,7 +46,10 @@ public without sharing class HOT_WageClaimListController {
                 DegreeOfHearingAndVisualImpairment__c,
                 toLabel(Reason__c)
             FROM HOT_WageClaim__c
-            WHERE Type__c = 'Claim on Wage' AND ServiceResource__r.RelatedRecordId = :UserInfo.getUserId()
+            WHERE
+                Type__c = 'Claim on Wage'
+                AND Status__c != 'Rejected'
+                AND ServiceResource__r.RelatedRecordId = :UserInfo.getUserId()
             ORDER BY StartTime__c ASC
         ];
         return wageClaims;
@@ -118,6 +123,7 @@ public without sharing class HOT_WageClaimListController {
                 ServiceAppointmentCity__c,
                 toLabel(Status__c),
                 WorkTypeName__c,
+                ServiceAppointment__r.HOT_IsScreenInterpreterNew__c,
                 DegreeOfHearingAndVisualImpairment__c,
                 ServiceAppointment__r.HOT_CanceledDate__c,
                 ServiceAppointment__r.HOT_Request__r.OwnerName__c,
@@ -142,6 +148,7 @@ public without sharing class HOT_WageClaimListController {
                 ServiceAppointmentCity__c,
                 toLabel(Status__c),
                 WorkTypeName__c,
+                ServiceAppointment__r.HOT_IsScreenInterpreterNew__c,
                 DegreeOfHearingAndVisualImpairment__c,
                 ServiceAppointment__r.HOT_CanceledDate__c,
                 ServiceAppointment__r.HOT_Request__r.OwnerName__c,
