@@ -13,9 +13,9 @@ import { RefreshEvent } from 'lightning/refresh';
 import icons from '@salesforce/resourceUrl/ikoner';
 import canAcceptAppointments from '@salesforce/customPermission/HOT_AcceptTjenesteleverandorOppdrag';
 import acceptServiceAppointments from '@salesforce/apex/HOT_TjenesteleverandorAcceptanceService.acceptServiceAppointments';
+import { formatDatetimeinterval } from 'c/datetimeFormatterNorwegianTime';
 
 import APPOINTMENT_NUMBER_FIELD from '@salesforce/schema/ServiceAppointment.AppointmentNumber';
-import ACCOUNT_NAME_FIELD from '@salesforce/schema/ServiceAppointment.Account.Name';
 import HOT_FREELANCE_SUBJECT_FIELD from '@salesforce/schema/ServiceAppointment.HOT_FreelanceSubject__c';
 import HOT_INFORMATION_FIELD from '@salesforce/schema/ServiceAppointment.HOT_Information__c';
 import HOT_WORK_TYPE_NAME_FIELD from '@salesforce/schema/ServiceAppointment.HOT_WorkTypeName__c';
@@ -57,11 +57,7 @@ const CANCELLATION_FIELDS = [
 const TRANSFERRED_LIST_REFRESH_KEY = 'tjenesteleverandorTransferredListRefresh';
 const ACCEPTED_LIST_REFRESH_KEY = 'tjenesteleverandorAcceptedListRefresh';
 const RESERVED_LIST_REFRESH_KEY = 'tjenesteleverandorReservedListRefresh';
-const PERSON_INFORMATION_FIELDS = [
-    HOT_PERSON_RESERVATIONS_FIELD,
-    HOT_PERSON_LANGUAGE_AND_COMMUNICATION_METHODS_FIELD,
-    ACCOUNT_NAME_FIELD
-];
+const PERSON_INFORMATION_FIELDS = [HOT_PERSON_RESERVATIONS_FIELD, HOT_PERSON_LANGUAGE_AND_COMMUNICATION_METHODS_FIELD];
 
 const TAG_DEFINITIONS = [
     { id: 'acute', field: HOT_IS_ACUTE_FIELD, label: 'Akuttvaktoppdrag', color: 'danger' },
@@ -340,10 +336,6 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         return this.displayValue(this.getFieldValue(APPOINTMENT_NUMBER_FIELD));
     }
 
-    get accountName() {
-        return this.getFieldValue(ACCOUNT_NAME_FIELD);
-    }
-
     get highlightPanelDetails() {
         return [
             { id: 'workType', label: 'Arbeidstype', value: this.workTypeName },
@@ -351,13 +343,18 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
                 ? [{ id: 'screenInterpreter', label: 'Skjermtolk', value: 'Skjermtolk' }]
                 : []),
             {
-                id: 'earliestStartTime',
-                label: 'Tidligst tillatte start',
-                value: this.earliestStartTime,
-                isDateTime: true
-            },
-            { id: 'dueDate', label: 'Frist', value: this.dueDate, isDateTime: true }
+                id: 'timeRange',
+                label: 'Tidspunkt',
+                value: this.highlightPanelTime
+            }
         ];
+    }
+
+    get highlightPanelTime() {
+        if (!this.earliestStartTime || !this.dueDate) {
+            return this.displayValue(null);
+        }
+        return formatDatetimeinterval(this.earliestStartTime, this.dueDate).replace(', ', ' ');
     }
 
     get freelanceSubject() {
@@ -575,7 +572,7 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     handleHighlightPanelAction(event) {
-        switch (event.detail.value) {
+        switch (event.detail) {
             case 'assign-or-reserve':
                 this.handleAssignOrReserve();
                 break;

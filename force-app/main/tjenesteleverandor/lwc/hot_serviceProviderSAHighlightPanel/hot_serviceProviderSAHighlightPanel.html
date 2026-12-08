@@ -1,5 +1,6 @@
 <template>
     <section class="highlight-panel" aria-label="Oppdragsoversikt">
+        <c-hot_tind-snowfall></c-hot_tind-snowfall>
         <div class="panel-heading">
             <lightning-icon
                 class="appointment-icon"
@@ -13,8 +14,6 @@
             <div class="appointment-summary">
                 <p class="summary-title">
                     <span lwc:if={subject} class="subject">{subject}</span>
-                    <span aria-hidden="true">/</span>
-                    <span lwc:if={accountName} class="account-name">{accountName}</span>
                 </p>
                 <dl class="panel-details">
                     <template for:each={inlineDetails} for:item="detail">
@@ -40,20 +39,6 @@
                     </template>
                 </dl>
             </div>
-        </div>
-        <div lwc:if={hasActions} class="panel-actions" role="group" aria-label="Tolkehandlinger">
-            <template for:each={buttons} for:item="button">
-                <button
-                    key={button.value}
-                    value={button.value}
-                    type="button"
-                    class="slds-button slds-button_inverse"
-                    disabled={button.disabled}
-                    onclick={handleAction}
-                >
-                    {button.label}
-                </button>
-            </template>
         </div>
     </section>
 </template>
