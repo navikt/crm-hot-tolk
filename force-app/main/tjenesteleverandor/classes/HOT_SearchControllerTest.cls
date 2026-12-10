@@ -81,11 +81,11 @@ private class HOT_SearchControllerTest {
     }
 
     @IsTest
-    static void subjectMatchesOnlyThroughThreadAndObjectFiltersRestrictQueries() {
+    static void subjectMatchesAppointmentsAndThreadsAndObjectFiltersRestrictQueries() {
         Test.startTest();
         List<HOT_SearchController.SearchCategory> categories = HOT_SearchController.search('meeting', null, null);
-        System.assertEquals(0, categories[0].records.size(), 'Subject is not searchable directly on appointments.');
-        System.assertEquals(0, categories[0].totalCount);
+        System.assertEquals(1, categories[0].records.size(), 'Subject is searchable directly on appointments.');
+        System.assertEquals(1, categories[0].totalCount);
         System.assertEquals(1, categories[1].records.size(), 'Subject is searchable through the thread relationship.');
         System.assertEquals(0, categories[2].records.size());
         List<HOT_SearchController.SearchCategory> filtered = HOT_SearchController.search(
