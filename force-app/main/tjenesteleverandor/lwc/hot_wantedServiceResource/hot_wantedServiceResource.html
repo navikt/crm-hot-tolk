@@ -5,11 +5,21 @@
                 <c-hot_info-paragraph-flow
                     text="Supert! Tolken får nå varsel om at den er ønsket til dette oppdraget."
                 ></c-hot_info-paragraph-flow>
-                <c-hot_button
-                    button-label="Registrer flere"
-                    onclick={handleWantedInterpreter}
-                    size="small"
-                ></c-hot_button>
+                <div class="success-actions">
+                    <c-hot_button
+                        button-label="Registrer flere"
+                        onclick={handleWantedInterpreter}
+                        size="small"
+                    ></c-hot_button>
+                    <template lwc:if={startImmediately}>
+                        <c-hot_button
+                            button-label="Ferdig"
+                            button-styling="secondary"
+                            onbuttonclick={handleDone}
+                            size="small"
+                        ></c-hot_button>
+                    </template>
+                </div>
             </div>
         </template>
         <template lwc:elseif={showFlow}>
