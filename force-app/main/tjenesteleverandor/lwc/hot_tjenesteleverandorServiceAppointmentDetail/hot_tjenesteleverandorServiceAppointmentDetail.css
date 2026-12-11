@@ -199,8 +199,17 @@ dialog.modal-container .close-btn:hover {
     display: block;
 }
 
-.cancellation-card {
+.cancellation-card,
+.message-card {
     margin-top: 1.75rem;
+}
+
+.message-body {
+    margin: 0;
+    color: #1f2937;
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    overflow-wrap: anywhere;
 }
 
 .conversations-card {

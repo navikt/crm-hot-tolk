@@ -120,11 +120,7 @@ public with sharing class HOT_SearchController {
             predicates.add(field + ' LIKE :pattern');
         }
         String searchScope = ' FROM ' + configuration.objectType + ' WHERE (' + String.join(predicates, ' OR ') + ')';
-        Map<String, Object> binds = new Map<String, Object>{
-            'pattern' => pattern,
-            'afterId' => afterId,
-            'pageLimit' => PAGE_SIZE + 1
-        };
+        Integer pageLimit = PAGE_SIZE + 1;
         List<String> selectionFields = new List<String>();
         for (String field : configuration.displayFields) {
             selectionFields.add(field == 'Status' ? 'toLabel(Status)' : field);
@@ -136,17 +132,13 @@ public with sharing class HOT_SearchController {
             (afterId == null ? '' : ' AND Id > :afterId') +
             ' ORDER BY Id ASC LIMIT :pageLimit';
         List<SObject> matches = configuration.objectType == 'ServiceAppointment'
-            ? searchAppointments(selection, searchScope, binds, afterId)
-            : Database.queryWithBinds(query, binds, AccessLevel.USER_MODE);
+            ? searchAppointments(selection, searchScope, pattern, afterId)
+            : Database.query(query);
         SearchCategory category = new SearchCategory();
         category.objectType = configuration.objectType;
         category.label = configuration.label;
         category.displayFields = configuration.displayFields;
-        category.totalCount = Database.countQueryWithBinds(
-            'SELECT COUNT()' + searchScope,
-            binds,
-            AccessLevel.USER_MODE
-        );
+        category.totalCount = Database.countQuery('SELECT COUNT()' + searchScope);
         category.hasMore = matches.size() > PAGE_SIZE;
         if (category.hasMore) {
             matches.remove(PAGE_SIZE);
@@ -160,27 +152,18 @@ public with sharing class HOT_SearchController {
         return category;
     }
 
-    private static List<SObject> searchAppointments(
-        String selection,
-        String searchScope,
-        Map<String, Object> binds,
-        Id afterId
-    ) {
+    private static List<SObject> searchAppointments(String selection, String searchScope, String pattern, Id afterId) {
         Datetime nowValue = System.now();
-        binds.put('nowValue', nowValue);
         Datetime afterStart;
         Integer firstGroup = 0;
         if (afterId != null) {
-            List<SObject> cursors = Database.queryWithBinds(
-                'SELECT EarliestStartTime FROM ServiceAppointment WHERE Id = :afterId',
-                binds,
-                AccessLevel.USER_MODE
+            List<SObject> cursors = Database.query(
+                'SELECT EarliestStartTime FROM ServiceAppointment WHERE Id = :afterId'
             );
             if (cursors.isEmpty()) {
                 throw new AuraHandledException('Søkeresultatet er endret. Søk på nytt.');
             }
             afterStart = (Datetime) cursors[0].get('EarliestStartTime');
-            binds.put('afterStart', afterStart);
             firstGroup = afterStart == null ? 2 : (afterStart >= nowValue ? 0 : 1);
         }
         List<SObject> matches = new List<SObject>();
@@ -198,13 +181,9 @@ public with sharing class HOT_SearchController {
             String ordering = groupIndex == 2
                 ? 'Id ASC'
                 : 'EarliestStartTime ' + (groupIndex == 0 ? 'ASC' : 'DESC') + ', Id ASC';
-            binds.put('pageLimit', PAGE_SIZE + 1 - matches.size());
+            Integer pageLimit = PAGE_SIZE + 1 - matches.size();
             matches.addAll(
-                Database.queryWithBinds(
-                    selection + searchScope + scope + ' ORDER BY ' + ordering + ' LIMIT :pageLimit',
-                    binds,
-                    AccessLevel.USER_MODE
-                )
+                Database.query(selection + searchScope + scope + ' ORDER BY ' + ordering + ' LIMIT :pageLimit')
             );
         }
         return matches;
