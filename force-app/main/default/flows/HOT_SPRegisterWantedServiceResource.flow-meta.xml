@@ -114,6 +114,28 @@
         </defaultConnector>
         <defaultConnectorLabel>Create IR</defaultConnectorLabel>
         <rules>
+            <name>Already_wanted</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>get_IR.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>get_IR.Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Wanted</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>already_wanted_message</targetReference>
+            </connector>
+            <label>Already registered as wanted</label>
+        </rules>
+        <rules>
             <name>Change_status_on_IR</name>
             <conditionLogic>and</conditionLogic>
             <conditions>
@@ -213,6 +235,7 @@
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>HOT_InterestedResource__c</object>
         <queriedFields>Id</queriedFields>
+        <queriedFields>Status__c</queriedFields>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -248,6 +271,68 @@
         </connector>
         <inputReference>get_IR</inputReference>
     </recordUpdates>
+    <screens>
+        <name>already_wanted_message</name>
+        <label>Already registered as wanted</label>
+        <locationX>578</locationX>
+        <locationY>890</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <backButtonLabel>Tilbake</backButtonLabel>
+        <fields>
+            <name>already_wanted_text</name>
+            <extensionName>c:hot_infoParagraphFlow</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>text</name>
+                <value>
+                    <stringValue>Tolken er allerede registrert som ønsket tolk til dette oppdraget.</stringValue>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+        </fields>
+        <fields>
+            <name>already_wanted_back_button</name>
+            <extensionName>c:hot_flowFooterButtons</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>size</name>
+                <value>
+                    <stringValue>small</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>showBack</name>
+                <value>
+                    <booleanValue>true</booleanValue>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+        </fields>
+        <showFooter>false</showFooter>
+        <showHeader>false</showHeader>
+    </screens>
     <screens>
         <name>select_service_resource_message</name>
         <label>Select service resource message</label>
