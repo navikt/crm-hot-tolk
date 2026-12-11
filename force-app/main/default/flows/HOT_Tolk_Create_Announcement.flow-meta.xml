@@ -8,13 +8,6 @@
         <locationX>0</locationX>
         <locationY>0</locationY>
         <assignmentItems>
-            <assignToReference>newAnnouncement.Audience__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>Hvem_skal_se_meldingen</elementReference>
-            </value>
-        </assignmentItems>
-        <assignmentItems>
             <assignToReference>newAnnouncement.Type__c</assignToReference>
             <operator>Assign</operator>
             <value>
@@ -153,30 +146,6 @@
         </connector>
     </assignments>
     <choices>
-        <name>Alle</name>
-        <choiceText>Alle</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Alle</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Barefrilanstolk</name>
-        <choiceText>Bare frilanstolk</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Bare frilanstolk</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Baretolkebruker</name>
-        <choiceText>Bare tolkebruker</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Bare tolkebruker</stringValue>
-        </value>
-    </choices>
-    <choices>
         <name>Driftsmelding</name>
         <choiceText>Driftsmelding</choiceText>
         <dataType>String</dataType>
@@ -241,14 +210,6 @@
             <label>fullNorway</label>
         </rules>
     </decisions>
-    <dynamicChoiceSets>
-        <name>Audience</name>
-        <dataType>Picklist</dataType>
-        <displayField xsi:nil="true"/>
-        <object xsi:nil="true"/>
-        <picklistField>Audience__c</picklistField>
-        <picklistObject>HOT_Announcement__c</picklistObject>
-    </dynamicChoiceSets>
     <dynamicChoiceSets>
         <name>Regions</name>
         <dataType>Multipicklist</dataType>
@@ -399,23 +360,6 @@
                     <dataType>String</dataType>
                     <fieldText>Velg type melding</fieldText>
                     <fieldType>RadioButtons</fieldType>
-                    <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-                    <isRequired>true</isRequired>
-                    <styleProperties>
-                        <verticalAlignment>
-                            <stringValue>top</stringValue>
-                        </verticalAlignment>
-                        <width>
-                            <stringValue>12</stringValue>
-                        </width>
-                    </styleProperties>
-                </fields>
-                <fields>
-                    <name>Hvem_skal_se_meldingen</name>
-                    <choiceReferences>Audience</choiceReferences>
-                    <dataType>String</dataType>
-                    <fieldText>Hvem skal se meldingen?</fieldText>
-                    <fieldType>DropdownBox</fieldType>
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>true</isRequired>
                     <styleProperties>

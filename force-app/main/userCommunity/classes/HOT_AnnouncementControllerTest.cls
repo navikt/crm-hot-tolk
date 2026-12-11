@@ -33,7 +33,6 @@ private class HOT_AnnouncementControllerTest {
                 Title__c = 'For frilanstolk',
                 IsPublished__c = true,
                 TargetSite__c = 'Tolkebestilling',
-                Audience__c = 'Bare frilanstolk',
                 Type__c = 'News',
                 RegionAudience__c = 'Nordland',
                 RecordTypeId = rt.Id
@@ -42,7 +41,6 @@ private class HOT_AnnouncementControllerTest {
                 Title__c = 'For alle',
                 IsPublished__c = true,
                 TargetSite__c = 'Tolkebestilling',
-                Audience__c = 'Alle',
                 Type__c = 'News',
                 RegionAudience__c = 'Troms',
                 RecordTypeId = rt.Id
@@ -51,7 +49,6 @@ private class HOT_AnnouncementControllerTest {
                 Title__c = 'Feil region',
                 IsPublished__c = true,
                 TargetSite__c = 'Tolkebestilling',
-                Audience__c = 'Alle',
                 Type__c = 'News',
                 RegionAudience__c = 'Akershus',
                 RecordTypeId = rt.Id
@@ -60,7 +57,6 @@ private class HOT_AnnouncementControllerTest {
                 Title__c = 'Bare bruker',
                 IsPublished__c = true,
                 TargetSite__c = 'Tolkebestilling',
-                Audience__c = 'Bare tolkebruker',
                 Type__c = 'News',
                 RegionAudience__c = 'Troms',
                 RecordTypeId = rt.Id
@@ -69,7 +65,6 @@ private class HOT_AnnouncementControllerTest {
                 Title__c = 'Inaktiv',
                 IsPublished__c = false,
                 TargetSite__c = 'Tolkebestilling',
-                Audience__c = 'Alle',
                 Type__c = 'News',
                 RegionAudience__c = 'Troms',
                 RecordTypeId = rt.Id
