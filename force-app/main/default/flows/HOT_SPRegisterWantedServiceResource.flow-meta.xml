@@ -14,13 +14,6 @@
                 <stringValue>Wanted</stringValue>
             </value>
         </assignmentItems>
-        <assignmentItems>
-            <assignToReference>get_IR.HOT_Wanted_by__c</assignToReference>
-            <operator>Assign</operator>
-            <value>
-                <elementReference>onsketAv2.value</elementReference>
-            </value>
-        </assignmentItems>
         <connector>
             <targetReference>update_IR</targetReference>
         </connector>
@@ -38,22 +31,6 @@
             </value>
         </assignmentItems>
     </assignments>
-    <choices>
-        <name>Formidler</name>
-        <choiceText>Formidler</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Formidler</stringValue>
-        </value>
-    </choices>
-    <choices>
-        <name>Tolkebruker</name>
-        <choiceText>Tolkebruker</choiceText>
-        <dataType>String</dataType>
-        <value>
-            <stringValue>Tolkebruker</stringValue>
-        </value>
-    </choices>
     <decisions>
         <name>check_service_resource_selected</name>
         <label>Check service resource selected</label>
@@ -181,12 +158,6 @@
         <connector>
             <targetReference>mark_registration_successful</targetReference>
         </connector>
-        <inputAssignments>
-            <field>HOT_Wanted_by__c</field>
-            <value>
-                <elementReference>onsketAv2.value</elementReference>
-            </value>
-        </inputAssignments>
         <inputAssignments>
             <field>ServiceAppointment__c</field>
             <value>
@@ -487,52 +458,6 @@
                 <name>searchFreelances</name>
                 <value>
                     <booleanValue>true</booleanValue>
-                </value>
-            </inputParameters>
-            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
-            <isRequired>true</isRequired>
-            <storeOutputAutomatically>true</storeOutputAutomatically>
-            <styleProperties>
-                <verticalAlignment>
-                    <stringValue>top</stringValue>
-                </verticalAlignment>
-                <width>
-                    <stringValue>12</stringValue>
-                </width>
-            </styleProperties>
-        </fields>
-        <fields>
-            <name>onsketAv2</name>
-            <extensionName>c:hot_flowWantedByPicklist</extensionName>
-            <fieldType>ComponentInstance</fieldType>
-            <inputParameters>
-                <name>label</name>
-                <value>
-                    <stringValue>Ønsket av:</stringValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>option1</name>
-                <value>
-                    <elementReference>Formidler</elementReference>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>option2</name>
-                <value>
-                    <elementReference>Tolkebruker</elementReference>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>required</name>
-                <value>
-                    <booleanValue>true</booleanValue>
-                </value>
-            </inputParameters>
-            <inputParameters>
-                <name>value</name>
-                <value>
-                    <elementReference>Formidler</elementReference>
                 </value>
             </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
