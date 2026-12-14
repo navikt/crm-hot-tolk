@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="reviewRows" type="String" role="inputOnly" label="Oppdrag til gjennomgang" />
+            <property name="editedNotes" type="String" role="outputOnly" label="Endrede beskjeder per oppdrag" />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
