@@ -55,21 +55,21 @@ describe('c-hot-tjenesteleverandor-tolker-wrapper', () => {
         input.value = 'ANNA';
         input.dispatchEvent(new Event('input'));
         await Promise.resolve();
-        expect(element.shadowRoot.querySelector('c-hot_freelance-common-table').records.map((r) => r.Name)).toEqual([
+        expect(element.shadowRoot.querySelector('c-hot_service-provider-common-table').records.map((r) => r.Name)).toEqual([
             'Anna'
         ]);
 
         input.value = 'ingen treff';
         input.dispatchEvent(new Event('input'));
         await Promise.resolve();
-        expect(element.shadowRoot.querySelector('c-hot_freelance-common-table')).toBeNull();
+        expect(element.shadowRoot.querySelector('c-hot_service-provider-common-table')).toBeNull();
         expect(element.shadowRoot.textContent).toContain('Ingen resultater for søket og valgte filtre.');
         expect(element.shadowRoot.querySelector('input')).toBe(input);
 
         input.value = '';
         input.dispatchEvent(new Event('input'));
         await Promise.resolve();
-        expect(element.shadowRoot.querySelector('c-hot_freelance-common-table').records).toHaveLength(2);
+        expect(element.shadowRoot.querySelector('c-hot_service-provider-common-table').records).toHaveLength(2);
     });
 
     describe('region and activity filters', () => {
@@ -109,7 +109,7 @@ describe('c-hot-tjenesteleverandor-tolker-wrapper', () => {
         let element;
         const button = () => element.shadowRoot.querySelector('c-list-filters-button');
         const ids = () =>
-            element.shadowRoot.querySelector('c-hot_freelance-common-table')?.records.map((record) => record.Id) ?? [];
+            element.shadowRoot.querySelector('c-hot_service-provider-common-table')?.records.map((record) => record.Id) ?? [];
         const selections = (regions = [], statuses = []) =>
             button().filters.map((group) => ({
                 ...group,
@@ -205,7 +205,7 @@ describe('c-hot-tjenesteleverandor-tolker-wrapper', () => {
             expect(ids()).toHaveLength(7);
             await send('applyfilter', draft);
             expect(ids()).toEqual(['6']);
-            expect(element.shadowRoot.querySelector('c-hot_freelance-common-table').records[0].Region).toBe(label);
+            expect(element.shadowRoot.querySelector('c-hot_service-provider-common-table').records[0].Region).toBe(label);
         });
 
         it.each([
