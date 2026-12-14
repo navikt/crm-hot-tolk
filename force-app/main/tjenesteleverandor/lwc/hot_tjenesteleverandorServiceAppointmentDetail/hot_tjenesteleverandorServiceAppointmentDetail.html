@@ -91,6 +91,14 @@
                             ></lightning-flow>
                         </div>
                     </template>
+                    <template lwc:if={isWantedRegistrationOpen}>
+                        <c-hot_wanted-service-resource
+                            record-id={effectiveRecordId}
+                            start-immediately
+                            onresourceregistered={handleWantedResourceRegistered}
+                            ondone={closeActionModal}
+                        ></c-hot_wanted-service-resource>
+                    </template>
                 </div>
             </template>
         </dialog>
@@ -416,10 +424,6 @@
                         </dl>
                     </section>
                     <template lwc:if={showProviderResourceSections}>
-                        <section class="detail-card" aria-labelledby="wanted-service-resource-heading">
-                            <h2 id="wanted-service-resource-heading" class="card-heading">Registrer ønsket tolk</h2>
-                            <c-hot_wanted-service-resource></c-hot_wanted-service-resource>
-                        </section>
                         <section class="detail-card" aria-labelledby="interested-resources-heading">
                             <h2 id="interested-resources-heading" class="card-heading">Interesserte ressurser</h2>
                             <c-hot_tjenesteleverandor-interested-resources
