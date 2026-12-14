@@ -1,5 +1,10 @@
 @import 'c/hot_sharedFonts';
 
+.interested-resources-list-title {
+    margin-right: 1rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
 .interested-resources-list {
     display: grid;
     gap: 0.5rem;
