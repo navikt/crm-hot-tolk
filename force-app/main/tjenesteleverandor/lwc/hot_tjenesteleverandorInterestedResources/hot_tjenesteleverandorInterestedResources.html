@@ -1,5 +1,5 @@
 <template>
-    <c-hot_expansion-card lwc:if={interestedResources.length} default-open="true" color="neutral">
+    <c-hot_expansion-card lwc:if={showResources} open={isOpen} ontoggle={handleToggle} color="neutral">
         <div slot="title">
             <span class="interested-resources-list-title">Interesserte ressurser</span>
             <c-hot_tag label="Antall interesserte" variant="strong" size="xsmall" color="info"
@@ -19,11 +19,12 @@
                                     size="small"
                                     color="info"
                                 ></c-hot_tag>
-                                <template lwc:if={resource.isInterested}>
+                                <template lwc:if={resource.showAction}>
                                     <c-hot_button
-                                        button-label="Tildel"
+                                        button-label={actionLabel}
                                         button-styling="secondary"
                                         size="xsmall"
+                                        disabled={actionsDisabled}
                                         data-service-resource-id={resource.ServiceResource__c}
                                         onbuttonclick={handleAssignClick}
                                     ></c-hot_button>
@@ -34,8 +35,8 @@
                 </ul>
             </div>
         </template>
-        <template lwc:if={interestedResourcesError}>
-            <p class="interested-resources-error" role="alert">Kunne ikke hente interesserte ressurser.</p>
-        </template>
     </c-hot_expansion-card>
+    <template lwc:if={interestedResourcesError}>
+        <p class="interested-resources-error" role="alert">Kunne ikke hente interesserte ressurser.</p>
+    </template>
 </template>
