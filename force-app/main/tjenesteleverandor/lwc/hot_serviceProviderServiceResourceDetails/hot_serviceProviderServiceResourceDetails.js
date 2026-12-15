@@ -1,7 +1,16 @@
 import { LightningElement, wire } from 'lwc';
 import getSRDetails from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceDetails';
 import getServiceResourceSkills from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceSkills';
+import getServiceResourceAppointments from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceAppointments';
+import { formatDatetime } from 'c/datetimeFormatterNorwegianTime';
 import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
+import { columns } from './columns';
+
+const APPOINTMENT_STATUS_LABELS = {
+    Scheduled: 'Reservert',
+    Dispatched: 'Tildelt',
+    Completed: 'Dekket'
+};
 
 const RESOURCE_FIELDS = [
     { field: 'Name', label: 'Navn' },
@@ -40,6 +49,9 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
     serviceAppointmentId;
     recordData;
     qualifications;
+    appointmentColumns = columns;
+    appointments;
+    hasAppointmentsError = false;
 
     isLoading = true;
     hasError = false;
@@ -62,6 +74,8 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
         const recordId = pageReference.state?.c__recordId;
         if (recordId !== this.routeRecordId || !recordId) {
             this.recordData = undefined;
+            this.appointments = undefined;
+            this.hasAppointmentsError = false;
             this.hasError = !recordId;
             this.isLoading = Boolean(recordId);
             this.routeRecordId = recordId;
@@ -96,6 +110,44 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
             this.hasError = true;
             this.isLoading = false;
         }
+    }
+
+    @wire(getServiceResourceAppointments, { resourceId: '$appointmentsResourceId' })
+    wiredAppointments({ data, error }) {
+        if (data) {
+            this.appointments = data.map((appointment) => ({
+                ...appointment,
+                Status: APPOINTMENT_STATUS_LABELS[appointment.Status] ?? appointment.Status,
+                earliestStartPermitted: appointment.EarliestStartTime
+                    ? formatDatetime(appointment.EarliestStartTime)
+                    : '—',
+                dueDate: appointment.DueDate ? formatDatetime(appointment.DueDate) : '—'
+            }));
+            this.hasAppointmentsError = false;
+        } else if (error) {
+            this.appointments = undefined;
+            this.hasAppointmentsError = true;
+        }
+    }
+
+    get appointmentsResourceId() {
+        return this.recordData?.Id;
+    }
+
+    get hasAppointments() {
+        return Boolean(this.appointments?.length);
+    }
+
+    get isLoadingAppointments() {
+        return this.appointments === undefined && !this.hasAppointmentsError;
+    }
+
+    handleAppointmentClick({ detail }) {
+        this[NavigationMixin.Navigate]({
+            type: 'comm__namedPage',
+            attributes: { name: 'Oppdragsdetaljer__c' },
+            state: { c__recordId: detail.Id }
+        });
     }
 
     get recordId() {

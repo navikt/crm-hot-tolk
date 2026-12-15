@@ -97,6 +97,27 @@
                         </ul>
                     </section>
                 </template>
+                <section class="detail-card appointments-card" aria-labelledby="appointments-heading">
+                    <h2 id="appointments-heading" class="card-heading">Oppdrag</h2>
+                    <template lwc:if={isLoadingAppointments}>
+                        <lightning-spinner alternative-text="Laster oppdrag" size="small"></lightning-spinner>
+                    </template>
+                    <template lwc:elseif={hasAppointmentsError}>
+                        <p role="alert">Kunne ikke laste oppdrag.</p>
+                    </template>
+                    <template lwc:elseif={hasAppointments}>
+                        <c-hot_service-provider-common-table
+                            aria-label="Oppdrag"
+                            content-size="big"
+                            columns={appointmentColumns}
+                            records={appointments}
+                            onrowclick={handleAppointmentClick}
+                        ></c-hot_service-provider-common-table>
+                    </template>
+                    <template lwc:else>
+                        <p>Ingen oppdrag å vise.</p>
+                    </template>
+                </section>
             </div>
         </template>
     </div>

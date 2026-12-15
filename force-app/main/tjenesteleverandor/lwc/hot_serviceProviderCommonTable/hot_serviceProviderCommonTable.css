@@ -2,12 +2,30 @@
     width: 100%;
 }
 
+.table-wrapper[data-content-size='little'] {
+    --table-row-height: 44px;
+    --table-content-font-size: 1rem;
+    --table-mobile-date-font-size: 1.125rem;
+    --table-mobile-row-padding: 0.625rem;
+}
+
+.table-wrapper[data-content-size='big'] {
+    --table-content-font-size: 1.25rem;
+}
+
+.table-wrapper[data-content-size='enourmous'] {
+    --table-row-height: 76px;
+    --table-content-font-size: 1.5rem;
+    --table-mobile-date-font-size: 1.625rem;
+    --table-mobile-row-padding: 1.25rem;
+}
+
 .table-scroll {
     width: 100%;
 }
 
 tr.row {
-    height: 60px;
+    height: var(--table-row-height, 60px);
     border-top: 1px solid #d5d8dc;
     transition: transform 0.1s;
 }
@@ -21,6 +39,7 @@ th {
     width: 15%;
     padding: 0.2rem;
     font-family: 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif;
+    font-size: var(--table-content-font-size, inherit);
 }
 
 @media (min-width: 769px) {
@@ -117,7 +136,7 @@ tr.row.selected-row:hover {
     font-family: 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif;
     padding: 0.25em 0.7em;
     border-radius: 0.25rem;
-    font-size: 1.125rem;
+    font-size: var(--table-content-font-size, 1.125rem);
     display: inline-block;
     white-space: nowrap;
 }
@@ -170,7 +189,7 @@ tr.row.selected-row:hover {
 
     .bold-date {
         font-weight: 600;
-        font-size: 1.5rem !important;
+        font-size: var(--table-mobile-date-font-size, 1.5rem) !important;
     }
 
     /* Card rows */
@@ -180,7 +199,7 @@ tr.row.selected-row:hover {
         background-color: #eceef0;
         border-radius: 0.5rem;
         box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        padding: 1rem;
+        padding: var(--table-mobile-row-padding, 1rem);
         height: auto;
         border: none;
         position: relative;
@@ -194,12 +213,7 @@ tr.row.selected-row:hover {
     tr.row td {
         font-family: 'Source Sans 3', 'Source Sans Pro', Arial, sans-serif;
         width: 100%;
-        font-size: 1.25rem;
-    }
-
-    /* Table data row for specific columns */
-    tr.row td:nth-child(4) {
-        font-size: 1.25rem;
+        font-size: var(--table-content-font-size, 1.25rem);
     }
 
     tr.row:last-child {

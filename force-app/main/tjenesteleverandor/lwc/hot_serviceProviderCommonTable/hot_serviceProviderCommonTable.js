@@ -9,6 +9,25 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
     @api checkbox = false;
     @api checkedRows = [];
     selectedRowId;
+    // Content size of the table: little, normal, big, or enourmous
+    _contentSize = 'normal';
+
+    @api
+    get contentSize() {
+        return this._contentSize;
+    }
+
+    set contentSize(value) {
+        if (value === 'little' || value === 'normal' || value === 'big' || value === 'enourmous') {
+            this._contentSize = value;
+        } else {
+            console.warn(
+                'Unsupported table content size. Use little, normal, big, or enourmous. Default is normal.',
+                value
+            );
+            this._contentSize = 'normal';
+        }
+    }
 
     statusBadgeMap = {
         'badge-gray': ['Åpen', 'Open', 'Inaktiv'],
