@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HOT_RepeatSettingsRequired</fullName>
+    <active>true</active>
+    <errorConditionFormula>AND(
+    NOT(ISBLANK(TEXT(HOT_RepeatFrequency__c))),
+    ISBLANK(HOT_RepeatEndDate__c)
+)</errorConditionFormula>
+    <errorDisplayField>HOT_RepeatEndDate__c</errorDisplayField>
+    <errorMessage>Angi sluttdato når Gjenta er valgt.</errorMessage>
+</ValidationRule>
