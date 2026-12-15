@@ -145,7 +145,12 @@ public with sharing class HOT_ServiceResourceController {
     @AuraEnabled(cacheable=true)
     public static List<HOT_InterestedResource__c> interestedResourcesOfServiceAppointment(Id saID) {
         List<HOT_InterestedResource__c> interestedResources = [
-            SELECT ServiceResource__c, ServiceResource__r.Name, ServiceAppointment__c, Status__c
+            SELECT
+                ServiceResource__c,
+                ServiceResource__r.Name,
+                ServiceAppointment__c,
+                Status__c,
+                toLabel(Status__c) statusLabel
             FROM HOT_InterestedResource__c
             WHERE ServiceAppointment__c = :saID
             ORDER BY ServiceResource__r.Name

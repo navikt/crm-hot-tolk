@@ -2,6 +2,7 @@ import { LightningElement, api, wire } from 'lwc';
 import { CurrentPageReference } from 'lightning/navigation';
 import { refreshApex } from '@salesforce/apex';
 import interestedResourcesOfServiceAppointment from '@salesforce/apex/HOT_ServiceResourceController.interestedResourcesOfServiceAppointment';
+import { refreshApex } from '@salesforce/apex';
 
 export default class Hot_tjenesteleverandorInterestedResources extends LightningElement {
     _recordId;

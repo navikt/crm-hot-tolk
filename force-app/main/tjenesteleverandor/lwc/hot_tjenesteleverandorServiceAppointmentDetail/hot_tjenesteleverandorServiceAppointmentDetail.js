@@ -311,10 +311,17 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     get isFlowOpen() {
-        return this.isAssignmentOpen || this.isChangeInterpreterOpen;
+        return this.isAssignmentOpen || this.isChangeInterpreterOpen || this.isWantedRegistrationOpen;
+    }
+
+    get isWantedRegistrationOpen() {
+        return this.activeDialog === 'wanted-registration';
     }
 
     get actionDialogTitle() {
+        if (this.isWantedRegistrationOpen) {
+            return 'Registrer ønsket tolk';
+        }
         if (this.isChangeInterpreterOpen) {
             return 'Endre tolk';
         }
@@ -356,6 +363,11 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     get highlightPanelButtons() {
         return [
+            {
+                label: 'Registrer ønsket tolk',
+                value: 'wanted-registration',
+                show: this.showWantedRegistrationAction
+            },
             {
                 label: 'Reserver eller tildel tolk',
                 value: 'assign-or-reserve',
@@ -465,7 +477,7 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     get statusTagVariant() {
-        return this.getFieldValue(STATUS_FIELD) === 'Dispatched' ? 'outline' : 'moderate';
+        return 'moderate';
     }
 
     get providerStatus() {
@@ -478,6 +490,13 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     get showProviderResourceSections() {
         return this.providerStatus === 'Accepted';
+    }
+
+    get showWantedRegistrationAction() {
+        return (
+            this.showProviderResourceSections &&
+            ['None', 'Released to Freelance', 'Scheduled'].includes(this.getFieldValue(STATUS_FIELD))
+        );
     }
 
     get serviceTerritory() {
@@ -622,6 +641,11 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     handleHighlightPanelAction(event) {
         this.selectedServiceResourceId = undefined;
         switch (event.detail) {
+            case 'wanted-registration':
+                this.activeDialog = 'wanted-registration';
+                this.actionError = undefined;
+                this.responseFeedback = undefined;
+                break;
             case 'assign-or-reserve':
                 this.handleAssignOrReserve();
                 break;
@@ -748,6 +772,10 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
                 : validationError.message;
         }
         return 'Tolken kunne ikke fjernes fra oppdraget. Last inn siden på nytt og prøv igjen. Kontakt Nav formidler hvis feilen vedvarer.';
+    }
+
+    handleWantedResourceRegistered() {
+        this.template.querySelector('c-hot_tjenesteleverandor-interested-resources')?.refresh();
     }
 
     async handleAssignmentStatusChange(event) {
