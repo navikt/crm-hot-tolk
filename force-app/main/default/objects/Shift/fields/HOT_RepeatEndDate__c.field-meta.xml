@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HOT_RepeatEndDate__c</fullName>
+    <inlineHelpText>Sluttdato for gjentakelse. Må fylles ut når Gjenta er valgt.</inlineHelpText>
+    <label>End Date</label>
+    <required>false</required>
+    <type>Date</type>
+</CustomField>
