@@ -29,6 +29,14 @@
                 </button>
             </template>
         </div>
+        <template lwc:if={resourcesError}>
+            <p class="details-error slds-text-heading_small" role="alert">Kunne ikke hente tjenesteressurser.</p>
+        </template>
+        <template lwc:if={preselectionError}>
+            <p class="details-error slds-text-heading_small" role="alert">
+                Den valgte tolken er ikke tilgjengelig. Velg en annen tolk.
+            </p>
+        </template>
         <template lwc:if={showResults}>
             <ul class="search-results" role="listbox" aria-label="Søkeresultater">
                 <template for:each={matchingResources} for:item="resource">

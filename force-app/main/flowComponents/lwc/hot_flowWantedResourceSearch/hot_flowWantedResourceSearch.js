@@ -11,8 +11,52 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
     @api searchEmployees = false;
     @api searchServiceProviderDispatcher = false;
     @api value = '';
-    @api recordId;
     @api excludedServiceResourceId;
+
+    _recordId;
+    _initialServiceResourceId;
+    resourcesLoaded = false;
+    preselectionHandled = false;
+    userInteracted = false;
+    selectionVersion = 0;
+    preselectionError;
+
+    @api
+    get recordId() {
+        return this._recordId;
+    }
+
+    set recordId(value) {
+        this._recordId = value;
+        this.initializePreselection();
+    }
+
+    @api
+    get initialServiceResourceId() {
+        return this._initialServiceResourceId;
+    }
+
+    set initialServiceResourceId(value) {
+        if (this._initialServiceResourceId !== value) {
+            this._initialServiceResourceId = value;
+            this.preselectionHandled = false;
+            if (!this.userInteracted) {
+                this.selectionVersion += 1;
+                this.isLoadingDetails = false;
+                this.preselectionError = undefined;
+                this.detailsError = undefined;
+                this.selectedResource = undefined;
+                this.searchText = '';
+                if (this.value) {
+                    this.value = '';
+                    if (this.isConnected) {
+                        this.dispatchEvent(new FlowAttributeChangeEvent('value', this.value));
+                    }
+                }
+            }
+            this.initializePreselection();
+        }
+    }
 
     searchText = '';
     serviceResources = [];
@@ -20,6 +64,10 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
     selectedResource;
     isLoadingDetails = false;
     detailsError;
+
+    connectedCallback() {
+        this.initializePreselection();
+    }
 
     @wire(getAllServiceResources, {
         searchFreelances: '$searchFreelances',
@@ -29,14 +77,43 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
     wiredServiceResources({ data, error }) {
         if (data) {
             this.serviceResources = data;
+            this.resourcesLoaded = true;
             this.resourcesError = undefined;
+            this.initializePreselection();
         } else if (error) {
             this.serviceResources = [];
+            this.resourcesLoaded = false;
             this.resourcesError = error;
         }
     }
 
+    initializePreselection() {
+        if (
+            !this.isConnected ||
+            !this.recordId ||
+            !this.initialServiceResourceId ||
+            !this.resourcesLoaded ||
+            this.preselectionHandled ||
+            this.userInteracted
+        ) {
+            return;
+        }
+        this.preselectionHandled = true;
+        const resource = this.serviceResources.find(
+            (item) => item.Id === this.initialServiceResourceId && item.Id !== this.excludedServiceResourceId
+        );
+        if (!resource) {
+            this.preselectionError = true;
+            return;
+        }
+        this.selectResource(resource, true);
+    }
+
     handleChange(event) {
+        this.userInteracted = true;
+        this.selectionVersion += 1;
+        this.isLoadingDetails = false;
+        this.preselectionError = undefined;
         this.searchText = event.target.value;
         this.value = '';
         this.selectedResource = undefined;
@@ -45,6 +122,10 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
     }
 
     handleClear() {
+        this.userInteracted = true;
+        this.selectionVersion += 1;
+        this.isLoadingDetails = false;
+        this.preselectionError = undefined;
         this.searchText = '';
         this.value = '';
         this.selectedResource = undefined;
@@ -60,18 +141,29 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
         }
     }
 
-    async handleResourceSelect(event) {
+    handleResourceSelect(event) {
         const resourceId = event.currentTarget.dataset.resourceId;
-        const resource = this.serviceResources.find((item) => item.Id === resourceId);
+        const resource = this.serviceResources.find(
+            (item) => item.Id === resourceId && item.Id !== this.excludedServiceResourceId
+        );
         if (!resource) {
             return;
         }
 
+        this.userInteracted = true;
+        this.preselectionError = undefined;
+        this.selectResource(resource, false);
+    }
+
+    async selectResource(resource, preselected) {
+        const version = ++this.selectionVersion;
         this.searchText = resource.Name;
-        this.value = resource.Id;
         this.selectedResource = undefined;
         this.detailsError = undefined;
-        this.dispatchEvent(new FlowAttributeChangeEvent('value', this.value));
+        if (!preselected) {
+            this.value = resource.Id;
+            this.dispatchEvent(new FlowAttributeChangeEvent('value', this.value));
+        }
 
         if (!this.recordId) {
             return;
@@ -79,14 +171,33 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
 
         this.isLoadingDetails = true;
         try {
-            this.selectedResource = await getResourceDetails({
+            const details = await getResourceDetails({
                 resourceId: resource.Id,
                 serviceAppointmentId: this.recordId
             });
+            if (version !== this.selectionVersion) {
+                return;
+            }
+            if (preselected && resource.Id === this.excludedServiceResourceId) {
+                this.preselectionError = true;
+                return;
+            }
+            if (!details || details.id !== resource.Id) {
+                throw new Error('Invalid service resource details');
+            }
+            this.selectedResource = details;
+            if (preselected) {
+                this.value = resource.Id;
+                this.dispatchEvent(new FlowAttributeChangeEvent('value', this.value));
+            }
         } catch (error) {
-            this.detailsError = error;
+            if (version === this.selectionVersion) {
+                this.detailsError = error;
+            }
         } finally {
-            this.isLoadingDetails = false;
+            if (version === this.selectionVersion) {
+                this.isLoadingDetails = false;
+            }
         }
     }
 
@@ -98,7 +209,7 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
 
         const normalizedQuery = query.toLocaleLowerCase('nb-NO').replace(/\s+/g, ' ');
         return this.serviceResources
-            .filter((resource) => resource.Name)
+            .filter((resource) => resource.Name && resource.Id !== this.excludedServiceResourceId)
             .map((resource) => {
                 const words = resource.Name.trim().toLocaleLowerCase('nb-NO').split(/\s+/);
                 const wordIndex = words.findIndex((word, index) =>
