@@ -97,7 +97,10 @@ private class HOT_MassServiceProviderReleaseTest {
                 }
             );
             HOT_MassServiceProviderRelease.Result confirmation = process(request);
-            Assert.isTrue(confirmation.message.contains('tjenesteleverandør: 2.'));
+            Assert.isTrue(
+                confirmation.message.startsWith('Antall oppdrag frigitt til tjenesteleverandør: 2 '),
+                confirmation.message
+            );
             Assert.isTrue(confirmation.message.contains(selected[4].AppointmentNumber));
             Assert.isTrue(confirmation.message.contains(selected[5].AppointmentNumber));
         }
