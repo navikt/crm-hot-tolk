@@ -5,6 +5,21 @@ public without sharing class HOT_EventController {
         logger.publishSynch();
     }
 
+    public static void deleteCanceledServiceAppointmentEvents(Set<Id> appointmentIds) {
+        List<Event> eventsToDelete = [
+            SELECT Id
+            FROM Event
+            WHERE
+                WhatId IN :appointmentIds
+                AND RecordType.DeveloperName = 'HOT_Events'
+                AND HOT_IsCreatedFromSA__c = TRUE
+            WITH SYSTEM_MODE
+        ];
+        if (!eventsToDelete.isEmpty()) {
+            delete as system eventsToDelete;
+        }
+    }
+
     public static void updateServiceAppointmentEvents(
         List<ServiceAppointment> serviceAppointments,
         Map<Id, sObject> triggerOldMap
