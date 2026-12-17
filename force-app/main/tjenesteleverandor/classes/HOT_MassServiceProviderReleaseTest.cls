@@ -22,6 +22,9 @@ private class HOT_MassServiceProviderReleaseTest {
             for (PermissionSet permissionSet : permissionSets) {
                 assignments.add(new PermissionSetAssignment(AssigneeId = admin.Id, PermissionSetId = permissionSet.Id));
             }
+            assignments.add(
+                new PermissionSetAssignment(AssigneeId = admin.Id, PermissionSetId = createReleasePermissions())
+            );
             insert assignments;
         }
 
@@ -47,13 +50,48 @@ private class HOT_MassServiceProviderReleaseTest {
         }
     }
 
+    private static Id createReleasePermissions() {
+        PermissionSet permissions = new PermissionSet(Name = 'HOT_MassReleaseTest', Label = 'Mass Release Test');
+        insert permissions;
+        insert new ObjectPermissions(
+            ParentId = permissions.Id,
+            SObjectType = 'ServiceAppointment',
+            PermissionsRead = true,
+            PermissionsEdit = true
+        );
+        List<FieldPermissions> fields = new List<FieldPermissions>();
+        for (
+            String field : new List<String>{
+                'HOT_IsReleasedToTjenesteleverandor__c',
+                'HOT_TjenesteleverandorStatus__c',
+                'HOT_FreelanceSubject__c',
+                'HOT_MessageToServiceProvider__c'
+            }
+        ) {
+            fields.add(
+                new FieldPermissions(
+                    ParentId = permissions.Id,
+                    SObjectType = 'ServiceAppointment',
+                    Field = 'ServiceAppointment.' + field,
+                    PermissionsRead = true,
+                    PermissionsEdit = true
+                )
+            );
+        }
+        insert fields;
+        return permissions.Id;
+    }
+
     @IsTest
     static void reviewsThenReleasesEligibleAppointmentsWithTheirOwnNotes() {
         List<ServiceAppointment> selected = [
-            SELECT Id, Subject, AppointmentNumber
+            SELECT Id, Subject, AppointmentNumber, HOT_FreelanceSubject__c
             FROM ServiceAppointment
+            WHERE Subject LIKE 'Mass release %'
             ORDER BY Subject
         ];
+        Assert.areEqual(6, selected.size());
+        Assert.areEqual('Existing freelance subject', selected[1].HOT_FreelanceSubject__c, selected[1].Subject);
         User admin = [SELECT Id FROM User WHERE Alias = 'MassRel' LIMIT 1];
         System.runAs(admin) {
             configureCancelTransition();
@@ -101,26 +139,48 @@ private class HOT_MassServiceProviderReleaseTest {
                 confirmation.message.startsWith('Antall oppdrag frigitt til tjenesteleverandør: 2 '),
                 confirmation.message
             );
-            Assert.isTrue(confirmation.message.contains(selected[4].AppointmentNumber));
-            Assert.isTrue(confirmation.message.contains(selected[5].AppointmentNumber));
+            Assert.isTrue(
+                confirmation.message.contains(
+                    selected[4].AppointmentNumber + ': Oppdraget er allerede frigitt til leverandør.'
+                ),
+                confirmation.message
+            );
+            Assert.isTrue(
+                confirmation.message.contains(
+                    selected[5].AppointmentNumber + ': Oppdraget kan ikke frigis med gjeldende status.'
+                ),
+                confirmation.message
+            );
         }
 
-        List<ServiceAppointment> actual = [
-            SELECT
-                Subject,
-                HOT_IsReleasedToTjenesteleverandor__c,
-                HOT_TjenesteleverandorStatus__c,
-                HOT_FreelanceSubject__c,
-                HOT_MessageToServiceProvider__c
-            FROM ServiceAppointment
-            ORDER BY Subject
-        ];
-        for (Integer i = 0; i < actual.size(); i++) {
-            Assert.areEqual(i != 2 && i != 5, actual[i].HOT_IsReleasedToTjenesteleverandor__c, actual[i].Subject);
+        Map<Id, ServiceAppointment> actualById = new Map<Id, ServiceAppointment>(
+            [
+                SELECT
+                    Id,
+                    Subject,
+                    HOT_IsReleasedToTjenesteleverandor__c,
+                    HOT_TjenesteleverandorStatus__c,
+                    HOT_FreelanceSubject__c,
+                    HOT_MessageToServiceProvider__c
+                FROM ServiceAppointment
+                WHERE Id IN :selected
+            ]
+        );
+        List<ServiceAppointment> actual = new List<ServiceAppointment>();
+        for (Integer i = 0; i < selected.size(); i++) {
+            ServiceAppointment appointment = actualById.get(selected[i].Id);
+            Assert.isNotNull(appointment, selected[i].Subject);
+            actual.add(appointment);
             if (i < 2) {
-                Assert.areEqual('Transferred', actual[i].HOT_TjenesteleverandorStatus__c);
+                Assert.areEqual('Transferred', appointment.HOT_TjenesteleverandorStatus__c);
             }
         }
+        Assert.isTrue(actual[0].HOT_IsReleasedToTjenesteleverandor__c, 'Eligible appointment must be released');
+        Assert.isTrue(actual[1].HOT_IsReleasedToTjenesteleverandor__c, 'Eligible appointment must be released');
+        Assert.isFalse(actual[2].HOT_IsReleasedToTjenesteleverandor__c, 'Canceled before review');
+        Assert.isTrue(actual[3].HOT_IsReleasedToTjenesteleverandor__c, 'Already released before review');
+        Assert.isTrue(actual[4].HOT_IsReleasedToTjenesteleverandor__c, 'Already released before confirmation');
+        Assert.isFalse(actual[5].HOT_IsReleasedToTjenesteleverandor__c, 'Canceled before confirmation');
         Assert.areEqual(actual[0].Subject, actual[0].HOT_FreelanceSubject__c);
         Assert.areEqual('Existing freelance subject', actual[1].HOT_FreelanceSubject__c);
         Assert.areEqual('New message for appointment zero', actual[0].HOT_MessageToServiceProvider__c);
