@@ -1,0 +1,73 @@
+<template>
+    <template lwc:if={hasEligibleAppointments}>
+        <p class="slds-m-bottom_medium">Kontroller oppdragene og legg til en eventuell beskjed per oppdrag.</p>
+    </template>
+    <template for:each={sections} for:item="section">
+        <section key={section.key} class={section.className}>
+            <h2 class="section-title">{section.title}</h2>
+            <div class="slds-scrollable_x" role="region" aria-label={section.title} tabindex="0">
+                <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-table_fixed-layout">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="slds-cell-wrap">Oppdragsnummer</th>
+                            <th scope="col" class="slds-cell-wrap">Tema</th>
+                            <th scope="col" class="slds-cell-wrap">Start tid</th>
+                            <th scope="col" class="slds-cell-wrap">Slutt tid</th>
+                            <th scope="col" class="slds-cell-wrap">Tolkemetode</th>
+                            <th scope="col" class="slds-cell-wrap">Skjermtolk</th>
+                            <th scope="col" class="slds-cell-wrap slds-size_1-of-4">{section.lastColumnLabel}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={section.rows} for:item="row">
+                            <tr key={row.Id}>
+                                <th scope="row" class="slds-cell-wrap">{row.AppointmentNumber}</th>
+                                <td class="slds-cell-wrap">{row.Subject}</td>
+                                <td class="slds-cell-wrap">
+                                    <lightning-formatted-date-time
+                                        value={row.EarliestStartTime}
+                                        time-zone={timeZone}
+                                        year="numeric"
+                                        month="2-digit"
+                                        day="2-digit"
+                                        hour="2-digit"
+                                        minute="2-digit"
+                                    ></lightning-formatted-date-time>
+                                </td>
+                                <td class="slds-cell-wrap">
+                                    <lightning-formatted-date-time
+                                        value={row.DueDate}
+                                        time-zone={timeZone}
+                                        year="numeric"
+                                        month="2-digit"
+                                        day="2-digit"
+                                        hour="2-digit"
+                                        minute="2-digit"
+                                    ></lightning-formatted-date-time>
+                                </td>
+                                <td class="slds-cell-wrap">{row.HOT_WorkTypeName__c}</td>
+                                <td>{row.screenInterpreter}</td>
+                                <td class="slds-cell-wrap">
+                                    <template lwc:if={row.reason}>{row.reason}</template>
+                                    <template lwc:else>
+                                        <lightning-textarea
+                                            data-record-id={row.Id}
+                                            label={row.noteLabel}
+                                            variant="label-hidden"
+                                            value={row.HOT_MessageToServiceProvider__c}
+                                            maxlength="131072"
+                                            onchange={handleNoteChange}
+                                        ></lightning-textarea>
+                                    </template>
+                                </td>
+                            </tr>
+                        </template>
+                        <tr lwc:if={section.isEmpty}>
+                            <td class="slds-cell-wrap" colspan="7">{section.emptyMessage}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </template>
+</template>
