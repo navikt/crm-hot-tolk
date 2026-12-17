@@ -374,7 +374,7 @@
                 <fields>
                     <name>synlig_hele_landet</name>
                     <dataType>Boolean</dataType>
-                    <fieldText>Skal være synlig for hele landet?</fieldText>
+                    <fieldText>Meldingen skal være synlig i hele landet</fieldText>
                     <fieldType>InputField</fieldType>
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isRequired>true</isRequired>
@@ -391,7 +391,7 @@
                     <name>I_hvilket_fylker_skal_meldingen_v_re_synlig</name>
                     <choiceReferences>Regions</choiceReferences>
                     <dataType>String</dataType>
-                    <fieldText>Velg fylker meldingen være synlig?</fieldText>
+                    <fieldText>Velg fylkene der meldingen skal være synlig</fieldText>
                     <fieldType>MultiSelectCheckboxes</fieldType>
                     <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
                     <isDisabled>
@@ -690,7 +690,7 @@
                 <fieldType>Region</fieldType>
                 <fields>
                     <name>Driftmeldingsstyper</name>
-                    <fieldText>&lt;p&gt;&lt;strong&gt;Nyhet:&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Du kan publisere nyheter til tolker og tolkebrukere som vil være synlig på forsiden under knappen &quot;Nyheter fra Tolketjenesten&quot;. Du velger hvem som kan se den og i hvilket fylke.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Driftsmeldinger:&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Driftsmeldinger har et banner i blå farge og vil bli vist på forsiden av Tolkebestilling i en bestemt periode. Kan typisk brukes for viktige driftsmeldinger. Du velger hvem som kan se den og i hvilket fylke. Må velges hvor lenge meldingen skal være synlig.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Varsel:&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Et varsel kan brukes til å varsle om uforutsette hendelser som pågår og som berører brukere. Vil være et banner i gul farge og vises på forsiden. &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Du velger hvem som kan se den og i hvilket fylke. Må velges hvor lenge meldingen skal være synlig.&lt;/span&gt;&lt;/p&gt;</fieldText>
+                    <fieldText>&lt;p&gt;&lt;strong&gt;Nyhet:&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Du kan publisere nyheter til tolker og tolkebrukere som vil være synlig på forsiden under knappen &quot;Nyheter fra Tolketjenesten&quot;. Du velger om nyheten skal være synlig i hele landet eller i utvalgte fylker.&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Driftsmeldinger:&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;&lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Driftsmeldinger har et banner i blå farge og vil bli vist på forsiden av Tolkebestilling i en bestemt periode. Kan typisk brukes for viktige driftsmeldinger. Du velger om meldingen skal være synlig i hele landet eller i utvalgte fylker. Må velges hvor lenge meldingen skal være synlig.&lt;/span&gt;&lt;/p&gt;&lt;p&gt;&lt;br&gt;&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Varsel:&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Et varsel kan brukes til å varsle om uforutsette hendelser som pågår og som berører brukere. Vil være et banner i gul farge og vises på forsiden. &lt;span style=&quot;background-color: rgb(255, 255, 255);&quot;&gt;Du velger om varselet skal være synlig i hele landet eller i utvalgte fylker. Må velges hvor lenge meldingen skal være synlig.&lt;/span&gt;&lt;/p&gt;</fieldText>
                     <fieldType>DisplayText</fieldType>
                     <styleProperties>
                         <verticalAlignment>
