@@ -98,24 +98,72 @@
                     </section>
                 </template>
                 <section class="detail-card appointments-card" aria-labelledby="appointments-heading">
-                    <h2 id="appointments-heading" class="card-heading">Oppdrag</h2>
-                    <template lwc:if={isLoadingAppointments}>
-                        <lightning-spinner alternative-text="Laster oppdrag" size="small"></lightning-spinner>
-                    </template>
-                    <template lwc:elseif={hasAppointmentsError}>
-                        <p role="alert">Kunne ikke laste oppdrag.</p>
-                    </template>
-                    <template lwc:elseif={hasAppointments}>
-                        <c-hot_service-provider-common-table
-                            aria-label="Oppdrag"
-                            content-size="big"
-                            columns={appointmentColumns}
-                            records={appointments}
-                            onrowclick={handleAppointmentClick}
-                        ></c-hot_service-provider-common-table>
-                    </template>
-                    <template lwc:else>
-                        <p>Ingen oppdrag å vise.</p>
+                    <h2 id="appointments-heading" class="card-heading">Oversikt over oppdrag og fravær</h2>
+                    <div
+                        class="appointment-tabs"
+                        role="tablist"
+                        aria-labelledby="appointments-heading"
+                        onkeydown={handleTabKeydown}
+                    >
+                        <template for:each={tabList} for:item="tab">
+                            <button
+                                key={tab.id}
+                                id={tab.buttonId}
+                                class="appointment-tab"
+                                type="button"
+                                role="tab"
+                                aria-controls={tab.panelId}
+                                aria-selected={tab.ariaSelected}
+                                tabindex={tab.tabIndex}
+                                data-tab-id={tab.id}
+                                onclick={handleTabClick}
+                            >
+                                {tab.label}
+                            </button>
+                        </template>
+                    </div>
+                    <template for:each={tabList} for:item="tab">
+                        <div
+                            key={tab.id}
+                            id={tab.panelId}
+                            class="appointment-panel"
+                            role="tabpanel"
+                            aria-labelledby={tab.buttonId}
+                            hidden={tab.hidden}
+                            tabindex="0"
+                        >
+                            <template lwc:if={tab.selected}>
+                                <div
+                                    lwc:if={tab.loading}
+                                    class="slds-grid slds-grid_align-center slds-p-vertical_large"
+                                >
+                                    <c-hot_loader title="Laster oppdrag" size="small"></c-hot_loader>
+                                </div>
+                                <c-hot_local-alert
+                                    lwc:elseif={tab.errorMessage}
+                                    type="error"
+                                    content-view="title-only"
+                                    title={tab.errorMessage}
+                                ></c-hot_local-alert>
+                                <c-hot_info-card
+                                    lwc:elseif={tab.showEmptyBanner}
+                                    title={tab.emptyBannerTitle}
+                                    type="info"
+                                    show-icon
+                                ></c-hot_info-card>
+                                <template lwc:else>
+                                    <c-hot_service-provider-common-table
+                                        aria-label={tab.label}
+                                        columns={tab.columns}
+                                        records={tab.records}
+                                        row-count="6"
+                                        content-size="big"
+                                        data-details-page={tab.detailsPage}
+                                        onrowclick={handleTableRowClick}
+                                    ></c-hot_service-provider-common-table>
+                                </template>
+                            </template>
+                        </div>
                     </template>
                 </section>
             </div>

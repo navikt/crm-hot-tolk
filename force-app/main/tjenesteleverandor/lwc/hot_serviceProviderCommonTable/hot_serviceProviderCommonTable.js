@@ -9,8 +9,30 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
     @api checkbox = false;
     @api checkedRows = [];
     selectedRowId;
+    _rowCount;
     // Content size of the table: little, normal, big, or enourmous
     _contentSize = 'normal';
+
+    @api
+    get rowCount() {
+        return this._rowCount;
+    }
+
+    set rowCount(value) {
+        if (value == null) {
+            this._rowCount = undefined;
+            return;
+        }
+
+        const count = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+        if (!Number.isSafeInteger(count) || count < 0) {
+            console.warn('Unsupported table row count. Use a non-negative integer. Default is all rows.', value);
+            this._rowCount = undefined;
+            return;
+        }
+
+        this._rowCount = count;
+    }
 
     @api
     get contentSize() {
@@ -79,7 +101,8 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
 
         if (!this.records || !this.columns) return records;
 
-        for (const record of this.records) {
+        const visibleRecords = this.rowCount === undefined ? this.records : this.records.slice(0, this.rowCount);
+        for (const record of visibleRecords) {
             const fields = [];
             let subjectForAria = '';
 

@@ -98,6 +98,47 @@
     position: relative;
 }
 
+.appointment-tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid #c9cdd3;
+}
+
+.appointment-tab {
+    flex: 1 0 auto;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #1f2937;
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.appointment-tab[aria-selected='true'] {
+    border-bottom-color: #005bb6;
+    color: #005bb6;
+}
+
+.appointment-tab:hover {
+    background: #0165f42b;
+}
+
+.appointment-tab:focus-visible,
+.appointment-panel:focus-visible {
+    outline: 2px solid #005bb6;
+    outline-offset: -2px;
+}
+
+.appointment-panel {
+    padding-block-start: 1rem;
+}
+
 .detail-columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
