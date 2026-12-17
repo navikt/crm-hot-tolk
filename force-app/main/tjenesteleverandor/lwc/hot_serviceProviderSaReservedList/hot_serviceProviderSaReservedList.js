@@ -299,7 +299,7 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
             return;
         }
         this.checkedServiceAppointments = [];
-        this.template.querySelector('c-hot_freelance-common-table')?.unsetCheckboxes();
+        this.template.querySelector('c-hot_service-provider-common-table')?.unsetCheckboxes();
         this.transferFeedback = `${this.transferRecordIds.length} oppdrag overført.`;
         sessionStorage.setItem(LIST_REFRESH_KEY, String(Date.now()));
         void this.refreshIfRequested();

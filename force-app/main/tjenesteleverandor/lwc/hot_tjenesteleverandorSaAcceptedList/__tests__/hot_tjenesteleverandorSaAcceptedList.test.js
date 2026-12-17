@@ -79,7 +79,7 @@ describe('c-hot-tjenesteleverandor-sa-accepted-list', () => {
         getAcceptedServiceAppointments.emit(APPOINTMENTS);
         await flushPromises();
 
-        const table = element.shadowRoot.querySelector('c-hot_freelance-common-table');
+        const table = element.shadowRoot.querySelector('c-hot_service-provider-common-table');
         expect(table.records).toHaveLength(2);
         expect(table.records[0].isOtherProvider).toBe('Ja');
         expect(element.shadowRoot.querySelector('c-hot_loader')).toBeNull();
@@ -98,7 +98,7 @@ describe('c-hot-tjenesteleverandor-sa-accepted-list', () => {
         });
         await flushPromises();
 
-        const table = element.shadowRoot.querySelector('c-hot_freelance-common-table');
+        const table = element.shadowRoot.querySelector('c-hot_service-provider-common-table');
         expect(filteredRecordsLength).toBe(1);
         expect(table.records.map((record) => record.Id)).toEqual([APPOINTMENTS[1].Id]);
     });
@@ -124,7 +124,7 @@ describe('c-hot-tjenesteleverandor-sa-accepted-list', () => {
         await flushPromises();
 
         element.shadowRoot
-            .querySelector('c-hot_freelance-common-table')
+            .querySelector('c-hot_service-provider-common-table')
             .dispatchEvent(new CustomEvent('rowclick', { detail: APPOINTMENT }));
         await flushPromises();
 

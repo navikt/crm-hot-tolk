@@ -28,7 +28,20 @@ public with sharing class HOT_SPServiceResourceController {
             SELECT SkillId, EffectiveEndDate, ServiceResourceId, Id, Skill.MasterLabel
             FROM ServiceResourceSkill
             WHERE ServiceResourceId = :resourceId
-            WITH SECURITY_ENFORCED
+        ];
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<ServiceAppointment> getServiceResourceAppointments(Id resourceId) {
+        return [
+            SELECT Id, AppointmentNumber, EarliestStartTime, Status, Subject, DueDate
+            FROM ServiceAppointment
+            WHERE
+                HOT_ServiceResource__c = :resourceId
+                AND HOT_ServiceResource__c != NULL
+                AND HOT_IsReleasedToTjenesteleverandor__c = TRUE
+                AND Status IN ('Scheduled', 'Dispatched', 'Completed')
+            ORDER BY EarliestStartTime DESC NULLS LAST, Id ASC
         ];
     }
 }

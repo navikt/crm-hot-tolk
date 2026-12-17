@@ -203,7 +203,7 @@ export default class Hot_tjenesteleverandorSaAcceptedList extends NavigationMixi
             return;
         }
         this.checkedServiceAppointments = [];
-        this.template.querySelector('c-hot_freelance-common-table')?.unsetCheckboxes();
+        this.template.querySelector('c-hot_service-provider-common-table')?.unsetCheckboxes();
         this.releaseFeedback = {
             type: 'success',
             message: `${this.transferRecordIds.length} oppdrag overført til annen formidler.`

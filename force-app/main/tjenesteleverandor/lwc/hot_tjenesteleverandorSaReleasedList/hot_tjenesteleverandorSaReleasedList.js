@@ -275,7 +275,7 @@ export default class Hot_tjenesteleverandorSaReleasedList extends NavigationMixi
             return;
         }
         this.checkedServiceAppointments = [];
-        this.template.querySelector('c-hot_freelance-common-table')?.unsetCheckboxes();
+        this.template.querySelector('c-hot_service-provider-common-table')?.unsetCheckboxes();
         this.transferFeedback = `${this.transferRecordIds.length} oppdrag overført.`;
         try {
             await refreshApex(this.wiredReleasedAppointments);

@@ -43,7 +43,7 @@
                 </div>
             </template>
             <div class="main-content">
-                <c-hot_freelance-common-table
+                <c-hot_service-provider-common-table
                     records={records}
                     columns={columns}
                     onrowclick={goToRecordDetails}
@@ -51,7 +51,7 @@
                     checked-rows={checkedServiceAppointments}
                     oncheckedrows={handleRowChecked}
                 >
-                </c-hot_freelance-common-table>
+                </c-hot_service-provider-common-table>
             </div>
         </template>
 
@@ -142,11 +142,11 @@
                             <!-- Serviceappointment series -->
                             <template lwc:if={isSeries}>
                                 <div class="series-container">
-                                    <c-hot_freelance-common-table
+                                    <c-hot_service-provider-common-table
                                         records={seriesRecords}
                                         columns={inDetailsColumns}
                                         onrowclick={goToRecordDetails}
-                                    ></c-hot_freelance-common-table>
+                                    ></c-hot_service-provider-common-table>
                                 </div>
                             </template>
                         </div>

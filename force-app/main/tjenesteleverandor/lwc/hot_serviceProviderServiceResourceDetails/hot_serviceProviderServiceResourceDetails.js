@@ -1,7 +1,54 @@
 import { LightningElement, wire } from 'lwc';
 import getSRDetails from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceDetails';
 import getServiceResourceSkills from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceSkills';
+import getServiceResourceAppointments from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceAppointments';
+import { formatDatetime } from 'c/datetimeFormatterNorwegianTime';
 import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
+import { columns } from './columns';
+
+const APPOINTMENT_STATUS_LABELS = {
+    Scheduled: 'Reservert',
+    Dispatched: 'Tildelt',
+    Completed: 'Dekket'
+};
+
+const APPOINTMENT_NUMBER_COLUMNS = [columns[0]];
+const ABSENCE_COLUMNS = [
+    { name: 'start', label: 'Starttid' },
+    { name: 'end', label: 'Slutttid' }
+];
+
+const TAB_LIST = [
+    {
+        id: 'appointments',
+        label: 'Oppdrag',
+        columns,
+        detailsPage: 'Oppdragsdetaljer__c',
+        emptyBannerTitle: 'Ingen oppdrag å vise.'
+    },
+    {
+        id: 'wageClaims',
+        label: 'Rett på honorar',
+        columns: APPOINTMENT_NUMBER_COLUMNS,
+        records: [],
+        emptyBannerTitle: 'Finner ikke rett på honorar'
+    },
+    {
+        id: 'interestedAppointments',
+        label: 'Interesserte ressurser',
+        columns: APPOINTMENT_NUMBER_COLUMNS,
+        records: [],
+        emptyBannerTitle: 'Ingen interessert ressurs å vise.'
+    },
+    {
+        id: 'historicalAssignments',
+        label: 'Historisk tildelte ressurser',
+        columns: APPOINTMENT_NUMBER_COLUMNS,
+        records: [],
+        emptyBannerTitle: 'Ingen historiske tildelinger å vise.'
+    },
+    { id: 'absences', label: 'Fravær', columns: ABSENCE_COLUMNS, records: [], emptyBannerTitle: 'Ingen fravær å vise.' }
+];
 
 const RESOURCE_FIELDS = [
     { field: 'Name', label: 'Navn' },
@@ -40,6 +87,9 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
     serviceAppointmentId;
     recordData;
     qualifications;
+    appointments;
+    hasAppointmentsError = false;
+    activeTabId = TAB_LIST[0].id;
 
     isLoading = true;
     hasError = false;
@@ -62,6 +112,9 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
         const recordId = pageReference.state?.c__recordId;
         if (recordId !== this.routeRecordId || !recordId) {
             this.recordData = undefined;
+            this.appointments = undefined;
+            this.hasAppointmentsError = false;
+            this.activeTabId = TAB_LIST[0].id;
             this.hasError = !recordId;
             this.isLoading = Boolean(recordId);
             this.routeRecordId = recordId;
@@ -95,6 +148,91 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
             this.qualifications = undefined;
             this.hasError = true;
             this.isLoading = false;
+        }
+    }
+
+    @wire(getServiceResourceAppointments, { resourceId: '$appointmentsResourceId' })
+    wiredAppointments({ data, error }) {
+        if (data) {
+            this.appointments = data.map((appointment) => ({
+                ...appointment,
+                Status: APPOINTMENT_STATUS_LABELS[appointment.Status] ?? appointment.Status,
+                earliestStartPermitted: appointment.EarliestStartTime
+                    ? formatDatetime(appointment.EarliestStartTime)
+                    : '—',
+                dueDate: appointment.DueDate ? formatDatetime(appointment.DueDate) : '—'
+            }));
+            this.hasAppointmentsError = false;
+        } else if (error) {
+            this.appointments = undefined;
+            this.hasAppointmentsError = true;
+        }
+    }
+
+    get appointmentsResourceId() {
+        return this.recordData?.Id;
+    }
+
+    get tabList() {
+        return TAB_LIST.map((tab) => {
+            const selected = tab.id === this.activeTabId;
+            const isAppointmentsTab = tab.id === 'appointments';
+            const records = isAppointmentsTab ? this.appointments : tab.records;
+            const hasError = isAppointmentsTab && this.hasAppointmentsError;
+
+            return {
+                ...tab,
+                records,
+                loading: isAppointmentsTab && records === undefined && !hasError,
+                errorMessage: hasError ? 'Kunne ikke laste oppdrag.' : undefined,
+                showEmptyBanner: records?.length === 0,
+                selected,
+                hidden: !selected,
+                ariaSelected: String(selected),
+                tabIndex: selected ? 0 : -1,
+                buttonId: `appointment-tab-${tab.id}`,
+                panelId: `appointment-panel-${tab.id}`
+            };
+        });
+    }
+
+    handleTabClick(event) {
+        this.activeTabId = event.currentTarget.dataset.tabId;
+    }
+
+    handleTabKeydown(event) {
+        const { key } = event;
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) {
+            return;
+        }
+
+        const tabs = [...event.currentTarget.querySelectorAll('button')];
+        const currentIndex = tabs.indexOf(event.target);
+        const lastIndex = tabs.length - 1;
+        let nextIndex;
+        if (key === 'Home') {
+            nextIndex = 0;
+        } else if (key === 'End') {
+            nextIndex = lastIndex;
+        } else {
+            const offset = key === 'ArrowRight' ? 1 : -1;
+            nextIndex = (currentIndex + offset + tabs.length) % tabs.length;
+        }
+
+        event.preventDefault();
+        const nextTab = tabs[nextIndex];
+        this.activeTabId = nextTab.dataset.tabId;
+        nextTab.focus();
+    }
+
+    handleTableRowClick({ currentTarget, detail }) {
+        const name = currentTarget.dataset.detailsPage;
+        if (name) {
+            this[NavigationMixin.Navigate]({
+                type: 'comm__namedPage',
+                attributes: { name },
+                state: { c__recordId: detail.Id }
+            });
         }
     }
 
