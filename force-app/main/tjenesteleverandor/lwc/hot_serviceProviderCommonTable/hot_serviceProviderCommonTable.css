@@ -24,6 +24,11 @@
     width: 100%;
 }
 
+.table-scroll-expanded {
+    max-height: min(28rem, 65vh);
+    overflow: auto;
+}
+
 tr.row {
     height: var(--table-row-height, 60px);
     border-top: 1px solid #d5d8dc;

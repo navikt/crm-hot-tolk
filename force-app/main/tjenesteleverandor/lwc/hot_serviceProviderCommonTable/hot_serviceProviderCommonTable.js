@@ -9,6 +9,7 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
     @api checkbox = false;
     @api checkedRows = [];
     selectedRowId;
+    showAllRows = false;
     _rowCount;
     // Content size of the table: little, normal, big, or enourmous
     _contentSize = 'normal';
@@ -19,18 +20,15 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
     }
 
     set rowCount(value) {
-        if (value == null) {
-            this._rowCount = undefined;
-            return;
-        }
-
-        const count = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-        if (!Number.isSafeInteger(count) || count < 0) {
+        let count = typeof value === 'string' && value.trim() !== '' ? Number(value) : (value ?? undefined);
+        if (count !== undefined && (!Number.isSafeInteger(count) || count < 0)) {
             console.warn('Unsupported table row count. Use a non-negative integer. Default is all rows.', value);
-            this._rowCount = undefined;
-            return;
+            count = undefined;
         }
 
+        if (count !== this._rowCount) {
+            this.showAllRows = false;
+        }
         this._rowCount = count;
     }
 
@@ -94,6 +92,28 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
     };
 
     recordMap = {};
+
+    get hasMoreRows() {
+        return this.rowCount !== undefined && this.records?.length > this.rowCount;
+    }
+
+    get showAllButton() {
+        return this.hasMoreRows && !this.showAllRows;
+    }
+
+    get tableScrollClass() {
+        return this.showAllRows && this.hasMoreRows ? 'table-scroll table-scroll-expanded' : 'table-scroll';
+    }
+
+    handleShowAllRows() {
+        this.showAllRows = true;
+        if (this.checkbox) {
+            const allChecked = this.records.every((record) => this.checkedRows.includes(record.Id));
+            this.template.querySelector('thead c-checkbox').setCheckboxValue(allChecked);
+        }
+        this.refs.tableScroll.focus();
+    }
+
     get recordsToShow() {
         const records = [];
         this.recordMap = {};
@@ -101,7 +121,7 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
 
         if (!this.records || !this.columns) return records;
 
-        const visibleRecords = this.rowCount === undefined ? this.records : this.records.slice(0, this.rowCount);
+        const visibleRecords = this.showAllButton ? this.records.slice(0, this.rowCount) : this.records;
         for (const record of visibleRecords) {
             const fields = [];
             let subjectForAria = '';

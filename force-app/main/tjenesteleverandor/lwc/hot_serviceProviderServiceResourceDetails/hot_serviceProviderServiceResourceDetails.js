@@ -35,10 +35,10 @@ const TAB_LIST = [
     },
     {
         id: 'interestedAppointments',
-        label: 'Oppdrag av interesse',
+        label: 'Interesserte ressurser',
         columns: APPOINTMENT_NUMBER_COLUMNS,
         records: [],
-        emptyBannerTitle: 'Ingen oppdrag av interesse å vise.'
+        emptyBannerTitle: 'Ingen interessert ressurs å vise.'
     },
     {
         id: 'historicalAssignments',

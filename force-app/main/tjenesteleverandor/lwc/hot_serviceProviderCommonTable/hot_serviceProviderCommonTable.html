@@ -1,5 +1,5 @@
 <template>
-    <div class="table-scroll" role="region" aria-label={ariaLabel} tabindex="0">
+    <div lwc:ref="tableScroll" class={tableScrollClass} role="region" aria-label={ariaLabel} tabindex="0">
         <table class="table-wrapper" data-content-size={contentSize}>
             <thead>
                 <tr>
@@ -62,5 +62,12 @@
                 </template>
             </tbody>
         </table>
+    </div>
+    <div lwc:if={showAllButton} class="slds-grid slds-grid_align-center slds-m-top_medium">
+        <c-hot_button
+            button-label="Vis alle"
+            button-styling="secondary"
+            onbuttonclick={handleShowAllRows}
+        ></c-hot_button>
     </div>
 </template>
