@@ -10,8 +10,9 @@ export default class UpdateShifts extends NavigationMixin(LightningElement) {
     @track columns = [
         {
             label: 'Skift',
-            fieldName: 'ShiftNumber',
-            type: 'text',
+            fieldName: 'shiftUrl',
+            type: 'url',
+            typeAttributes: { label: { fieldName: 'ShiftNumber' } },
             sortable: true
         },
         {
@@ -73,8 +74,11 @@ export default class UpdateShifts extends NavigationMixin(LightningElement) {
     wiredMethod(result) {
         this.wiredResult = result;
         if (result.data) {
-            this.shifts = result.data;
-            this.shifts.forEach((shift) => {
+            this.shifts = result.data.map((shift) => ({
+                ...shift,
+                shiftUrl: `/lightning/r/Shift/${shift.Id}/view`
+            }));
+            result.data.forEach((shift) => {
                 if (this.recordId === shift.Id) {
                     this.record = { ...shift };
                     this.record.StartTime = this.dateTimeToTimeString(new Date(this.record.StartTime));
@@ -93,7 +97,7 @@ export default class UpdateShifts extends NavigationMixin(LightningElement) {
     @track selectedShifts;
     handleRowSelection(event) {
         this.thisSelected = false;
-        this.selectedShifts = event.detail.selectedRows;
+        this.selectedShifts = event.detail.selectedRows.map(({ shiftUrl, ...shift }) => shift);
         this.isSelected = this.selectedShifts.length > 0;
         for (let row of this.selectedShifts) {
             if (row.Id === this.recordId) {
@@ -156,7 +160,8 @@ export default class UpdateShifts extends NavigationMixin(LightningElement) {
     onHandleSort(event) {
         this.sortDirection = event.detail.sortDirection;
         this.sortedBy = event.detail.fieldName;
-        this.shifts = sortList(this.shifts, this.sortedBy, this.sortDirection);
+        const sortField = this.sortedBy === 'shiftUrl' ? 'ShiftNumber' : this.sortedBy;
+        this.shifts = sortList(this.shifts, sortField, this.sortDirection);
         this.filterShifts();
     }
 }

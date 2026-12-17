@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Gjenta</label>
+    <name>HOT_RepeatFrequency__c</name>
+    <picklistValues>
+        <masterLabel>Every day</masterLabel>
+        <translation>Hver dag</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Every week</masterLabel>
+        <translation>Hver uke</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Every 2 weeks</masterLabel>
+        <translation>Hver 2. uke</translation>
+    </picklistValues>
+    <picklistValues>
+        <masterLabel>Every 4 weeks</masterLabel>
+        <translation>Hver 4. uke</translation>
+    </picklistValues>
+</CustomFieldTranslation>

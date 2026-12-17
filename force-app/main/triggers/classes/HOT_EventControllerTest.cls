@@ -128,6 +128,48 @@ private class HOT_EventControllerTest {
     }
 
     @IsTest
+    static void cancellationDeletesOnlyMarkedEventsForCanceledAppointments() {
+        List<ServiceAppointment> appointments = createAppointments(3);
+        Id ownerId = getOwners().get('EventOld');
+        Map<Id, Event> eventsByAppointment = createEvents(appointments, ownerId);
+        Id firstCanceledEventId = eventsByAppointment.get(appointments[0].Id).Id;
+        Id secondCanceledEventId = eventsByAppointment.get(appointments[1].Id).Id;
+        Id activeAppointmentEventId = eventsByAppointment.get(appointments[2].Id).Id;
+        Event unmarkedEvent = new Event(
+            RecordTypeId = Schema.SObjectType.Event.getRecordTypeInfosByDeveloperName()
+                .get('HOT_Events')
+                .getRecordTypeId(),
+            WhatId = appointments[0].Id,
+            OwnerId = ownerId,
+            Subject = 'Separate activity',
+            StartDateTime = System.now().addDays(3),
+            EndDateTime = System.now().addDays(3).addHours(1)
+        );
+        insert unmarkedEvent;
+        update new Event(Id = unmarkedEvent.Id, HOT_IsCreatedFromSA__c = false);
+        Set<Id> eventIds = new Set<Id>{
+            firstCanceledEventId,
+            secondCanceledEventId,
+            activeAppointmentEventId,
+            unmarkedEvent.Id
+        };
+
+        Test.startTest();
+        update new List<ServiceAppointment>{
+            new ServiceAppointment(Id = appointments[0].Id, Status = 'Canceled'),
+            new ServiceAppointment(Id = appointments[1].Id, Status = 'Canceled'),
+            new ServiceAppointment(Id = appointments[2].Id, HOT_CancelCommentExtended__c = 'Not canceled')
+        };
+        Test.stopTest();
+
+        Assert.areEqual(
+            new Set<Id>{ activeAppointmentEventId, unmarkedEvent.Id },
+            new Map<Id, Event>([SELECT Id FROM Event WHERE Id IN :eventIds]).keySet(),
+            'Keep the active appointment event and the unmarked activity on a canceled appointment'
+        );
+    }
+
+    @IsTest
     static void reassignmentUpdatesOwnerEvenForPastAppointment() {
         Map<String, Id> owners = getOwners();
         List<ServiceAppointment> appointments = createAppointments(1);
