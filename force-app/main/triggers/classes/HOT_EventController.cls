@@ -5,6 +5,23 @@ public without sharing class HOT_EventController {
         logger.publishSynch();
     }
 
+    public static void deleteCanceledServiceAppointmentEvents(Set<Id> appointmentIds) {
+        List<Event> eventsToDelete = [
+            SELECT Id
+            FROM Event
+            WHERE
+                WhatId IN :appointmentIds
+                AND RecordType.DeveloperName = 'HOT_Events'
+                AND HOT_IsCreatedFromSA__c = TRUE
+            WITH SYSTEM_MODE
+        ];
+        if (!eventsToDelete.isEmpty()) {
+            //delete as system eventsToDelete;
+            Database.DeleteResult[] drList = Database.delete(eventsToDelete, false, System.AccessLevel.SYSTEM_MODE);
+            handleDeleteResult(drList);
+        }
+    }
+
     public static void updateServiceAppointmentEvents(
         List<ServiceAppointment> serviceAppointments,
         Map<Id, sObject> triggerOldMap
@@ -76,6 +93,31 @@ public without sharing class HOT_EventController {
             } catch (Exception e) {
                 handleException(e);
             }
+        }
+    }
+    private static void handleDeleteResult(List<Database.DeleteResult> drList) {
+        //List<Database.Error> errors = new List<Database.Error>();
+        Map<Id, List<Database.Error>> errors = new Map<Id, List<Database.Error>>();
+
+        for (Database.DeleteResult dr : drList) {
+            if (dr.isSuccess()) {
+                continue;
+            }
+            errors.put(dr.getId(), dr.getErrors());
+        }
+
+        if (errors.size() > 0) {
+            LoggerUtility logger = new LoggerUtility();
+            logger.logMessage(
+                LoggerUtility.LogLevel.Error,
+                null,
+                'HOT_EventController',
+                'Database.DeleteResult related delete of events.',
+                JSON.serializePretty(errors),
+                null,
+                CRM_ApplicationDomain.Domain.HOT
+            );
+            logger.publish();
         }
     }
 }
