@@ -266,6 +266,35 @@ public without sharing class HOT_ServiceAppointmentNotification {
         }
     }
 
+    public static void notifyDispatcherOnExpiredServiceProviderAcceptTime(
+        List<ServiceAppointment> serviceAppointments
+    ) {
+        if (serviceAppointments.isEmpty()) {
+            return;
+        }
+        List<Id> queueIds = new List<Id>();
+        for (ServiceAppointment serviceAppointment : serviceAppointments) {
+            queueIds.add(serviceAppointment.OwnerId);
+        }
+        Map<Id, Id> groupByQueue = HOT_NotificationHandler.getGroupIdByQueueId(queueIds);
+        CustomNotificationType notificationType = getCustomNotificationType('HOT_NotifyDispatcher');
+        for (ServiceAppointment serviceAppointment : serviceAppointments) {
+            Set<String> recipients = new Set<String>{ (String) groupByQueue.get(serviceAppointment.OwnerId) };
+            Messaging.CustomNotification notification = HOT_NotificationHandler.prepareNotification(
+                'Tjenesteleverandør: Frist utløpt - ' + serviceAppointment.AppointmentNumber,
+                'Fristen for tjenesteleverandøren til å akseptere oppdraget ' +
+                    serviceAppointment.AppointmentNumber +
+                    ' er utløpt.\n\n' +
+                    serviceAppointment.Subject +
+                    '\nsom starter ' +
+                    serviceAppointment.EarliestStartTime?.format('d.M.yyyy HH:mm'),
+                notificationType.Id,
+                serviceAppointment.Id
+            );
+            HOT_NotificationHandler.sendNotification(notification, recipients, serviceAppointment);
+        }
+    }
+
     public static void dispatcherServiceAppointmentChanged(
         List<ServiceAppointment> serviceAppointments,
         Map<Id, sObject> triggerOldMap

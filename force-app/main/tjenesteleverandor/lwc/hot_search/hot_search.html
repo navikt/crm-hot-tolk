@@ -1,0 +1,234 @@
+<template>
+    <div class={fieldClass} onkeydown={handleKeyDown}>
+        <template lwc:if={recordSearch}>
+            <button
+                class="search-trigger"
+                type="button"
+                disabled={disabled}
+                aria-label={searchButtonLabel}
+                aria-haspopup="dialog"
+                aria-expanded={searchExpanded}
+                onclick={handleSearchFocus}
+            >
+                <img src={magnifyingGlassIcon} alt="" />
+            </button>
+        </template>
+        <template lwc:else>
+            <label class={labelClass} for="search-input">{label}</label>
+            <template lwc:if={description}>
+                <div id="search-description" class={descriptionClass}>{description}</div>
+            </template>
+            <div class="search-wrapper">
+                <div class="input-wrapper">
+                    <template lwc:if={isSimple}>
+                        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="10" cy="10" r="6.5"></circle>
+                            <path d="m15 15 5 5"></path>
+                        </svg>
+                    </template>
+                    <input
+                        id="search-input"
+                        class="search-input"
+                        type="search"
+                        name={name}
+                        value={value}
+                        placeholder={placeholder}
+                        disabled={disabled}
+                        aria-invalid={ariaInvalid}
+                        aria-describedby={describedBy}
+                        oninput={handleInput}
+                        onchange={handleNativeChange}
+                    />
+                    <template lwc:if={showClearButton}>
+                        <button
+                            class="clear-button"
+                            type="button"
+                            title={clearButtonLabel}
+                            aria-label={clearButtonLabel}
+                            onclick={handleClear}
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="m6 6 12 12M6 18 18 6"></path>
+                            </svg>
+                        </button>
+                    </template>
+                </div>
+                <template lwc:if={isSimple}></template>
+                <template lwc:else>
+                    <button
+                        class="search-button"
+                        type="button"
+                        disabled={disabled}
+                        aria-label={searchButtonLabel}
+                        onclick={handleSearch}
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="10" cy="10" r="6.5"></circle>
+                            <path d="m15 15 5 5"></path>
+                        </svg>
+                        <template lwc:if={searchButtonText}>
+                            <span>{searchButtonText}</span>
+                        </template>
+                    </button>
+                </template>
+            </div>
+            <div id="search-error" class="error" aria-live="polite" aria-relevant="additions removals">{error}</div>
+        </template>
+        <template lwc:if={resultsOpen}>
+            <dialog
+                class="search-dialog"
+                aria-labelledby="search-dialog-title"
+                oncancel={handleDialogCancel}
+                onclick={handleDialogClick}
+            >
+                <div class="modal-header">
+                    <h2 id="search-dialog-title">Søk</h2>
+                    <div class="modal-header-actions">
+                        <div class="search-tips-toggle">
+                            <c-hot_button
+                                button-label="Søketips"
+                                size="xsmall"
+                                aria-label={searchTipsButtonLabel}
+                                desktop-style="padding-left: 2rem;"
+                                mobile-style="padding-left: 2rem;"
+                                onbuttonclick={handleSearchTipsToggle}
+                            ></c-hot_button>
+                            <img src={sparklesIcon} alt="" />
+                        </div>
+                        <button type="button" class="modal-close" aria-label="Lukk søk" onclick={handleModalClose}>
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                <path d="m6 6 12 12M6 18 18 6"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <template lwc:if={showSearchTips}>
+                    <section class="search-tips" aria-label="Søketips">
+                        <ul>
+                            <li><strong>Oppdrag:</strong> Tema eller oppdragsnummer.</li>
+                            <li><strong>Samtaler:</strong> Tema eller oppdragsnummer på det tilknyttede oppdraget.</li>
+                            <li><strong>Tjenesteressurser:</strong> Navn på tjenesteressursen.</li>
+                        </ul>
+                    </section>
+                </template>
+                <div class={modalSearchClass}>
+                    <label class="sr-only" for="modal-search-input">{label}</label>
+                    <div class="search-wrapper">
+                        <div class="input-wrapper">
+                            <template lwc:if={isSimple}>
+                                <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <circle cx="10" cy="10" r="6.5"></circle>
+                                    <path d="m15 15 5 5"></path>
+                                </svg>
+                            </template>
+                            <input
+                                id="modal-search-input"
+                                class="search-input modal-search-input"
+                                type="search"
+                                value={value}
+                                placeholder={placeholder}
+                                disabled={disabled}
+                                oninput={handleInput}
+                                onchange={handleNativeChange}
+                            />
+                            <template lwc:if={showModalClearButton}>
+                                <button
+                                    class="clear-button"
+                                    type="button"
+                                    aria-label={clearButtonLabel}
+                                    onclick={handleClear}
+                                >
+                                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                        <path d="m6 6 12 12M6 18 18 6"></path>
+                                    </svg>
+                                </button>
+                            </template>
+                        </div>
+                        <template lwc:if={isSimple}></template>
+                        <template lwc:else>
+                            <button
+                                class="search-button"
+                                type="button"
+                                disabled={disabled}
+                                aria-label={searchButtonLabel}
+                                onclick={handleSearch}
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                    <circle cx="10" cy="10" r="6.5"></circle>
+                                    <path d="m15 15 5 5"></path>
+                                </svg>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+                <div class="search-filters" role="group" aria-label="Søk i objekter">
+                    <c-hot_chips size="small" items={filterChips} ontoggle={handleFilterToggle}></c-hot_chips>
+                </div>
+                <template lwc:if={hasResultSummaries}>
+                    <div class="result-summary" aria-live="polite">
+                        <template for:each={resultSummaries} for:item="summary">
+                            <span key={summary.key}>{summary.text}</span>
+                        </template>
+                    </div>
+                </template>
+                <section class="search-results" aria-label="Søkeresultater" aria-busy={isLoading}>
+                    <div class="search-status" role="status">
+                        <template lwc:if={isLoading}>Søker…</template>
+                        <template lwc:elseif={hasSearchTerm}>
+                            <template lwc:if={hasNoResults}>Ingen treff</template>
+                        </template>
+                        <template lwc:else>Skriv minst 3 tegn for å søke.</template>
+                    </div>
+                    <template lwc:if={searchError}>
+                        <div class="search-error" role="alert">{searchError}</div>
+                    </template>
+                    <template for:each={visibleCategories} for:item="category">
+                        <section key={category.objectType} class="search-category">
+                            <h2 class="category-heading">{category.label}</h2>
+                            <ul class="result-list">
+                                <template for:each={category.records} for:item="record">
+                                    <li key={record.id}>
+                                        <a
+                                            href={record.url}
+                                            class="search-result"
+                                            data-record-id={record.id}
+                                            data-object-type={category.objectType}
+                                            aria-label={record.accessibleLabel}
+                                            onclick={handleResultClick}
+                                        >
+                                            <template for:each={record.lines} for:item="line">
+                                                <template lwc:if={line.isTag}>
+                                                    <c-hot_tag
+                                                        key={line.key}
+                                                        label={line.value}
+                                                        variant="moderate"
+                                                        size="small"
+                                                        color="info"
+                                                    ></c-hot_tag>
+                                                </template>
+                                                <template lwc:else>
+                                                    <span key={line.key} class={line.className}>{line.value}</span>
+                                                </template>
+                                            </template>
+                                        </a>
+                                    </li>
+                                </template>
+                            </ul>
+                            <template lwc:if={category.hasMore}>
+                                <button
+                                    type="button"
+                                    class="load-more"
+                                    data-object-type={category.objectType}
+                                    disabled={isLoading}
+                                    onclick={handleLoadMore}
+                                >
+                                    {category.loadMoreLabel}
+                                </button>
+                            </template>
+                        </section>
+                    </template>
+                </section>
+            </dialog>
+        </template>
+    </div>
+</template>

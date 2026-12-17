@@ -1,16 +1,27 @@
-import { LightningElement, wire } from 'lwc';
+import { LightningElement, api, wire } from 'lwc';
 import { CurrentPageReference } from 'lightning/navigation';
 
-const FLOW_API_NAME = 'HOT_RegisterWantedServiceResource';
+const FLOW_API_NAME = 'HOT_SPRegisterWantedServiceResource';
 
 export default class Hot_wantedServiceResource extends LightningElement {
-    recordId;
+    @api recordId;
+    @api startImmediately = false;
+    routeRecordId;
     showFlow = false;
     flowStarted = false;
+    showRegistrationSuccess = false;
+
+    connectedCallback() {
+        this.showFlow = this.startImmediately;
+    }
+
+    get effectiveRecordId() {
+        return this.recordId || this.routeRecordId;
+    }
 
     @wire(CurrentPageReference)
     handlePageReference(pageReference) {
-        this.recordId = pageReference?.state?.c__recordId;
+        this.routeRecordId = pageReference?.state?.c__recordId;
     }
 
     handleWantedInterpreter() {
@@ -20,11 +31,32 @@ export default class Hot_wantedServiceResource extends LightningElement {
             return;
         }
 
-        if (!this.recordId) {
+        if (!this.effectiveRecordId) {
             return;
         }
 
         this.showFlow = true;
+        this.showRegistrationSuccess = false;
+    }
+
+    handleFlowStatusChange(event) {
+        const { status, outputVariables } = event.detail;
+        if (status !== 'FINISHED' && status !== 'FINISHED_SCREEN') {
+            return;
+        }
+
+        this.showFlow = false;
+        this.flowStarted = false;
+        this.showRegistrationSuccess = (outputVariables || []).some(
+            ({ name, value }) => name === 'registrationSucceeded' && value === true
+        );
+        if (this.showRegistrationSuccess) {
+            this.dispatchEvent(new CustomEvent('resourceregistered'));
+        }
+    }
+
+    handleDone() {
+        this.dispatchEvent(new CustomEvent('done'));
     }
 
     get wantedInterpreterButtonLabel() {
@@ -32,7 +64,7 @@ export default class Hot_wantedServiceResource extends LightningElement {
     }
 
     renderedCallback() {
-        if (!this.showFlow || this.flowStarted) {
+        if (!this.showFlow || this.flowStarted || !this.effectiveRecordId) {
             return;
         }
 
@@ -43,7 +75,7 @@ export default class Hot_wantedServiceResource extends LightningElement {
                 {
                     name: 'recordId',
                     type: 'String',
-                    value: this.recordId
+                    value: this.effectiveRecordId
                 }
             ]);
         }

@@ -78,7 +78,7 @@
 }
 
 .banner-search {
-    width: clamp(6rem, 18vw, 15rem);
+    width: 40px;
     min-width: 0;
     margin-right: 8px;
 }
@@ -283,6 +283,10 @@
     scrollbar-color: #475060 #1c2433;
 }
 
+.notification-dropdown > div + div {
+    margin-top: 6px;
+}
+
 .notification-dropdown::-webkit-scrollbar {
     width: 10px;
 }
@@ -325,6 +329,8 @@
 
 .notification-item {
     width: 100%;
+
+    background-color: #252c38;
 
     display: flex;
     flex-direction: column;
