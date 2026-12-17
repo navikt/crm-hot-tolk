@@ -28,7 +28,6 @@ public with sharing class HOT_SPServiceResourceController {
             SELECT SkillId, EffectiveEndDate, ServiceResourceId, Id, Skill.MasterLabel
             FROM ServiceResourceSkill
             WHERE ServiceResourceId = :resourceId
-            WITH SECURITY_ENFORCED
         ];
     }
 
