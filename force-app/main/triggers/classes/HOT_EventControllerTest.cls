@@ -20,7 +20,69 @@ private class HOT_EventControllerTest {
                 '@example.test';
             owners.add(owner);
         }
+
+        UserRole role = [SELECT Id FROM UserRole WHERE Name = 'Default' LIMIT 1];
+        User admin = HOT_TestDataFactory.createUser('admin', profile);
+        admin.UserRoleId = role.Id;
+        admin.Department = '4718';
+
+        owners.add(admin);
+
         insert owners;
+
+        System.runAs(admin) {
+            Profile communityProfile = [
+                SELECT Id, Name
+                FROM Profile
+                WHERE Name = 'NAV Bruker'
+                LIMIT 1
+            ];
+            DefaultCommunityProfile__c defaultCommunityProfile = new DefaultCommunityProfile__c(
+                DefaultProfile__c = communityProfile.Name,
+                DefaultPermissionSet__c = 'HOT_Tolk_Bruker_v2',
+                DefaultCommunityPlusProfile__c = 'NAV Bruker',
+                DefaultCommunityPlusPermissionSetGroup__c = 'Test'
+            );
+            insert defaultCommunityProfile;
+
+            Person__c person = new Person__c();
+            person.INT_Confidential__c = 'Ugradert';
+            person.INT_FirstName__c = 'EventTest';
+            person.INT_LastName__c = 'EventController';
+            person.Name = '01011800001';
+            insert person;
+
+            Account account = [
+                SELECT Id, FirstName, LastName, PersonContactId, OwnerId
+                FROM Account
+                WHERE LastName = :'EventController'
+            ];
+            account.OwnerId = admin.Id;
+            update account;
+
+            User portalUser = new User();
+            portalUser.FirstName = account.FirstName;
+            portalUser.LastName = account.LastName;
+            portalUser.ContactId = account.PersonContactId;
+            portalUser.Alias = 'hpott';
+            portalUser.Username = 'harry.potter@test.nav.henvendelse';
+            portalUser.Email = 'harry.potter@test.nav.henvendelse';
+            portalUser.ProfileId = communityProfile.Id;
+            portalUser.EmailEncodingKey = 'UTF-8';
+            portalUser.CommunityNickname = 'testUser1';
+            portalUser.TimeZoneSidKey = 'Europe/Paris';
+            portalUser.LocaleSidKey = 'no_NO';
+            portalUser.LanguageLocaleKey = 'no';
+            insert portalUser;
+
+            PermissionSet resourcePermissions = [
+                SELECT Id
+                FROM PermissionSet
+                WHERE Name = 'HOT_Tolk_Bruker_v2'
+                LIMIT 1
+            ];
+            insert new PermissionSetAssignment(AssigneeId = portalUser.Id, PermissionSetId = resourcePermissions.Id);
+        }
     }
 
     private static Map<String, Id> getOwners() {
@@ -32,11 +94,17 @@ private class HOT_EventControllerTest {
     }
 
     private static List<ServiceAppointment> createAppointments(Integer count) {
+        return createAppointments(count, null);
+    }
+    private static List<ServiceAppointment> createAppointments(Integer count, Id accountId) {
         WorkType workType = HOT_TestDataFactory.createWorkType();
         workType.ShouldAutoCreateSvcAppt = false;
         insert workType;
         // Keep the factory's open request: only approved requests generate child line items.
         HOT_Request__c request = HOT_TestDataFactory.createRequest('HOT_EventControllerTest', workType);
+        if (accountId != null) {
+            request.Orderer__c = accountId;
+        }
         insert request;
 
         WorkOrder workOrder = HOT_TestDataFactory.createWorkOrder(request, workType);
@@ -170,22 +238,65 @@ private class HOT_EventControllerTest {
     }
 
     @IsTest
+    static void cancellationByCommunityUser() {
+        Account account = [
+            SELECT Id
+            FROM Account
+            WHERE LastName = 'EventController'
+        ];
+        List<ServiceAppointment> appointments = createAppointments(3, account.Id);
+        Id ownerId = getOwners().get('EventOld');
+        Map<Id, Event> eventsByAppointment = createEvents(appointments, ownerId);
+        Id event1Id = eventsByAppointment.get(appointments[0].Id).Id;
+        Id event2Id = eventsByAppointment.get(appointments[1].Id).Id;
+        Id event3Id = eventsByAppointment.get(appointments[2].Id).Id;
+        Event unmarkedEvent = new Event(
+            RecordTypeId = Schema.SObjectType.Event.getRecordTypeInfosByDeveloperName()
+                .get('HOT_Events')
+                .getRecordTypeId(),
+            WhatId = appointments[0].Id,
+            OwnerId = ownerId,
+            Subject = 'Separate activity',
+            StartDateTime = System.now().addDays(3),
+            EndDateTime = System.now().addDays(3).addHours(1)
+        );
+        insert unmarkedEvent;
+        update new Event(Id = unmarkedEvent.Id, HOT_IsCreatedFromSA__c = false);
+        Set<Id> eventIds = new Set<Id>{ event1Id, event2Id, event3Id, unmarkedEvent.Id };
+
+        Test.startTest();
+        User user = [
+            SELECT Id, Profile.Name, LastName
+            FROM User
+            WHERE firstName = 'EventTest' AND lastName = 'EventController'
+            LIMIT 1
+        ];
+        List<HOT_Request__c> requests = [
+            SELECT Id, Status__c
+            FROM HOT_Request__c
+            WHERE Orderer__c = :account.id
+        ];
+        System.runAs(user) {
+            update new HOT_Request__c(Id = requests[0].Id, Status__c = 'Avlyst');
+        }
+        Test.stopTest();
+
+        Assert.areEqual(
+            new Set<Id>{ unmarkedEvent.Id },
+            new Map<Id, Event>([SELECT Id FROM Event WHERE Id IN :eventIds]).keySet(),
+            'Keep only the unmarked activity on a canceled appointment'
+        );
+    }
+
+    @IsTest
     static void reassignmentUpdatesOwnerEvenForPastAppointment() {
         Map<String, Id> owners = getOwners();
         List<ServiceAppointment> appointments = createAppointments(1);
         Id appointmentId = appointments[0].Id;
         Map<Id, Event> beforeEvents = createEvents(appointments, owners.get('EventOld'));
         Datetime pastStart = Datetime.now().addDays(-2);
-        ServiceAppointment oldAppointment = snapshot(
-            appointmentId,
-            owners.get('EventOld'),
-            pastStart
-        );
-        ServiceAppointment updatedAppointment = snapshot(
-            appointmentId,
-            owners.get('EventNew'),
-            pastStart
-        );
+        ServiceAppointment oldAppointment = snapshot(appointmentId, owners.get('EventOld'), pastStart);
+        ServiceAppointment updatedAppointment = snapshot(appointmentId, owners.get('EventNew'), pastStart);
 
         Test.startTest();
         HOT_EventController.updateServiceAppointmentEvents(
@@ -215,10 +326,7 @@ private class HOT_EventControllerTest {
         Map<Id, SObject> oldMap = new Map<Id, SObject>();
         Datetime futureStart = Datetime.now().addDays(2);
         for (ServiceAppointment appointment : appointments) {
-            oldMap.put(
-                appointment.Id,
-                snapshot(appointment.Id, owners.get('EventOld'), futureStart)
-            );
+            oldMap.put(appointment.Id, snapshot(appointment.Id, owners.get('EventOld'), futureStart));
             updatedAppointments.add(snapshot(appointment.Id, owners.get('EventOld'), futureStart));
         }
 
@@ -246,11 +354,7 @@ private class HOT_EventControllerTest {
             'Do not create or delete events'
         );
         for (ServiceAppointment appointment : appointments) {
-            assertEvent(
-                beforeEvents.get(appointment.Id),
-                afterEvents.get(appointment.Id),
-                owners.get('EventOld')
-            );
+            assertEvent(beforeEvents.get(appointment.Id), afterEvents.get(appointment.Id), owners.get('EventOld'));
         }
     }
 
@@ -264,9 +368,7 @@ private class HOT_EventControllerTest {
         for (Integer i = 0; i < appointments.size(); i++) {
             Id appointmentId = appointments[i].Id;
             oldMap.put(appointmentId, snapshot(appointmentId, owners.get('EventOld'), futureStart));
-            updatedAppointments.add(
-                snapshot(appointmentId, owners.get('EventNew'), futureStart)
-            );
+            updatedAppointments.add(snapshot(appointmentId, owners.get('EventNew'), futureStart));
         }
         Set<Id> appointmentIds = oldMap.keySet();
         Assert.areEqual(
@@ -298,13 +400,8 @@ private class HOT_EventControllerTest {
         Datetime futureStart = Datetime.now().addDays(2);
         for (Integer i = 0; i < appointments.size(); i++) {
             Id appointmentId = appointments[i].Id;
-            oldMap.put(
-                appointmentId,
-                snapshot(appointmentId, owners.get('EventOld'), futureStart)
-            );
-            updatedAppointments.add(
-                snapshot(appointmentId, owners.get('EventNew'), futureStart)
-            );
+            oldMap.put(appointmentId, snapshot(appointmentId, owners.get('EventOld'), futureStart));
+            updatedAppointments.add(snapshot(appointmentId, owners.get('EventNew'), futureStart));
         }
 
         Test.startTest();
@@ -318,11 +415,7 @@ private class HOT_EventControllerTest {
             'Keep exactly the existing events'
         );
         for (ServiceAppointment appointment : updatedAppointments) {
-            assertEvent(
-                beforeEvents.get(appointment.Id),
-                afterEvents.get(appointment.Id),
-                owners.get('EventNew')
-            );
+            assertEvent(beforeEvents.get(appointment.Id), afterEvents.get(appointment.Id), owners.get('EventNew'));
         }
     }
 
@@ -377,11 +470,7 @@ private class HOT_EventControllerTest {
             Id appointmentId = appointments[i].Id;
             oldMap.put(appointmentId, snapshot(appointmentId, owners.get('EventOld'), futureStart));
             updatedAppointments.add(
-                snapshot(
-                    appointmentId,
-                    i == 0 ? appointmentId : owners.get('EventNew'),
-                    futureStart
-                )
+                snapshot(appointmentId, i == 0 ? appointmentId : owners.get('EventNew'), futureStart)
             );
         }
 
@@ -400,11 +489,7 @@ private class HOT_EventControllerTest {
         );
         // The custom controller uses an all-or-none update: even the valid event stays unchanged.
         for (ServiceAppointment appointment : appointments) {
-            assertEvent(
-                beforeEvents.get(appointment.Id),
-                afterEvents.get(appointment.Id),
-                owners.get('EventOld')
-            );
+            assertEvent(beforeEvents.get(appointment.Id), afterEvents.get(appointment.Id), owners.get('EventOld'));
         }
     }
 
