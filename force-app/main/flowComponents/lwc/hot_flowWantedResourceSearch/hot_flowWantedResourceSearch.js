@@ -12,6 +12,7 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
     @api searchServiceProviderDispatcher = false;
     @api value = '';
     @api recordId;
+    @api excludedServiceResourceId;
 
     searchText = '';
     serviceResources = [];
@@ -95,11 +96,24 @@ export default class Hot_flowWantedResourceSearch extends LightningElement {
             return [];
         }
 
-        const normalizedQuery = query.toLocaleLowerCase('nb-NO');
+        const normalizedQuery = query.toLocaleLowerCase('nb-NO').replace(/\s+/g, ' ');
         return this.serviceResources
-            .filter((resource) => resource.Name?.toLocaleLowerCase('nb-NO').includes(normalizedQuery))
-            .sort((left, right) => left.Name.localeCompare(right.Name, 'nb-NO', { sensitivity: 'base' }))
-            .slice(0, 5);
+            .filter((resource) => resource.Name)
+            .map((resource) => {
+                const words = resource.Name.trim().toLocaleLowerCase('nb-NO').split(/\s+/);
+                const wordIndex = words.findIndex((word, index) =>
+                    words.slice(index).join(' ').startsWith(normalizedQuery)
+                );
+                return { resource, wordIndex };
+            })
+            .filter((match) => match.wordIndex !== -1)
+            .sort(
+                (left, right) =>
+                    left.wordIndex - right.wordIndex ||
+                    left.resource.Name.localeCompare(right.resource.Name, 'nb-NO', { sensitivity: 'base' })
+            )
+            .slice(0, 5)
+            .map((match) => match.resource);
     }
 
     get showResults() {

@@ -93,17 +93,69 @@ public without sharing class HOT_MessagesNotification {
             threads,
             threadToLastSender
         );
+        Set<Id> groupRecipients = new Set<Id>();
         for (Thread__c thread : threads) {
+            if (thread.HOT_TLDispatcher__c == null) {
+                groupRecipients = getTjenesteleverandorGroupRecipients();
+                break;
+            }
+        }
+        for (Thread__c thread : threads) {
+            Set<Id> recipients = thread.HOT_TLDispatcher__c == null
+                ? groupRecipients
+                : new Set<Id>{ thread.HOT_TLDispatcher__c };
+            if (recipients.isEmpty()) {
+                LoggerUtility logger = new LoggerUtility();
+                logger.error(
+                    'No recipients found in HOT_Tolk_Tjenesteleverandor for new message notification.',
+                    thread,
+                    CRM_ApplicationDomain.Domain.HOT
+                );
+                logger.publishSynch();
+                continue;
+            }
             MessageContent content = getContentForChannel(threadToSenderRole.get(thread.Id), 'push', false);
-            HOT_Notification__c notification = new HOT_Notification__c();
-            notification.HOT_Subject__c = content.title;
-            notification.HOT_NotificationText__c = content.body;
-            notification.HOT_RelatedObject__c = thread.Id;
-            notification.HOT_RelatedObjectType__c = 'threadTjenesteleverandor';
-            notification.Tjenesteleverandor__c = thread.HOT_TLDispatcher__c;
-            notificationsToInsert.add(notification);
+            for (Id recipientId : recipients) {
+                HOT_Notification__c notification = new HOT_Notification__c();
+                notification.HOT_Subject__c = content.title;
+                notification.HOT_NotificationText__c = content.body;
+                notification.HOT_RelatedObject__c = thread.Id;
+                notification.HOT_RelatedObjectType__c = 'threadTjenesteleverandor';
+                notification.Tjenesteleverandor__c = recipientId;
+                notificationsToInsert.add(notification);
+            }
         }
         insert notificationsToInsert;
+    }
+
+    private static Set<Id> getTjenesteleverandorGroupRecipients() {
+        Set<Id> pendingGroupIds = new Map<Id, Group>(
+                [
+                    SELECT Id
+                    FROM Group
+                    WHERE DeveloperName = 'HOT_Tolk_Tjenesteleverandor' AND Type = 'Regular'
+                ]
+            )
+            .keySet();
+        Set<Id> visitedGroupIds = new Set<Id>();
+        Set<Id> recipients = new Set<Id>();
+        while (!pendingGroupIds.isEmpty()) {
+            visitedGroupIds.addAll(pendingGroupIds);
+            Set<Id> nextGroupIds = new Set<Id>();
+            for (GroupMember member : [
+                SELECT UserOrGroupId
+                FROM GroupMember
+                WHERE GroupId IN :pendingGroupIds
+            ]) {
+                if (member.UserOrGroupId.getSObjectType() == User.SObjectType) {
+                    recipients.add(member.UserOrGroupId);
+                } else if (!visitedGroupIds.contains(member.UserOrGroupId)) {
+                    nextGroupIds.add(member.UserOrGroupId);
+                }
+            }
+            pendingGroupIds = nextGroupIds;
+        }
+        return recipients;
     }
 
     public static void NotifyDispatcher(List<Id> threadIds) {

@@ -8,11 +8,14 @@ export default class Hot_tjenesteleverandorServiceappointmentWrapper extends Nav
     activeTab = DEFAULT_TAB;
     recordId;
     filters = [];
+    showOnlyPreferredRegions = false;
+    preferredRegionsError;
 
     tabs = [
         { name: 'transferred', label: 'Overførte oppdrag' },
         { name: 'accepted', label: 'Bekreftede oppdrag' },
         { name: 'released', label: 'Frigitt oppdrag' },
+        { name: 'reserved', label: 'Reserverte oppdrag' },
         { name: 'dispatched', label: 'Tildelt oppdrag' },
         { name: 'finished', label: 'Avsluttet oppdrag' }
     ];
@@ -51,8 +54,19 @@ export default class Hot_tjenesteleverandorServiceappointmentWrapper extends Nav
         this.filters = event.detail;
     }
 
+    handlePreferredRegionsSwitchChange(event) {
+        this.showOnlyPreferredRegions  = event.detail.checked;
+    }
+
+    handlePreferredRegionError() {
+        this.showOnlyPreferredRegions = false;
+        this.preferredRegionsError = "Uventet feil. Kunne ikke laste foretrukne regioner. Last siden på nytt.";
+    }
+
     applyFilter(event) {
-        this.filters = event.detail.filterArray;
+        if (event.detail?.setRecords) {
+            this.filters = event.detail.filterArray;
+        }
         return this.template.querySelector(`[data-name="${this.activeTab}"]`)?.applyFilter(event) ?? 0;
     }
 
@@ -95,6 +109,10 @@ export default class Hot_tjenesteleverandorServiceappointmentWrapper extends Nav
 
     get isDispatchedTab() {
         return this.activeTab === 'dispatched';
+    }
+    
+    get isReservedTab() {
+        return this.activeTab === 'reserved';
     }
 
     get isFinishedTab() {

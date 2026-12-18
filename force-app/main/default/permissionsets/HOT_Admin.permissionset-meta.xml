@@ -13,10 +13,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>HOT_TjenesteleverandorReleaseService</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>HOT_AssignOrReserveSAService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -54,6 +50,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>HOT_PreferredResourceAvailFlow</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>HOT_SPServiceResourceController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -1226,6 +1226,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Person__c.HOT_MobilePhoneOverrideBy__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Person__c.HOT_MobilePhoneOverrideReason__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2147,11 +2152,6 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>ServiceTerritory.TypicalInTerritoryTravelTime</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>Task.HOT_IsCreatedFromSA__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

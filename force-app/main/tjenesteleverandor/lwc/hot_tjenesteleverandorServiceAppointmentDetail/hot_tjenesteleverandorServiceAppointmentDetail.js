@@ -1,10 +1,21 @@
 import { LightningElement, api, wire } from 'lwc';
-import { getRecord, getFieldValue, getFieldDisplayValue } from 'lightning/uiRecordApi';
+import {
+    getRecord,
+    getFieldValue,
+    getFieldDisplayValue,
+    deleteRecord,
+    notifyRecordUpdateAvailable
+} from 'lightning/uiRecordApi';
 import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
-import { notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { getRelatedListRecords } from 'lightning/uiRelatedListApi';
+import { refreshApex } from '@salesforce/apex';
+import { RefreshEvent } from 'lightning/refresh';
+import icons from '@salesforce/resourceUrl/ikoner';
 import canAcceptAppointments from '@salesforce/customPermission/HOT_AcceptTjenesteleverandorOppdrag';
 import acceptServiceAppointments from '@salesforce/apex/HOT_TjenesteleverandorAcceptanceService.acceptServiceAppointments';
+import { formatDatetimeinterval } from 'c/datetimeFormatterNorwegianTime';
 
+import HOT_MESSAGE_TO_SERVICE_PROVIDER_FIELD from '@salesforce/schema/ServiceAppointment.HOT_MessageToServiceProvider__c';
 import APPOINTMENT_NUMBER_FIELD from '@salesforce/schema/ServiceAppointment.AppointmentNumber';
 import HOT_FREELANCE_SUBJECT_FIELD from '@salesforce/schema/ServiceAppointment.HOT_FreelanceSubject__c';
 import HOT_INFORMATION_FIELD from '@salesforce/schema/ServiceAppointment.HOT_Information__c';
@@ -46,13 +57,14 @@ const CANCELLATION_FIELDS = [
 ];
 const TRANSFERRED_LIST_REFRESH_KEY = 'tjenesteleverandorTransferredListRefresh';
 const ACCEPTED_LIST_REFRESH_KEY = 'tjenesteleverandorAcceptedListRefresh';
+const RESERVED_LIST_REFRESH_KEY = 'tjenesteleverandorReservedListRefresh';
 const PERSON_INFORMATION_FIELDS = [HOT_PERSON_RESERVATIONS_FIELD, HOT_PERSON_LANGUAGE_AND_COMMUNICATION_METHODS_FIELD];
 
 const TAG_DEFINITIONS = [
-    { id: 'acute',  field: HOT_IS_ACUTE_FIELD,                label: 'Akuttvaktoppdrag', color: 'danger' },
-    { id: 'image',  field: HOT_IS_IMAGE_INTERPRETER_FIELD,    label: 'Bildetolk',        color: 'info' },
-    { id: 'screen', field: HOT_IS_SCREEN_INTERPRETER_NEW_FIELD, label: 'Skjermtolk',     color: 'success' },
-    { id: 'series', field: HOT_IS_SERIEOPPDRAG_FIELD,         label: 'Serieoppdrag',     color: 'warning' }
+    { id: 'acute', field: HOT_IS_ACUTE_FIELD, label: 'Akuttvaktoppdrag', color: 'danger' },
+    { id: 'image', field: HOT_IS_IMAGE_INTERPRETER_FIELD, label: 'Bildetolk', color: 'info' },
+    { id: 'screen', field: HOT_IS_SCREEN_INTERPRETER_NEW_FIELD, label: 'Skjermtolk', color: 'success' },
+    { id: 'series', field: HOT_IS_SERIEOPPDRAG_FIELD, label: 'Serieoppdrag', color: 'warning' }
 ];
 
 const FIELDS = [
@@ -85,6 +97,7 @@ const FIELDS = [
     HOT_CANCEL_COMMENT_FIELD,
     HOT_CANCELED_BY_INTERPRETER_FIELD,
     HOT_CANCELED_DATE_FIELD,
+    HOT_MESSAGE_TO_SERVICE_PROVIDER_FIELD,
     HOT_LATE_CANCELLATION_FIELD
 ];
 export default class HotTjenesteleverandorServiceAppointmentDetail extends NavigationMixin(LightningElement) {
@@ -97,9 +110,67 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     hasError = false;
     hasCancellationDetails = false;
     isResponding = false;
+    activeDialog;
+    isRemoving = false;
+    actionError;
+    pageScrollLock;
+    exitCrossIcon = icons + '/Close/Close.svg';
     isAcceptanceEligible = false;
     acceptanceDeadline;
     responseFeedback;
+
+    renderedCallback() {
+        if (!this.activeDialog) {
+            return;
+        }
+        if (!this.pageScrollLock) {
+            const element = document.scrollingElement;
+            this.pageScrollLock = {
+                element,
+                overflow: element.style.getPropertyValue('overflow'),
+                priority: element.style.getPropertyPriority('overflow')
+            };
+            element.style.setProperty('overflow', 'hidden', 'important');
+        }
+        const dialog = this.template.querySelector('[data-id="action-dialog"]');
+        if (dialog && !dialog.open) {
+            dialog.showModal();
+        }
+    }
+
+    disconnectedCallback() {
+        this.unlockPageScroll();
+    }
+
+    unlockPageScroll() {
+        if (this.pageScrollLock) {
+            const { element, overflow, priority } = this.pageScrollLock;
+            if (overflow) {
+                element.style.setProperty('overflow', overflow, priority);
+            } else {
+                element.style.removeProperty('overflow');
+            }
+            this.pageScrollLock = undefined;
+        }
+    }
+
+    get assignmentInputVariables() {
+        return [{ name: 'recordId', type: 'String', value: this.effectiveRecordId }];
+    }
+
+    get changeInterpreterInputVariables() {
+        const record = this.assignedResourceResult?.data?.records[0];
+        return [
+            ...this.assignmentInputVariables,
+            { name: 'assignedResourceId', type: 'String', value: this.assignedResourceId },
+            {
+                name: 'originalServiceResourceId',
+                type: 'String',
+                value: getFieldValue(record, 'AssignedResource.ServiceResourceId')
+            },
+            { name: 'currentStatus', type: 'String', value: this.getFieldValue(STATUS_FIELD) }
+        ];
+    }
 
     @wire(CurrentPageReference)
     handlePageReference(pageReference) {
@@ -122,21 +193,155 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     get effectiveRecordId() {
-        return this.recordId || this.routeRecordId;
+        return this.routeRecordId || this.recordId;
+    }
+
+    assignedResourceResult;
+    assignedResourceUrl;
+    assignedResourceUrlError;
+
+    @wire(getRelatedListRecords, {
+        parentRecordId: '$effectiveRecordId',
+        relatedListId: 'ServiceResources',
+        fields: ['AssignedResource.Id', 'AssignedResource.ServiceResourceId', 'AssignedResource.ServiceResource.Name'],
+        pageSize: 1
+    })
+    async wiredAssignedResource(result) {
+        this.assignedResourceResult = result;
+        this.assignedResourceUrl = undefined;
+        this.assignedResourceUrlError = undefined;
+        const record = result.data?.records[0];
+        const recordId = getFieldValue(record, 'AssignedResource.ServiceResourceId');
+        if (!recordId) {
+            return;
+        }
+        try {
+            const url = await this[NavigationMixin.GenerateUrl]({
+                type: 'comm__namedPage',
+                attributes: { name: 'Tjenesteressursdetaljer__c' },
+                state: {
+                    c__recordId: recordId,
+                    c__serviceAppointmentId: this.effectiveRecordId
+                }
+            });
+            if (this.assignedResourceResult === result) {
+                this.assignedResourceUrl = url;
+            }
+        } catch (error) {
+            if (this.assignedResourceResult === result) {
+                console.error('Error generating service resource URL:', error);
+                this.assignedResourceUrlError = error;
+            }
+        }
+    }
+
+    get assignedResourceName() {
+        const record = this.assignedResourceResult?.data?.records[0];
+        return this.displayValue(getFieldValue(record, 'AssignedResource.ServiceResource.Name'));
+    }
+
+    get assignedResourceId() {
+        return this.assignedResourceResult?.data?.records[0]?.id;
+    }
+
+    get showRemoveInterpreterAction() {
+        return (
+            this.showAssignOrReserveAction &&
+            ['Scheduled', 'Dispatched'].includes(this.getFieldValue(STATUS_FIELD)) &&
+            Boolean(this.assignedResourceId)
+        );
+    }
+
+    get isAssignmentOpen() {
+        return this.activeDialog === 'assignment';
+    }
+
+    get isRemovalOpen() {
+        return this.activeDialog === 'removal';
+    }
+
+    get showChangeInterpreterAction() {
+        return this.showRemoveInterpreterAction;
+    }
+
+    get isChangeInterpreterOpen() {
+        return this.activeDialog === 'change-interpreter';
+    }
+
+    get isFlowOpen() {
+        return this.isAssignmentOpen || this.isChangeInterpreterOpen || this.isWantedRegistrationOpen;
+    }
+
+    get isWantedRegistrationOpen() {
+        return this.activeDialog === 'wanted-registration';
+    }
+
+    get actionDialogTitle() {
+        if (this.isWantedRegistrationOpen) {
+            return 'Registrer ønsket tolk';
+        }
+        if (this.isChangeInterpreterOpen) {
+            return 'Endre tolk';
+        }
+        return this.isAssignmentOpen ? 'Reserver eller tildel tolk' : 'Fjern tolk';
+    }
+
+    get areAssignmentActionsDisabled() {
+        return Boolean(this.activeDialog) || this.isRemoving;
+    }
+
+    get removalConfirmation() {
+        return `Er du sikker på at du vil fjerne ${this.assignedResourceName} fra oppdraget?`;
+    }
+
+    get assignedResourceError() {
+        return this.assignedResourceResult?.error || this.assignedResourceUrlError;
     }
 
     get showAcceptAction() {
         return Boolean(canAcceptAppointments && this.isAcceptanceEligible);
     }
 
+    get showAssignOrReserveButton() {
+        return this.showAssignOrReserveAction && this.getFieldValue(STATUS_FIELD) !== 'Dispatched';
+    }
+
+    get showAssignOrReserveAction() {
+        return (
+            this.getFieldValue(HOT_TJENESTELEVERANDOR_STATUS_FIELD) === 'Accepted' &&
+            ['None', 'Scheduled', 'Dispatched', 'Cannot Complete', 'Released to Freelance'].includes(
+                this.getFieldValue(STATUS_FIELD)
+            )
+        );
+    }
+
     get hasRecordData() {
         return Boolean(this.recordData);
+    }
+
+    get highlightPanelButtons() {
+        return [
+            {
+                label: 'Registrer ønsket tolk',
+                value: 'wanted-registration',
+                show: this.showWantedRegistrationAction
+            },
+            {
+                label: 'Reserver eller tildel tolk',
+                value: 'assign-or-reserve',
+                show: this.showAssignOrReserveButton
+            },
+            { label: 'Endre tolk', value: 'change-interpreter', show: this.showChangeInterpreterAction },
+            { label: 'Fjern tolk', value: 'remove-interpreter', show: this.showRemoveInterpreterAction }
+        ]
+            .filter((button) => button.show)
+            .map((button) => ({ ...button, disabled: this.areAssignmentActionsDisabled }));
     }
 
     get appointmentTags() {
         return TAG_DEFINITIONS.filter(({ field }) => this.getFieldValue(field) === true);
     }
-    
+
     get hasAppointmentTags() {
         return this.appointmentTags.length > 0;
     }
@@ -145,12 +350,38 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         return this.displayValue(this.getFieldValue(APPOINTMENT_NUMBER_FIELD));
     }
 
+    get highlightPanelDetails() {
+        return [
+            { id: 'workType', label: 'Arbeidstype', value: this.workTypeName },
+            ...(this.getFieldValue(HOT_IS_SCREEN_INTERPRETER_NEW_FIELD) === true
+                ? [{ id: 'screenInterpreter', label: 'Skjermtolk', value: 'Skjermtolk' }]
+                : []),
+            {
+                id: 'timeRange',
+                label: 'Tidspunkt',
+                value: this.highlightPanelTime
+            }
+        ];
+    }
+
+    get highlightPanelTime() {
+        if (!this.earliestStartTime || !this.dueDate) {
+            return this.displayValue(null);
+        }
+        return formatDatetimeinterval(this.earliestStartTime, this.dueDate).replace(', ', ' ');
+    }
+
     get freelanceSubject() {
         return this.displayValue(this.getFieldValue(HOT_FREELANCE_SUBJECT_FIELD));
     }
 
     get information() {
         return this.displayValue(this.getFieldValue(HOT_INFORMATION_FIELD));
+    }
+
+    get messageToServiceProvider() {
+        const message = this.getFieldValue(HOT_MESSAGE_TO_SERVICE_PROVIDER_FIELD);
+        return message?.trim() ? message : '';
     }
 
     get workTypeName() {
@@ -191,6 +422,22 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         return this.displayValue(this.getFieldLabel(STATUS_FIELD));
     }
 
+    get showStatusTag() {
+        return ['Scheduled', 'Dispatched'].includes(this.getFieldValue(STATUS_FIELD));
+    }
+
+    get statusTagColor() {
+        const status = this.getFieldValue(STATUS_FIELD);
+        if (status === 'Scheduled') {
+            return 'warning';
+        }
+        return status === 'Dispatched' ? 'info' : 'neutral';
+    }
+
+    get statusTagVariant() {
+        return 'moderate';
+    }
+
     get providerStatus() {
         return this.displayValue(this.getFieldValue(HOT_TJENESTELEVERANDOR_STATUS_FIELD));
     }
@@ -201,6 +448,13 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     get showProviderResourceSections() {
         return this.providerStatus === 'Accepted';
+    }
+
+    get showWantedRegistrationAction() {
+        return (
+            this.showProviderResourceSections &&
+            ['None', 'Released to Freelance', 'Scheduled'].includes(this.getFieldValue(STATUS_FIELD))
+        );
     }
 
     get serviceTerritory() {
@@ -277,10 +531,6 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     syncRecordState() {
-        console.log('ServiceAppointment wire data loaded:', {
-            recordId: this.effectiveRecordId,
-            fields: this.recordData?.fields
-        });
 
         this.hasCancellationDetails = CANCELLATION_FIELDS.some((fieldName) => {
             const value = this.getFieldValue(fieldName);
@@ -347,10 +597,158 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         }
     }
 
+    handleHighlightPanelAction(event) {
+        switch (event.detail) {
+            case 'wanted-registration':
+                this.activeDialog = 'wanted-registration';
+                this.actionError = undefined;
+                this.responseFeedback = undefined;
+                break;
+            case 'assign-or-reserve':
+                this.handleAssignOrReserve();
+                break;
+            case 'change-interpreter':
+                this.handleChangeInterpreter();
+                break;
+            case 'remove-interpreter':
+                this.handleRemoveInterpreter();
+                break;
+        }
+    }
+
+    handleAssignOrReserve() {
+        this.activeDialog = 'assignment';
+        this.actionError = undefined;
+        this.responseFeedback = undefined;
+    }
+
+    handleRemoveInterpreter() {
+        this.activeDialog = 'removal';
+        this.actionError = undefined;
+        this.responseFeedback = undefined;
+    }
+
+    handleChangeInterpreter() {
+        this.activeDialog = 'change-interpreter';
+        this.actionError = undefined;
+        this.responseFeedback = undefined;
+    }
+
+    closeActionModal() {
+        this.activeDialog = undefined;
+        const dialog = this.template.querySelector('[data-id="action-dialog"]');
+        if (dialog?.open) {
+            dialog.close();
+        }
+        this.unlockPageScroll();
+    }
+
+    handleDialogCancel(event) {
+        if (this.isRemoving) {
+            event.preventDefault();
+        }
+    }
+
+    async confirmRemoveInterpreter() {
+        if (!this.isRemovalOpen || this.isRemoving) {
+            return;
+        }
+        if (!this.showRemoveInterpreterAction) {
+            this.actionError = 'Tildelingen er endret. Lukk vinduet og last inn siden på nytt.';
+            return;
+        }
+
+        this.isRemoving = true;
+        this.actionError = undefined;
+        let interpreterRemoved = false;
+        try {
+            await deleteRecord(this.assignedResourceId);
+            interpreterRemoved = true;
+            this.closeActionModal();
+            await this.refreshAssignment();
+            this.responseFeedback = { type: 'success', message: 'Tolken er fjernet fra oppdraget.' };
+        } catch (error) {
+            if (interpreterRemoved) {
+                this.responseFeedback = {
+                    type: 'error',
+                    message: 'Tolken er fjernet, men siden kunne ikke oppdateres. Last inn siden på nytt.'
+                };
+            } else {
+                console.error('Error removing assigned interpreter:', error);
+                this.actionError = this.getRemovalErrorMessage(error);
+            }
+        } finally {
+            this.isRemoving = false;
+        }
+    }
+
+    getRemovalErrorMessage(error) {
+        const body = error?.body;
+        const errors = [
+            ...(Array.isArray(body) ? body : [body]),
+            ...(body?.output?.errors || []),
+            ...Object.values(body?.output?.fieldErrors || {}).flat()
+        ].filter(Boolean);
+        if (
+            error?.status === 403 ||
+            errors.some(({ errorCode }) =>
+                [
+                    'INSUFFICIENT_ACCESS',
+                    'INSUFFICIENT_ACCESS_OR_READONLY',
+                    'INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY'
+                ].includes(errorCode)
+            )
+        ) {
+            return 'Du har ikke tilgang til å fjerne tolken fra dette oppdraget. Kontakt Nav formidler for hjelp.';
+        }
+        if (errors.some(({ errorCode }) => errorCode === 'UNABLE_TO_LOCK_ROW')) {
+            return 'Oppdraget oppdateres av noen andre. Vent litt og prøv igjen.';
+        }
+        const validationError = errors.find(({ errorCode }) => errorCode === 'FIELD_CUSTOM_VALIDATION_EXCEPTION');
+        if (validationError?.message) {
+            return validationError.message.startsWith('Cannot change status')
+                ? 'Oppdragets status tillater ikke at tolken fjernes. Kontakt Nav formidler for hjelp.'
+                : validationError.message;
+        }
+        return 'Tolken kunne ikke fjernes fra oppdraget. Last inn siden på nytt og prøv igjen. Kontakt Nav formidler hvis feilen vedvarer.';
+    }
+
+    handleWantedResourceRegistered() {
+        this.template.querySelector('c-hot_tjenesteleverandor-interested-resources')?.refresh();
+    }
+
+    async handleAssignmentStatusChange(event) {
+        const { status } = event.detail;
+        if (status === 'ERROR') {
+            this.actionError = 'Tildelingen kunne ikke fullføres. Lukk vinduet og prøv igjen.';
+            return;
+        }
+        if (status !== 'FINISHED' && status !== 'FINISHED_SCREEN') {
+            return;
+        }
+        this.closeActionModal();
+        try {
+            await this.refreshAssignment();
+        } catch (error) {
+            this.responseFeedback = {
+                type: 'error',
+                message: error?.body?.message || error?.message || 'Kunne ikke åpne eller oppdatere tildelingen.'
+            };
+        }
+    }
+
+    async refreshAssignment() {
+        this.markListsForRefresh();
+        await notifyRecordUpdateAvailable([{ recordId: this.effectiveRecordId }]);
+        await refreshApex(this.assignedResourceResult);
+        this.dispatchEvent(new RefreshEvent());
+    }
+
     markListsForRefresh() {
         const marker = JSON.stringify({ recordId: this.effectiveRecordId, timestamp: Date.now() });
         sessionStorage.setItem(TRANSFERRED_LIST_REFRESH_KEY, marker);
         sessionStorage.setItem(ACCEPTED_LIST_REFRESH_KEY, marker);
+        sessionStorage.setItem(RESERVED_LIST_REFRESH_KEY, marker);
     }
 
     handleBack() {

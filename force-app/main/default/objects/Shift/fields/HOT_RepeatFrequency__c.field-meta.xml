@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HOT_RepeatFrequency__c</fullName>
+    <label>Recurring</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Daily</fullName>
+                <default>false</default>
+                <label>Every day</label>
+            </value>
+            <value>
+                <fullName>Weekly</fullName>
+                <default>false</default>
+                <label>Every week</label>
+            </value>
+            <value>
+                <fullName>Biweekly</fullName>
+                <default>false</default>
+                <label>Every 2 weeks</label>
+            </value>
+            <value>
+                <fullName>Every4Weeks</fullName>
+                <default>false</default>
+                <label>Every 4 weeks</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

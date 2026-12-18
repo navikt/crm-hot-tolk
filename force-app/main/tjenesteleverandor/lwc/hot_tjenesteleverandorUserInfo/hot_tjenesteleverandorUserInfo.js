@@ -1,4 +1,5 @@
 import { LightningElement, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
 import getCurrentUserServiceResource from '@salesforce/apex/HOT_TLUserInformationController.getCurrentUserServiceResource';
 import updatePreferredRegions from '@salesforce/apex/HOT_TLUserInformationController.updatePreferredRegions';
 
@@ -27,21 +28,22 @@ export default class Hot_tjenesteleverandorUserInfo extends LightningElement {
     ];
 
     @wire(getCurrentUserServiceResource)
-    wiredServiceResource({ data, error }) {
-        if (data === undefined && error === undefined) {
+    wiredServiceResource(result) {
+        this.wiredServiceResourceResult = result;
+        if (result.data === undefined && result.error === undefined) {
             return;
         }
 
-        if (data) {
-            this.serviceResource = data;
-            const selectedValues = new Set((data.HOT_PreferredRegions__c || '').split(';').filter(Boolean));
+        if (result.data) {
+            this.serviceResource = result.data;
+            const selectedValues = new Set((result.data.HOT_PreferredRegions__c || '').split(';').filter(Boolean));
             this.regionOptions = this.regionOptions.map((region) => ({
                 ...region,
                 selected: selectedValues.has(region.value)
             }));
             this.savedRegionValues = this.selectedRegionValues;
-        } else if (error) {
-            this.loadError = error.body?.message || 'Kunne ikke hente regioner.';
+        } else if (result.error) {
+            this.loadError = result.error.body?.message || 'Kunne ikke hente regioner.';
         }
         this.isLoading = false;
     }
@@ -110,6 +112,7 @@ export default class Hot_tjenesteleverandorUserInfo extends LightningElement {
                 selectedRegions: this.regionOptions.filter((region) => region.selected).map((region) => region.value)
             });
             this.savedRegionValues = submittedRegionValues;
+            await refreshApex(this.wiredServiceResourceResult);
             this.showSaveSuccess = this.selectedRegionValues === submittedRegionValues;
         } catch (error) {
             this.saveError = error.body?.message || 'Kunne ikke lagre regionvalgene.';

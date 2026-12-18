@@ -1,0 +1,44 @@
+<template>
+    <section class="highlight-panel" aria-label="Oppdragsoversikt">
+        <c-hot_tind-snowfall></c-hot_tind-snowfall>
+        <div class="panel-heading">
+            <lightning-icon
+                class="appointment-icon"
+                icon-name="utility:event"
+                size="medium"
+                variant="inverse"
+                alternative-text=""
+                aria-hidden="true"
+            ></lightning-icon>
+            <h2 class="appointment-number"><span class="slds-assistive-text">Oppdrag </span>{appointmentNumber}</h2>
+            <div class="appointment-summary">
+                <p class="summary-title">
+                    <span lwc:if={subject} class="subject">{subject}</span>
+                </p>
+                <dl class="panel-details">
+                    <template for:each={inlineDetails} for:item="detail">
+                        <div key={detail.id} class="detail">
+                            <dt class="slds-assistive-text">{detail.label}</dt>
+                            <dd>
+                                <span lwc:if={detail.showSeparator} aria-hidden="true"> / </span>
+                                <template lwc:if={detail.isDateTime}>
+                                    <lightning-formatted-date-time
+                                        lwc:if={detail.value}
+                                        value={detail.value}
+                                        year="numeric"
+                                        month="2-digit"
+                                        day="2-digit"
+                                        hour="2-digit"
+                                        minute="2-digit"
+                                    ></lightning-formatted-date-time>
+                                    <template lwc:else>—</template>
+                                </template>
+                                <template lwc:else>{detail.value}</template>
+                            </dd>
+                        </div>
+                    </template>
+                </dl>
+            </div>
+        </div>
+    </section>
+</template>

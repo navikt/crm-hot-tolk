@@ -1,4 +1,5 @@
 .highlightPanel {
+    position: relative;
     line-height: 1.5rem;
     width: 100%;
     color: white;
@@ -24,5 +25,6 @@
 }
 
 .panelBackground {
+    position: relative;
     background-color: var(--primaryBackgroundColor, #0056b4);
 }

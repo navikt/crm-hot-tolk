@@ -24,7 +24,6 @@ public with sharing class HOT_TjenesteleverandorReleaseService {
                 SELECT Id, Status, HOT_TjenesteleverandorStatus__c, HOT_IsReleasedToTjenesteleverandor__c
                 FROM ServiceAppointment
                 WHERE Id IN :requestedIds
-                WITH USER_MODE
                 FOR UPDATE
             ]
         );

@@ -72,7 +72,7 @@ describe('c-hot-tjenesteleverandor-bulk-acceptance', () => {
         const cancelHandler = jest.fn();
         element.addEventListener('cancel', cancelHandler);
 
-        element.shadowRoot.querySelector('c-button').dispatchEvent(new CustomEvent('buttonclick'));
+        element.shadowRoot.querySelector('c-hot_button').dispatchEvent(new CustomEvent('buttonclick'));
 
         expect(cancelHandler).toHaveBeenCalledTimes(1);
         expect(acceptServiceAppointments).not.toHaveBeenCalled();

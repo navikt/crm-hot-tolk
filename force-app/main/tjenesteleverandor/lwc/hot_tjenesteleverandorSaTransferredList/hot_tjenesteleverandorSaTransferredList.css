@@ -13,7 +13,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.75rem 0;
+    margin-bottom: 1rem;
+    background: #eef5fc;
+    padding: 0.65rem 1rem;
+    border-radius: 0.4rem;
     text-align: left;
 }
 
@@ -147,7 +150,7 @@ dialog.modal-container .close-btn:hover {
         flex-direction: column;
     }
 
-    .bulk-action-bar c-button {
+    .bulk-action-bar c-hot_button {
         display: block;
         width: 100%;
     }

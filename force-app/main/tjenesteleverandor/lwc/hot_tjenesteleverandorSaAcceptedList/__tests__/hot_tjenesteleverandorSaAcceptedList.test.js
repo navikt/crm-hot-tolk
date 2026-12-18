@@ -79,7 +79,7 @@ describe('c-hot-tjenesteleverandor-sa-accepted-list', () => {
         getAcceptedServiceAppointments.emit(APPOINTMENTS);
         await flushPromises();
 
-        const table = element.shadowRoot.querySelector('c-hot_freelance-common-table');
+        const table = element.shadowRoot.querySelector('c-hot_service-provider-common-table');
         expect(table.records).toHaveLength(2);
         expect(table.records[0].isOtherProvider).toBe('Ja');
         expect(element.shadowRoot.querySelector('c-hot_loader')).toBeNull();
@@ -98,7 +98,7 @@ describe('c-hot-tjenesteleverandor-sa-accepted-list', () => {
         });
         await flushPromises();
 
-        const table = element.shadowRoot.querySelector('c-hot_freelance-common-table');
+        const table = element.shadowRoot.querySelector('c-hot_service-provider-common-table');
         expect(filteredRecordsLength).toBe(1);
         expect(table.records.map((record) => record.Id)).toEqual([APPOINTMENTS[1].Id]);
     });
@@ -124,14 +124,14 @@ describe('c-hot-tjenesteleverandor-sa-accepted-list', () => {
         await flushPromises();
 
         element.shadowRoot
-            .querySelector('c-hot_freelance-common-table')
+            .querySelector('c-hot_service-provider-common-table')
             .dispatchEvent(new CustomEvent('rowclick', { detail: APPOINTMENT }));
         await flushPromises();
 
         expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
         expect(element.shadowRoot.querySelector('.modal-body').textContent).toContain('SA-0001');
 
-        element.shadowRoot.querySelector('.modal-footer c-button').dispatchEvent(new CustomEvent('buttonclick'));
+        element.shadowRoot.querySelector('.modal-footer c-hot_button').dispatchEvent(new CustomEvent('buttonclick'));
         await flushPromises();
 
         expect(Navigate).toHaveBeenCalledWith(

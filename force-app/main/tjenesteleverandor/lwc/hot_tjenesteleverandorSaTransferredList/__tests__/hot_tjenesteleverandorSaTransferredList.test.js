@@ -81,7 +81,7 @@ async function createLoadedComponent() {
 
 function selectRows(element, recordIds) {
     element.shadowRoot
-        .querySelector('c-hot_freelance-common-table')
+        .querySelector('c-hot_service-provider-common-table')
         .dispatchEvent(new CustomEvent('checkedrows', { detail: { checkedRows: recordIds } }));
 }
 
@@ -102,7 +102,7 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
 
     it('renders transferred appointments and their calculated presentation values', async () => {
         const element = await createLoadedComponent();
-        const table = element.shadowRoot.querySelector('c-hot_freelance-common-table');
+        const table = element.shadowRoot.querySelector('c-hot_service-provider-common-table');
 
         expect(table.records).toHaveLength(2);
         expect(table.records[0].StartAndEndDate).toBeTruthy();
@@ -144,7 +144,7 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
         review.dispatchEvent(new CustomEvent('cancel'));
         await flushPromises();
 
-        expect(element.shadowRoot.querySelector('c-hot_freelance-common-table').checkedRows).toEqual(
+        expect(element.shadowRoot.querySelector('c-hot_service-provider-common-table').checkedRows).toEqual(
             APPOINTMENTS.map((appointment) => appointment.Id)
         );
         expect(JSON.parse(sessionStorage.getItem(CHECKED_ROWS_STORAGE_KEY))).toEqual(
@@ -167,7 +167,7 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
         });
         await flushPromises();
 
-        const table = element.shadowRoot.querySelector('c-hot_freelance-common-table');
+        const table = element.shadowRoot.querySelector('c-hot_service-provider-common-table');
         expect(filteredRecordsLength).toBe(1);
         expect(table.records.map((record) => record.Id)).toEqual([APPOINTMENTS[0].Id]);
         expect(table.checkedRows).toEqual([APPOINTMENTS[0].Id]);
@@ -250,17 +250,17 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
     it('opens the existing modal and routes Vis mer info to the separate Experience page', async () => {
         const element = await createLoadedComponent();
         element.shadowRoot
-            .querySelector('c-hot_freelance-common-table')
+            .querySelector('c-hot_service-provider-common-table')
             .dispatchEvent(new CustomEvent('rowclick', { detail: APPOINTMENTS[0] }));
         await flushPromises();
 
         expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
         expect(element.shadowRoot.querySelector('.modal-body').textContent).toContain('SA-0001');
-        expect(element.shadowRoot.querySelector('.series-container c-hot_freelance-common-table').records).toHaveLength(
+        expect(element.shadowRoot.querySelector('.series-container c-hot_service-provider-common-table').records).toHaveLength(
             2
         );
 
-        element.shadowRoot.querySelector('.modal-footer c-button').dispatchEvent(new CustomEvent('buttonclick'));
+        element.shadowRoot.querySelector('.modal-footer c-hot_button').dispatchEvent(new CustomEvent('buttonclick'));
         await flushPromises();
 
         expect(Navigate).toHaveBeenCalledWith(
@@ -284,7 +284,7 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
         await flushPromises();
 
         element.shadowRoot
-            .querySelector('c-hot_freelance-common-table')
+            .querySelector('c-hot_service-provider-common-table')
             .dispatchEvent(new CustomEvent('rowclick', { detail: nonSeriesAppointments[0] }));
         await flushPromises();
 

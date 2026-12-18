@@ -53,7 +53,6 @@ public without sharing class HOT_AnnouncementController {
     @AuraEnabled(cacheable=true)
     public static List<HOT_Announcement__c> getAnnouncements() {
         User currentUser = getCurrentUser();
-        Boolean isInterpreter = currentUser.Profile.Name == 'NAV Samhandler';
         String userRegion = currentUser.Account?.CRM_Person__r?.CRM_Region__r?.CRM_Code__c;
 
         Map<String, String> regionMap = new Map<String, String>();
@@ -86,13 +85,7 @@ public without sharing class HOT_AnnouncementController {
         List<HOT_Announcement__c> filteredAnnouncements = new List<HOT_Announcement__c>();
 
         for (HOT_Announcement__c announcement : announcements) {
-            Boolean audienceMatches =
-                (isInterpreter &&
-                (announcement.Audience__c == 'Bare frilanstolk' ||
-                announcement.Audience__c == 'Alle')) ||
-                (!isInterpreter &&
-                (announcement.Audience__c == 'Bare tolkebruker' ||
-                announcement.Audience__c == 'Alle'));
+            Boolean audienceMatches = announcement.Audience__c == 'Alle';
 
             if (!audienceMatches) {
                 continue;
