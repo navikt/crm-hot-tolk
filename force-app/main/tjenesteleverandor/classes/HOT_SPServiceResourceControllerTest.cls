@@ -74,6 +74,73 @@ private class HOT_SPServiceResourceControllerTest {
         Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceAppointments(null).isEmpty());
     }
 
+    @IsTest
+    static void returnsOnlyNonRejectedWageClaimsForTheResource() {
+        ServiceResource resource = [SELECT Id FROM ServiceResource LIMIT 1];
+        HOT_WageClaim__c older = HOT_TestDataFactory.createWageClaim(resource);
+        older.Type__c = 'Claim on Wage';
+        older.Status__c = null;
+        HOT_WageClaim__c newer = HOT_TestDataFactory.createWageClaim(resource);
+        newer.Type__c = 'Claim on Wage';
+        newer.Status__c = null;
+        newer.StartTime__c = older.StartTime__c.addDays(1);
+        newer.EndTime__c = older.EndTime__c.addDays(1);
+        HOT_WageClaim__c rejected = HOT_TestDataFactory.createWageClaim(resource);
+        rejected.Type__c = 'Claim on Wage';
+        rejected.Status__c = 'Rejected';
+        HOT_WageClaim__c availability = HOT_TestDataFactory.createWageClaim(resource);
+        availability.Type__c = 'Available on Wage';
+        insert new List<HOT_WageClaim__c>{ older, newer, rejected, availability };
+
+        List<HOT_WageClaim__c> results = HOT_SPServiceResourceController.getServiceResourceWageClaims(resource.Id);
+        Assert.areEqual(2, results.size());
+        Assert.areEqual(newer.Id, results[0].Id);
+        Assert.areEqual(newer.StartTime__c, results[0].StartTime__c);
+        Assert.areEqual(newer.EndTime__c, results[0].EndTime__c);
+        Assert.areEqual(older.Id, results[1].Id);
+        Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceWageClaims(null).isEmpty());
+    }
+
+    @IsTest
+    static void returnsInterestDetailsForTheSelectedResource() {
+        ServiceResource resource = [SELECT Id FROM ServiceResource LIMIT 1];
+        WorkType workType = HOT_TestDataFactory.createWorkType('Service resource interests');
+        insert workType;
+        HOT_Request__c request = HOT_TestDataFactory.createRequest('Service resource interests', workType);
+        insert request;
+        WorkOrder workOrder = HOT_TestDataFactory.createWorkOrder(request, workType);
+        insert workOrder;
+        WorkOrderLineItem lineItem = HOT_TestDataFactory.createWorkOrderLineItem(workOrder, workType);
+        insert lineItem;
+
+        myTriggers.disable(HOT_ServiceAppointmentHandler.class);
+        myTriggers.disable(HOT_ServiceAppointmentStatusHandler.class);
+        myTriggers.disable(HOT_ServiceAppointmentAccessHandler.class);
+        myTriggers.disable(HOT_InterestedResourceHandler.class);
+        ServiceAppointment appointment = createAppointment(lineItem, resource.Id, 'Completed', true);
+        insert appointment;
+
+        HOT_InterestedResource__c interest = HOT_TestDataFactory.createInterestedResource(appointment.Id, resource.Id);
+        interest.Comments__c = 'Testkommentar';
+        insert interest;
+
+        List<HOT_InterestedResource__c> results = HOT_SPServiceResourceController.getServiceResourceInterests(
+            resource.Id
+        );
+        Assert.areEqual(1, results.size());
+        Assert.areEqual(interest.Id, results[0].Id);
+        Assert.areEqual(appointment.Id, results[0].ServiceAppointment__c);
+        Assert.isNotNull(results[0].Name);
+        ServiceAppointment savedAppointment = [
+            SELECT AppointmentNumber
+            FROM ServiceAppointment
+            WHERE Id = :appointment.Id
+        ];
+        Assert.areEqual(savedAppointment.AppointmentNumber, results[0].AppointmentNumber__c);
+        Assert.areEqual('Testkommentar', results[0].Comments__c);
+        Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceInterests(null).isEmpty());
+    }
+
     private static ServiceAppointment createAppointment(
         WorkOrderLineItem lineItem,
         Id resourceId,

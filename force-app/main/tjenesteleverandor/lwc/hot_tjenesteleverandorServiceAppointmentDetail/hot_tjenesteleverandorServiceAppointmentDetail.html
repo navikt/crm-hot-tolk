@@ -123,19 +123,12 @@
             </div>
         </template>
 
-        <template lwc:if={hasError}>
-            <div class="slds-notify slds-notify_alert slds-alert_error error-message" role="alert">
-                <span class="slds-assistive-text">Feil</span>
-                <lightning-icon
-                    icon-name="utility:error"
-                    alternative-text="Feil"
-                    size="x-small"
-                    variant="inverse"
-                    class="slds-m-right_x-small"
-                ></lightning-icon>
-                <p>Du har ikke tilgang til oppdraget, eller oppdraget finnes ikke.</p>
-            </div>
-        </template>
+        <c-hot_local-alert
+            lwc:if={hasError}
+            type="error"
+            content-view="title-only"
+            title="Du har ikke tilgang til oppdraget, eller oppdraget finnes ikke."
+        ></c-hot_local-alert>
 
         <template lwc:if={responseFeedback}>
             <div style="margin-bottom: 0.5rem">
