@@ -58,7 +58,11 @@ public with sharing class HOT_SPServiceResourceController {
                 AssignmentType__c,
                 WorkTypeName__c
             FROM HOT_WageClaim__c
-            WHERE ServiceResource__c = :resourceId AND Type__c = 'Claim on Wage' AND Status__c != 'Rejected'
+            WHERE
+                ServiceResource__c = :resourceId
+                AND Type__c = 'Claim on Wage'
+                AND Status__c != 'Rejected'
+                AND ServiceAppointment__r.HOT_IsReleasedToTjenesteleverandor__c = TRUE
             ORDER BY StartTime__c DESC NULLS LAST, Id ASC
         ];
     }
@@ -68,7 +72,10 @@ public with sharing class HOT_SPServiceResourceController {
         return [
             SELECT Id, Name, ServiceAppointment__c, AppointmentNumber__c, toLabel(Status__c), Comments__c
             FROM HOT_InterestedResource__c
-            WHERE ServiceResource__c = :resourceId AND ServiceResource__c != NULL
+            WHERE
+                ServiceResource__c = :resourceId
+                AND ServiceResource__c != NULL
+                AND ServiceAppointment__r.HOT_IsReleasedToTjenesteleverandor__c = TRUE
             ORDER BY CreatedDate DESC, Id DESC
         ];
     }
@@ -87,7 +94,10 @@ public with sharing class HOT_SPServiceResourceController {
                 CanceledDate__c,
                 StatusComment__c
             FROM HOT_HistoricallyAssignedResource__c
-            WHERE ServiceResource__c = :resourceId AND ServiceResource__c != NULL
+            WHERE
+                ServiceResource__c = :resourceId
+                AND ServiceResource__c != NULL
+                AND ServiceAppointment__r.HOT_IsReleasedToTjenesteleverandor__c = TRUE
             ORDER BY SchedStartTime__c DESC NULLS LAST, Id DESC
         ];
     }
