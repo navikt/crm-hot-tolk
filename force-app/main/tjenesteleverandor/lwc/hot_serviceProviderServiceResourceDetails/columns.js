@@ -31,3 +31,10 @@ export const historicalAssignmentColumns = [
     { name: 'canceledDate', label: 'Avlyst dato' },
     { name: 'StatusComment__c', label: 'Kommentar' }
 ];
+
+export const absenceColumns = [
+    { name: 'AbsenceNumber', label: 'Fraværsnummer' },
+    { name: 'startTime', label: 'Starttid' },
+    { name: 'endTime', label: 'Slutttid' },
+    { name: 'Type', label: 'Type' }
+];

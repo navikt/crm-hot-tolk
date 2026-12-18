@@ -91,4 +91,14 @@ public with sharing class HOT_SPServiceResourceController {
             ORDER BY SchedStartTime__c DESC NULLS LAST, Id DESC
         ];
     }
+
+    @AuraEnabled(cacheable=true)
+    public static List<ResourceAbsence> getServiceResourceAbsences(Id resourceId) {
+        return [
+            SELECT Id, AbsenceNumber, Start, End, toLabel(Type)
+            FROM ResourceAbsence
+            WHERE ResourceId IN (SELECT Id FROM ServiceResource WHERE Id = :resourceId)
+            ORDER BY Start DESC, Id DESC
+        ];
+    }
 }

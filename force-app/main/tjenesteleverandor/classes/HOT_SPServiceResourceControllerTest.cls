@@ -192,6 +192,35 @@ private class HOT_SPServiceResourceControllerTest {
         Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceHistoricalAssignments(null).isEmpty());
     }
 
+    @IsTest
+    static void returnsResourceAbsencesWithLatestStartFirst() {
+        ServiceResource resource = [SELECT Id FROM ServiceResource LIMIT 1];
+        Datetime startTime = Datetime.newInstance(Date.today().addDays(1), Time.newInstance(9, 0, 0, 0));
+        ResourceAbsence older = new ResourceAbsence(
+            ResourceId = resource.Id,
+            Start = startTime,
+            End = startTime.addHours(2),
+            Type = 'Ferie'
+        );
+        ResourceAbsence newer = new ResourceAbsence(
+            ResourceId = resource.Id,
+            Start = startTime.addDays(1),
+            End = startTime.addDays(1).addHours(2),
+            Type = 'Ferie'
+        );
+        insert new List<ResourceAbsence>{ older, newer };
+
+        List<ResourceAbsence> results = HOT_SPServiceResourceController.getServiceResourceAbsences(resource.Id);
+        Assert.areEqual(2, results.size());
+        Assert.areEqual(newer.Id, results[0].Id);
+        Assert.isNotNull(results[0].AbsenceNumber);
+        Assert.areEqual(newer.Start, results[0].Start);
+        Assert.areEqual(newer.End, results[0].End);
+        Assert.isNotNull(results[0].Type);
+        Assert.areEqual(older.Id, results[1].Id);
+        Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceAbsences(null).isEmpty());
+    }
+
     private static ServiceAppointment createAppointment(
         WorkOrderLineItem lineItem,
         Id resourceId,
