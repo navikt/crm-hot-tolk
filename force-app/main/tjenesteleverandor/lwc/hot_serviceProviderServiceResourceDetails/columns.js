@@ -21,3 +21,13 @@ export const interestedResourceColumns = [
     { name: 'Status__c', label: 'Status' },
     { name: 'Comments__c', label: 'Kommentar' }
 ];
+
+export const historicalAssignmentColumns = [
+    { name: 'Name', label: 'Historisk tildelt ressurs' },
+    { name: 'appointmentNumber', label: 'Oppdrag' },
+    { name: 'Status__c', label: 'Status' },
+    { name: 'scheduledStart', label: 'Planlagt start' },
+    { name: 'scheduledEnd', label: 'Planlagt slutt' },
+    { name: 'canceledDate', label: 'Avlyst dato' },
+    { name: 'StatusComment__c', label: 'Kommentar' }
+];

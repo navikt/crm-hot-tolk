@@ -4,9 +4,15 @@ import getServiceResourceSkills from '@salesforce/apex/HOT_SPServiceResourceCont
 import getServiceResourceAppointments from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceAppointments';
 import getServiceResourceWageClaims from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceWageClaims';
 import getServiceResourceInterests from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceInterests';
-import { formatDatetime } from 'c/datetimeFormatterNorwegianTime';
+import getServiceResourceHistoricalAssignments from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceHistoricalAssignments';
+import { formatDate, formatDatetime } from 'c/datetimeFormatterNorwegianTime';
 import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
-import { serviceAppointmentColumns, wageClaimColumns, interestedResourceColumns } from './columns';
+import {
+    serviceAppointmentColumns,
+    wageClaimColumns,
+    interestedResourceColumns,
+    historicalAssignmentColumns
+} from './columns';
 
 const APPOINTMENT_STATUS_LABELS = {
     Scheduled: 'Reservert',
@@ -14,7 +20,6 @@ const APPOINTMENT_STATUS_LABELS = {
     Completed: 'Dekket'
 };
 
-const APPOINTMENT_NUMBER_COLUMNS = [serviceAppointmentColumns[0]];
 const ABSENCE_COLUMNS = [
     { name: 'start', label: 'Starttid' },
     { name: 'end', label: 'Slutttid' }
@@ -48,8 +53,9 @@ const TAB_LIST = [
     {
         id: 'historicalAssignments',
         label: 'Historisk tildelte ressurser',
-        columns: APPOINTMENT_NUMBER_COLUMNS,
-        records: [],
+        columns: historicalAssignmentColumns,
+        appointmentIdField: 'ServiceAppointment__c',
+        errorBannerTitle: 'Kunne ikke laste historiske tildelinger.',
         emptyBannerTitle: 'Ingen historiske tildelinger å vise.'
     },
     { id: 'absences', label: 'Fravær', columns: ABSENCE_COLUMNS, records: [], emptyBannerTitle: 'Ingen fravær å vise.' }
@@ -98,6 +104,8 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
     hasWageClaimsError = false;
     interestedResources;
     hasInterestedResourcesError = false;
+    historicalAssignments;
+    hasHistoricalAssignmentsError = false;
     activeTabId = TAB_LIST[0].id;
 
     isLoading = true;
@@ -127,6 +135,8 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
             this.hasWageClaimsError = false;
             this.interestedResources = undefined;
             this.hasInterestedResourcesError = false;
+            this.historicalAssignments = undefined;
+            this.hasHistoricalAssignmentsError = false;
             this.activeTabId = TAB_LIST[0].id;
             this.hasError = !recordId;
             this.isLoading = Boolean(recordId);
@@ -172,8 +182,8 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
                 Status: APPOINTMENT_STATUS_LABELS[appointment.Status] ?? appointment.Status,
                 earliestStartPermitted: appointment.EarliestStartTime
                     ? formatDatetime(appointment.EarliestStartTime)
-                    : '—',
-                dueDate: appointment.DueDate ? formatDatetime(appointment.DueDate) : '—'
+                    : '',
+                dueDate: appointment.DueDate ? formatDatetime(appointment.DueDate) : ''
             }));
             this.hasAppointmentsError = false;
         } else if (error) {
@@ -187,8 +197,8 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
         if (data) {
             this.wageClaims = data.map((claim) => ({
                 ...claim,
-                startTime: claim.StartTime__c ? formatDatetime(claim.StartTime__c) : '—',
-                endTime: claim.EndTime__c ? formatDatetime(claim.EndTime__c) : '—'
+                startTime: claim.StartTime__c ? formatDatetime(claim.StartTime__c) : '',
+                endTime: claim.EndTime__c ? formatDatetime(claim.EndTime__c) : ''
             }));
             this.hasWageClaimsError = false;
         } else if (error) {
@@ -208,6 +218,23 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
         }
     }
 
+    @wire(getServiceResourceHistoricalAssignments, { resourceId: '$loadedResourceId' })
+    wiredHistoricalAssignments({ data, error }) {
+        if (data) {
+            this.historicalAssignments = data.map((assignment) => ({
+                ...assignment,
+                appointmentNumber: assignment.ServiceAppointment__r?.AppointmentNumber,
+                scheduledStart: assignment.SchedStartTime__c ? formatDatetime(assignment.SchedStartTime__c) : '',
+                scheduledEnd: assignment.SchedEndTime__c ? formatDatetime(assignment.SchedEndTime__c) : '',
+                canceledDate: assignment.CanceledDate__c ? formatDate(assignment.CanceledDate__c) : ''
+            }));
+            this.hasHistoricalAssignmentsError = false;
+        } else if (error) {
+            this.historicalAssignments = undefined;
+            this.hasHistoricalAssignmentsError = true;
+        }
+    }
+
     get loadedResourceId() {
         return this.recordData?.Id;
     }
@@ -216,7 +243,8 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
         const wiredTabs = {
             appointments: { records: this.appointments, hasError: this.hasAppointmentsError },
             wageClaims: { records: this.wageClaims, hasError: this.hasWageClaimsError },
-            interestedAppointments: { records: this.interestedResources, hasError: this.hasInterestedResourcesError }
+            interestedAppointments: { records: this.interestedResources, hasError: this.hasInterestedResourcesError },
+            historicalAssignments: { records: this.historicalAssignments, hasError: this.hasHistoricalAssignmentsError }
         };
 
         return TAB_LIST.map((tab) => {
