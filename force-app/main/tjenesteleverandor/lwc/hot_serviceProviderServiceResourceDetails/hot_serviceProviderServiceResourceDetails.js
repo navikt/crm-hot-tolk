@@ -5,13 +5,15 @@ import getServiceResourceAppointments from '@salesforce/apex/HOT_SPServiceResour
 import getServiceResourceWageClaims from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceWageClaims';
 import getServiceResourceInterests from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceInterests';
 import getServiceResourceHistoricalAssignments from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceHistoricalAssignments';
+import getServiceResourceAbsences from '@salesforce/apex/HOT_SPServiceResourceController.getServiceResourceAbsences';
 import { formatDate, formatDatetime } from 'c/datetimeFormatterNorwegianTime';
 import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
 import {
     serviceAppointmentColumns,
     wageClaimColumns,
     interestedResourceColumns,
-    historicalAssignmentColumns
+    historicalAssignmentColumns,
+    absenceColumns
 } from './columns';
 
 const APPOINTMENT_STATUS_LABELS = {
@@ -20,10 +22,13 @@ const APPOINTMENT_STATUS_LABELS = {
     Completed: 'Dekket'
 };
 
-const ABSENCE_COLUMNS = [
-    { name: 'start', label: 'Starttid' },
-    { name: 'end', label: 'Slutttid' }
-];
+const ABSENCE_TYPE_LABELS = {
+    Vacation: 'Ferie',
+    Medical: 'Sykdom',
+    Medisinsk: 'Sykdom',
+    Other: 'Annet',
+    'Outlook Absence': 'Outlook-fravær'
+};
 
 const TAB_LIST = [
     {
@@ -58,7 +63,14 @@ const TAB_LIST = [
         errorBannerTitle: 'Kunne ikke laste historiske tildelinger.',
         emptyBannerTitle: 'Ingen historiske tildelinger å vise.'
     },
-    { id: 'absences', label: 'Fravær', columns: ABSENCE_COLUMNS, records: [], emptyBannerTitle: 'Ingen fravær å vise.' }
+    {
+        id: 'absences',
+        label: 'Fravær',
+        columns: absenceColumns,
+        infoBannerTitle: 'Fraværslisten er kun til informasjon. Radene kan ikke åpnes.',
+        errorBannerTitle: 'Kunne ikke laste fravær.',
+        emptyBannerTitle: 'Ingen fravær å vise.'
+    }
 ];
 
 const RESOURCE_FIELDS = [
@@ -106,6 +118,8 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
     hasInterestedResourcesError = false;
     historicalAssignments;
     hasHistoricalAssignmentsError = false;
+    absences;
+    hasAbsencesError = false;
     activeTabId = TAB_LIST[0].id;
 
     isLoading = true;
@@ -137,6 +151,8 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
             this.hasInterestedResourcesError = false;
             this.historicalAssignments = undefined;
             this.hasHistoricalAssignmentsError = false;
+            this.absences = undefined;
+            this.hasAbsencesError = false;
             this.activeTabId = TAB_LIST[0].id;
             this.hasError = !recordId;
             this.isLoading = Boolean(recordId);
@@ -235,6 +251,22 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
         }
     }
 
+    @wire(getServiceResourceAbsences, { resourceId: '$loadedResourceId' })
+    wiredAbsences({ data, error }) {
+        if (data) {
+            this.absences = data.map((absence) => ({
+                ...absence,
+                Type: ABSENCE_TYPE_LABELS[absence.Type] ?? absence.Type,
+                startTime: absence.Start ? formatDatetime(absence.Start) : '',
+                endTime: absence.End ? formatDatetime(absence.End) : ''
+            }));
+            this.hasAbsencesError = false;
+        } else if (error) {
+            this.absences = undefined;
+            this.hasAbsencesError = true;
+        }
+    }
+
     get loadedResourceId() {
         return this.recordData?.Id;
     }
@@ -244,12 +276,16 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
             appointments: { records: this.appointments, hasError: this.hasAppointmentsError },
             wageClaims: { records: this.wageClaims, hasError: this.hasWageClaimsError },
             interestedAppointments: { records: this.interestedResources, hasError: this.hasInterestedResourcesError },
-            historicalAssignments: { records: this.historicalAssignments, hasError: this.hasHistoricalAssignmentsError }
+            historicalAssignments: {
+                records: this.historicalAssignments,
+                hasError: this.hasHistoricalAssignmentsError
+            },
+            absences: { records: this.absences, hasError: this.hasAbsencesError }
         };
 
         return TAB_LIST.map((tab) => {
             const selected = tab.id === this.activeTabId;
-            const { records, hasError } = wiredTabs[tab.id] ?? tab;
+            const { records, hasError } = wiredTabs[tab.id];
 
             return {
                 ...tab,

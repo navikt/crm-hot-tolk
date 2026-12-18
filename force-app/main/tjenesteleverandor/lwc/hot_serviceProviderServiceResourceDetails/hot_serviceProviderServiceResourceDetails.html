@@ -154,6 +154,13 @@
                                     show-icon
                                 ></c-hot_info-card>
                                 <template lwc:else>
+                                    <c-hot_info-card
+                                        lwc:if={tab.infoBannerTitle}
+                                        class="slds-show slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_medium"
+                                        title={tab.infoBannerTitle}
+                                        type="info"
+                                        show-icon
+                                    ></c-hot_info-card>
                                     <c-hot_service-provider-common-table
                                         aria-label={tab.label}
                                         columns={tab.columns}
