@@ -440,6 +440,12 @@
                     <elementReference>Get_Existing_Assigned_Resource.ServiceResourceId</elementReference>
                 </value>
             </inputParameters>
+            <inputParameters>
+                <name>initialServiceResourceId</name>
+                <value>
+                    <elementReference>initialServiceResourceId</elementReference>
+                </value>
+            </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <storeOutputAutomatically>true</storeOutputAutomatically>
@@ -624,6 +630,13 @@
     </variables>
     <variables>
         <name>currentStatus</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>true</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>initialServiceResourceId</name>
         <dataType>String</dataType>
         <isCollection>false</isCollection>
         <isInput>true</isInput>

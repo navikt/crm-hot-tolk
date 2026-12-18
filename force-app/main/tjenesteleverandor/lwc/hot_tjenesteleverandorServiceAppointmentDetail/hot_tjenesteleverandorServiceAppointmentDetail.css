@@ -35,6 +35,13 @@
     margin-left: auto;
 }
 
+.resource-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0.75rem 0;
+}
+
 .flow-content {
     margin-left: -1rem;
 }
