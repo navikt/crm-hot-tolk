@@ -75,22 +75,41 @@ private class HOT_SPServiceResourceControllerTest {
     }
 
     @IsTest
-    static void returnsOnlyNonRejectedWageClaimsForTheResource() {
+    static void returnsOnlyNonRejectedWageClaimsForReleasedAppointments() {
         ServiceResource resource = [SELECT Id FROM ServiceResource LIMIT 1];
+        WorkOrderLineItem lineItem = createLineItem('Service resource wage claims');
+        myTriggers.disable(HOT_ServiceAppointmentHandler.class);
+        myTriggers.disable(HOT_ServiceAppointmentStatusHandler.class);
+        myTriggers.disable(HOT_ServiceAppointmentAccessHandler.class);
+        ServiceAppointment released = createAppointment(lineItem, resource.Id, 'Completed', true);
+        ServiceAppointment unreleased = createAppointment(lineItem, resource.Id, 'Completed', false);
+        insert new List<ServiceAppointment>{ released, unreleased };
+
         HOT_WageClaim__c older = HOT_TestDataFactory.createWageClaim(resource);
+        older.ServiceAppointment__c = released.Id;
         older.Type__c = 'Claim on Wage';
         older.Status__c = null;
         HOT_WageClaim__c newer = HOT_TestDataFactory.createWageClaim(resource);
+        newer.ServiceAppointment__c = released.Id;
         newer.Type__c = 'Claim on Wage';
         newer.Status__c = null;
         newer.StartTime__c = older.StartTime__c.addDays(1);
         newer.EndTime__c = older.EndTime__c.addDays(1);
         HOT_WageClaim__c rejected = HOT_TestDataFactory.createWageClaim(resource);
+        rejected.ServiceAppointment__c = released.Id;
         rejected.Type__c = 'Claim on Wage';
         rejected.Status__c = 'Rejected';
         HOT_WageClaim__c availability = HOT_TestDataFactory.createWageClaim(resource);
+        availability.ServiceAppointment__c = released.Id;
         availability.Type__c = 'Available on Wage';
-        insert new List<HOT_WageClaim__c>{ older, newer, rejected, availability };
+        HOT_WageClaim__c unreleasedClaim = HOT_TestDataFactory.createWageClaim(resource);
+        unreleasedClaim.ServiceAppointment__c = unreleased.Id;
+        unreleasedClaim.Type__c = 'Claim on Wage';
+        unreleasedClaim.Status__c = null;
+        HOT_WageClaim__c unlinkedClaim = HOT_TestDataFactory.createWageClaim(resource);
+        unlinkedClaim.Type__c = 'Claim on Wage';
+        unlinkedClaim.Status__c = null;
+        insert new List<HOT_WageClaim__c>{ older, newer, rejected, availability, unreleasedClaim, unlinkedClaim };
 
         List<HOT_WageClaim__c> results = HOT_SPServiceResourceController.getServiceResourceWageClaims(resource.Id);
         Assert.areEqual(2, results.size());
@@ -102,27 +121,24 @@ private class HOT_SPServiceResourceControllerTest {
     }
 
     @IsTest
-    static void returnsInterestDetailsForTheSelectedResource() {
+    static void returnsInterestDetailsOnlyForReleasedAppointments() {
         ServiceResource resource = [SELECT Id FROM ServiceResource LIMIT 1];
-        WorkType workType = HOT_TestDataFactory.createWorkType('Service resource interests');
-        insert workType;
-        HOT_Request__c request = HOT_TestDataFactory.createRequest('Service resource interests', workType);
-        insert request;
-        WorkOrder workOrder = HOT_TestDataFactory.createWorkOrder(request, workType);
-        insert workOrder;
-        WorkOrderLineItem lineItem = HOT_TestDataFactory.createWorkOrderLineItem(workOrder, workType);
-        insert lineItem;
+        WorkOrderLineItem lineItem = createLineItem('Service resource interests');
 
         myTriggers.disable(HOT_ServiceAppointmentHandler.class);
         myTriggers.disable(HOT_ServiceAppointmentStatusHandler.class);
         myTriggers.disable(HOT_ServiceAppointmentAccessHandler.class);
         myTriggers.disable(HOT_InterestedResourceHandler.class);
         ServiceAppointment appointment = createAppointment(lineItem, resource.Id, 'Completed', true);
-        insert appointment;
+        ServiceAppointment unreleased = createAppointment(lineItem, resource.Id, 'Completed', false);
+        insert new List<ServiceAppointment>{ appointment, unreleased };
 
         HOT_InterestedResource__c interest = HOT_TestDataFactory.createInterestedResource(appointment.Id, resource.Id);
         interest.Comments__c = 'Testkommentar';
-        insert interest;
+        insert new List<HOT_InterestedResource__c>{
+            interest,
+            HOT_TestDataFactory.createInterestedResource(unreleased.Id, resource.Id)
+        };
 
         List<HOT_InterestedResource__c> results = HOT_SPServiceResourceController.getServiceResourceInterests(
             resource.Id
@@ -142,16 +158,9 @@ private class HOT_SPServiceResourceControllerTest {
     }
 
     @IsTest
-    static void returnsHistoricalAssignmentsRegardlessOfStatus() {
+    static void returnsHistoricalAssignmentsForReleasedAppointmentsRegardlessOfStatus() {
         ServiceResource resource = [SELECT Id FROM ServiceResource LIMIT 1];
-        WorkType workType = HOT_TestDataFactory.createWorkType('Historical assignments');
-        insert workType;
-        HOT_Request__c request = HOT_TestDataFactory.createRequest('Historical assignments', workType);
-        insert request;
-        WorkOrder workOrder = HOT_TestDataFactory.createWorkOrder(request, workType);
-        insert workOrder;
-        WorkOrderLineItem lineItem = HOT_TestDataFactory.createWorkOrderLineItem(workOrder, workType);
-        insert lineItem;
+        WorkOrderLineItem lineItem = createLineItem('Historical assignments');
 
         myTriggers.disable(HOT_ServiceAppointmentHandler.class);
         myTriggers.disable(HOT_ServiceAppointmentStatusHandler.class);
@@ -161,7 +170,8 @@ private class HOT_SPServiceResourceControllerTest {
         appointment.DueDate = appointment.EarliestStartTime.addHours(2);
         appointment.SchedStartTime = appointment.EarliestStartTime;
         appointment.SchedEndTime = appointment.DueDate;
-        insert appointment;
+        ServiceAppointment unreleased = createAppointment(lineItem, resource.Id, 'Completed', false);
+        insert new List<ServiceAppointment>{ appointment, unreleased };
 
         HOT_HistoricallyAssignedResource__c canceled = new HOT_HistoricallyAssignedResource__c(
             ServiceResource__c = resource.Id,
@@ -174,7 +184,12 @@ private class HOT_SPServiceResourceControllerTest {
             ServiceAppointment__c = appointment.Id,
             Status__c = 'Tolk tatt av oppdraget'
         );
-        insert new List<HOT_HistoricallyAssignedResource__c>{ canceled, removed };
+        HOT_HistoricallyAssignedResource__c unreleasedAssignment = new HOT_HistoricallyAssignedResource__c(
+            ServiceResource__c = resource.Id,
+            ServiceAppointment__c = unreleased.Id,
+            Status__c = 'Avlyst av bruker'
+        );
+        insert new List<HOT_HistoricallyAssignedResource__c>{ canceled, removed, unreleasedAssignment };
 
         List<HOT_HistoricallyAssignedResource__c> results = HOT_SPServiceResourceController.getServiceResourceHistoricalAssignments(
             resource.Id
@@ -219,6 +234,18 @@ private class HOT_SPServiceResourceControllerTest {
         Assert.isNotNull(results[0].Type);
         Assert.areEqual(older.Id, results[1].Id);
         Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceAbsences(null).isEmpty());
+    }
+
+    private static WorkOrderLineItem createLineItem(String name) {
+        WorkType workType = HOT_TestDataFactory.createWorkType(name);
+        insert workType;
+        HOT_Request__c request = HOT_TestDataFactory.createRequest(name, workType);
+        insert request;
+        WorkOrder workOrder = HOT_TestDataFactory.createWorkOrder(request, workType);
+        insert workOrder;
+        WorkOrderLineItem lineItem = HOT_TestDataFactory.createWorkOrderLineItem(workOrder, workType);
+        insert lineItem;
+        return lineItem;
     }
 
     private static ServiceAppointment createAppointment(

@@ -22,6 +22,11 @@ const APPOINTMENT_STATUS_LABELS = {
     Completed: 'Dekket'
 };
 
+const HISTORICAL_ASSIGNMENT_STATUS_LABELS = {
+    Completed: 'Dekket',
+    'Cannot Complete': 'Udekket'
+};
+
 const ABSENCE_TYPE_LABELS = {
     Vacation: 'Ferie',
     Medical: 'Sykdom',
@@ -239,6 +244,7 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
         if (data) {
             this.historicalAssignments = data.map((assignment) => ({
                 ...assignment,
+                Status__c: HISTORICAL_ASSIGNMENT_STATUS_LABELS[assignment.Status__c] ?? assignment.Status__c,
                 appointmentNumber: assignment.ServiceAppointment__r?.AppointmentNumber,
                 scheduledStart: assignment.SchedStartTime__c ? formatDatetime(assignment.SchedStartTime__c) : '',
                 scheduledEnd: assignment.SchedEndTime__c ? formatDatetime(assignment.SchedEndTime__c) : '',
