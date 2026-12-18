@@ -72,4 +72,23 @@ public with sharing class HOT_SPServiceResourceController {
             ORDER BY CreatedDate DESC, Id DESC
         ];
     }
+
+    @AuraEnabled(cacheable=true)
+    public static List<HOT_HistoricallyAssignedResource__c> getServiceResourceHistoricalAssignments(Id resourceId) {
+        return [
+            SELECT
+                Id,
+                Name,
+                ServiceAppointment__c,
+                ServiceAppointment__r.AppointmentNumber,
+                SchedStartTime__c,
+                SchedEndTime__c,
+                Status__c,
+                CanceledDate__c,
+                StatusComment__c
+            FROM HOT_HistoricallyAssignedResource__c
+            WHERE ServiceResource__c = :resourceId AND ServiceResource__c != NULL
+            ORDER BY SchedStartTime__c DESC NULLS LAST, Id DESC
+        ];
+    }
 }

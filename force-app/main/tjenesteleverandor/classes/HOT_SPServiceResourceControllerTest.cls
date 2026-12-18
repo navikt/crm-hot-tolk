@@ -141,6 +141,57 @@ private class HOT_SPServiceResourceControllerTest {
         Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceInterests(null).isEmpty());
     }
 
+    @IsTest
+    static void returnsHistoricalAssignmentsRegardlessOfStatus() {
+        ServiceResource resource = [SELECT Id FROM ServiceResource LIMIT 1];
+        WorkType workType = HOT_TestDataFactory.createWorkType('Historical assignments');
+        insert workType;
+        HOT_Request__c request = HOT_TestDataFactory.createRequest('Historical assignments', workType);
+        insert request;
+        WorkOrder workOrder = HOT_TestDataFactory.createWorkOrder(request, workType);
+        insert workOrder;
+        WorkOrderLineItem lineItem = HOT_TestDataFactory.createWorkOrderLineItem(workOrder, workType);
+        insert lineItem;
+
+        myTriggers.disable(HOT_ServiceAppointmentHandler.class);
+        myTriggers.disable(HOT_ServiceAppointmentStatusHandler.class);
+        myTriggers.disable(HOT_ServiceAppointmentAccessHandler.class);
+        ServiceAppointment appointment = createAppointment(lineItem, resource.Id, 'Completed', true);
+        appointment.EarliestStartTime = Datetime.newInstance(Date.today().addDays(1), Time.newInstance(9, 0, 0, 0));
+        appointment.DueDate = appointment.EarliestStartTime.addHours(2);
+        appointment.SchedStartTime = appointment.EarliestStartTime;
+        appointment.SchedEndTime = appointment.DueDate;
+        insert appointment;
+
+        HOT_HistoricallyAssignedResource__c canceled = new HOT_HistoricallyAssignedResource__c(
+            ServiceResource__c = resource.Id,
+            ServiceAppointment__c = appointment.Id,
+            Status__c = 'Avlyst av bruker',
+            StatusComment__c = 'Testkommentar'
+        );
+        HOT_HistoricallyAssignedResource__c removed = new HOT_HistoricallyAssignedResource__c(
+            ServiceResource__c = resource.Id,
+            ServiceAppointment__c = appointment.Id,
+            Status__c = 'Tolk tatt av oppdraget'
+        );
+        insert new List<HOT_HistoricallyAssignedResource__c>{ canceled, removed };
+
+        List<HOT_HistoricallyAssignedResource__c> results = HOT_SPServiceResourceController.getServiceResourceHistoricalAssignments(
+            resource.Id
+        );
+        Map<Id, HOT_HistoricallyAssignedResource__c> resultsById = new Map<Id, HOT_HistoricallyAssignedResource__c>(
+            results
+        );
+        Assert.areEqual(new Set<Id>{ canceled.Id, removed.Id }, resultsById.keySet());
+        HOT_HistoricallyAssignedResource__c canceledResult = resultsById.get(canceled.Id);
+        Assert.areEqual(appointment.Id, canceledResult.ServiceAppointment__c);
+        Assert.isNotNull(canceledResult.ServiceAppointment__r.AppointmentNumber);
+        Assert.areEqual(appointment.SchedStartTime, canceledResult.SchedStartTime__c);
+        Assert.areEqual(appointment.SchedEndTime, canceledResult.SchedEndTime__c);
+        Assert.areEqual('Testkommentar', canceledResult.StatusComment__c);
+        Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceHistoricalAssignments(null).isEmpty());
+    }
+
     private static ServiceAppointment createAppointment(
         WorkOrderLineItem lineItem,
         Id resourceId,
