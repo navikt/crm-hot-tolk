@@ -3,15 +3,14 @@
     <fullName>PreventCompletedToNoneStatusChange</fullName>
     <active>true</active>
     <description>Oppdrag status satt til dekket, kan ikke endres tilbake til åpent.</description>
-   <errorConditionFormula>AND(
+    <errorConditionFormula>AND(
     NOT(ISNEW()),
-    ISPICKVAL(PRIORVALUE(Status), "Completed"),
-    ISPICKVAL(Status, "None"),
+    ISPICKVAL(PRIORVALUE(Status), &quot;Completed&quot;),
+    ISPICKVAL(Status, &quot;None&quot;),
     NOT(
         OR(
             $Permission.Validation_Override,
-            $Profile.Name = "Delegated Administrator - Tolk",
-            $Profile.Name = "System Administrator"
+            $Profile.Name = &quot;System Administrator&quot;
         )
     )
 )</errorConditionFormula>

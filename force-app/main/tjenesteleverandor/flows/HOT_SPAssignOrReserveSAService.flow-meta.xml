@@ -413,6 +413,23 @@
             </styleProperties>
         </fields>
         <fields>
+            <name>ReservedInterpreterGenderWarning</name>
+            <extensionName>c:hot_genderMismatchBanner</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>requestedGender</name>
+                <value>
+                    <elementReference>Get_Service_Appointment.HOT_UserPreferredGender__c</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>selectedResourceId</name>
+                <value>
+                    <elementReference>Get_Existing_Assigned_Resource.ServiceResourceId</elementReference>
+                </value>
+            </inputParameters>
+        </fields>
+        <fields>
             <name>DispatchFooter</name>
             <extensionName>c:hot_flowFooterButtons</extensionName>
             <fieldType>ComponentInstance</fieldType>
@@ -800,6 +817,23 @@
                     <stringValue>12</stringValue>
                 </width>
             </styleProperties>
+        </fields>
+        <fields>
+            <name>SelectedInterpreterGenderWarning</name>
+            <extensionName>c:hot_genderMismatchBanner</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>requestedGender</name>
+                <value>
+                    <elementReference>Get_Service_Appointment.HOT_UserPreferredGender__c</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>selectedResourceId</name>
+                <value>
+                    <elementReference>SelectedResource.value</elementReference>
+                </value>
+            </inputParameters>
         </fields>
         <fields>
             <name>AssignmentFooter</name>

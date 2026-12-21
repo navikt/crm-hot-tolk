@@ -1,4 +1,6 @@
-export const getRecord = jest.fn();
+import { createLdsTestWireAdapter } from '@salesforce/wire-service-jest-util';
+
+export const getRecord = createLdsTestWireAdapter(jest.fn());
 export const getRecordCreateDefaults = jest.fn();
 export const updateRecord = jest.fn().mockResolvedValue({});
 export const createRecord = jest.fn().mockResolvedValue({});

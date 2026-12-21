@@ -1,6 +1,9 @@
 <template>
     <template lwc:if={showBanner}>
-        <div class="slds-scoped-notification slds-media slds-media_center slds-theme_warning" role="status">
+        <div
+            class="slds-scoped-notification slds-media slds-media_center slds-theme_warning slds-m-bottom_large"
+            role="status"
+        >
             <div class="slds-media__figure">
                 <lightning-icon icon-name="utility:info" size="small" title="Advarsel"></lightning-icon>
             </div>
@@ -14,14 +17,16 @@
                 </p>
             </div>
             <div class="slds-shrink-none">
-                <button class="slds-button slds-button_icon slds-button_icon-small" title="Lukk" onclick={handleClose}>
+                <button
+                    type="button"
+                    class="slds-button slds-button_icon slds-button_icon-small"
+                    title="Lukk"
+                    onclick={handleClose}
+                >
                     <lightning-icon icon-name="utility:close" size="x-small"></lightning-icon>
                     <span class="slds-assistive-text">Lukk</span>
                 </button>
             </div>
         </div>
-    </template>
-    <template lwc:if={errorMessage}>
-        <p role="alert" class="slds-text-color_error">{errorMessage}</p>
     </template>
 </template>
