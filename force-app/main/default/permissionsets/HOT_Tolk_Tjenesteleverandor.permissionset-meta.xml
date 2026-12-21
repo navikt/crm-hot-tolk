@@ -712,11 +712,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>Person__c.INT_Sex__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>ServiceAppointment.ActualDuration</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -937,12 +932,12 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ServiceResource.AccountId</field>
+        <field>ServiceResource.CRM_Domain__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ServiceResource.CRM_Domain__c</field>
+        <field>ServiceResource.HOT_InterpreterGender__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
