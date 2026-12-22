@@ -338,6 +338,20 @@ public without sharing class HOT_ServiceAppointmentsSharingService {
 
     public static void recalculateManualSharing(List<ServiceAppointment> records) {
         Map<Id, ServiceAppointment> serviceAppointmentMap = new Map<Id, ServiceAppointment>(records);
+        Id tjenesteleverandorGroupId = getTjenesteleverandorGroupId();
+        Set<Id> sharedWithTjenesteleverandorIds = new Set<Id>();
+        if (tjenesteleverandorGroupId != null) {
+            for (ServiceAppointment appointment : [
+                SELECT Id
+                FROM ServiceAppointment
+                WHERE
+                    Id IN :serviceAppointmentMap.keySet()
+                    AND HOT_TjenesteleverandorStatus__c IN ('Transferred', 'Accepted')
+                    AND HOT_DelPol_IsHideRecord__c = false
+            ]) {
+                sharedWithTjenesteleverandorIds.add(appointment.Id);
+            }
+        }
         List<ServiceAppointmentShare> serviceAppointmentShares = [
             SELECT Id, UserOrGroupId, ParentId
             FROM ServiceAppointmentShare
@@ -345,6 +359,12 @@ public without sharing class HOT_ServiceAppointmentsSharingService {
         ];
         List<ServiceAppointmentShare> sharesToBeDeleted = new List<ServiceAppointmentShare>();
         for (ServiceAppointmentShare share : serviceAppointmentShares) {
+            if (
+                share.UserOrGroupId == tjenesteleverandorGroupId &&
+                sharedWithTjenesteleverandorIds.contains(share.ParentId)
+            ) {
+                continue;
+            }
             if (
                 share.UserOrGroupId !=
                 serviceAppointmentMap.get(share.ParentId).HOT_ServiceResource__r.RelatedRecordId ||
@@ -366,6 +386,7 @@ public without sharing class HOT_ServiceAppointmentsSharingService {
         } catch (Exception e) {
             handleException(e);
         }
+        grantAccessToTjenesteleverandorGroup(sharedWithTjenesteleverandorIds);
     }
 
     // @future
