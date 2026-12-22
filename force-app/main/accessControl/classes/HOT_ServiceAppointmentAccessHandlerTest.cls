@@ -130,6 +130,83 @@ private class HOT_ServiceAppointmentAccessHandlerTest {
         System.assertEquals('Edit', shares[0].AccessLevel, 'Accepted appointments require edit access');
     }
 
+    @IsTest
+    private static void testRecalculationPreservesAcceptedShare() {
+        assertRecalculationRetainsProviderAccess('Accepted', false, 'Edit');
+    }
+
+    @IsTest
+    private static void testRecalculationRepairsMissingAcceptedShare() {
+        assertRecalculationRetainsProviderAccess('Accepted', true, 'Edit');
+    }
+
+    @IsTest
+    private static void testRecalculationPreservesTransferredShare() {
+        assertRecalculationRetainsProviderAccess('Transferred', false, 'Read');
+    }
+
+    private static void assertRecalculationRetainsProviderAccess(
+        String providerStatus,
+        Boolean removeShare,
+        String expectedAccess
+    ) {
+        Group providerGroup = getTjenesteleverandorGroup();
+        ServiceAppointment appointment = createServiceAppointment();
+        appointment.HOT_TjenesteleverandorStatus__c = providerStatus;
+        appointment.HOT_IsRecalculateManualSharing__c = true;
+        update appointment;
+        ServiceAppointmentShare originalShare = [
+            SELECT Id
+            FROM ServiceAppointmentShare
+            WHERE ParentId = :appointment.Id AND UserOrGroupId = :providerGroup.Id AND RowCause = 'Manual'
+        ];
+        if (removeShare) {
+            delete originalShare;
+        }
+
+        Test.startTest();
+        Database.executeBatch(new HOT_RecalculateManualSharingBatch(), 10);
+        Test.stopTest();
+
+        List<ServiceAppointmentShare> shares = [
+            SELECT Id, AccessLevel
+            FROM ServiceAppointmentShare
+            WHERE ParentId = :appointment.Id AND UserOrGroupId = :providerGroup.Id AND RowCause = 'Manual'
+        ];
+        Assert.areEqual(1, shares.size(), 'Recalculation must retain or restore the provider share');
+        Assert.areEqual(expectedAccess, shares[0].AccessLevel);
+        if (!removeShare) {
+            Assert.areEqual(originalShare.Id, shares[0].Id, 'Existing provider shares must not be deleted');
+        }
+        Assert.isFalse([
+            SELECT HOT_IsRecalculateManualSharing__c FROM ServiceAppointment WHERE Id = :appointment.Id
+        ].HOT_IsRecalculateManualSharing__c);
+    }
+
+    @IsTest
+    private static void testRecalculationRemovesExpiredProviderShare() {
+        Group providerGroup = getTjenesteleverandorGroup();
+        ServiceAppointment appointment = createServiceAppointment();
+        appointment.HOT_TjenesteleverandorStatus__c = 'Expired';
+        appointment.HOT_IsRecalculateManualSharing__c = true;
+        update appointment;
+        insert new ServiceAppointmentShare(
+            ParentId = appointment.Id,
+            UserOrGroupId = providerGroup.Id,
+            AccessLevel = 'Read',
+            RowCause = 'Manual'
+        );
+
+        Test.startTest();
+        Database.executeBatch(new HOT_RecalculateManualSharingBatch(), 10);
+        Test.stopTest();
+
+        Assert.areEqual(0, [
+            SELECT COUNT() FROM ServiceAppointmentShare
+            WHERE ParentId = :appointment.Id AND UserOrGroupId = :providerGroup.Id AND RowCause = 'Manual'
+        ]);
+    }
+
     private static Group getTjenesteleverandorGroup() {
         List<Group> groups = [
             SELECT Id
