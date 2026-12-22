@@ -11,6 +11,8 @@ export default class Button extends LightningElement {
     @api hidden = false;
     @api title;
     @api type;
+    @api size;
+    @api value;
 
     @api focusButton() {
         this.template.querySelector('button').focus();

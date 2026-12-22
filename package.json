@@ -16,11 +16,11 @@
     },
     "devDependencies": {
         "@prettier/plugin-xml": "^3.4.2",
-        "@sa11y/jest": "^8.0.28",
-        "@salesforce/sfdx-lwc-jest": "^7.9.0",
+        "@sa11y/jest": "^8.4.1",
+        "@salesforce/sfdx-lwc-jest": "^8.0.2",
         "husky": "^9.1.7",
-        "lint-staged": "^17.6.1",
-        "prettier": "^3.10.1",
+        "lint-staged": "^17.7.0",
+        "prettier": "^3.10.3",
         "prettier-plugin-apex": "^2.4.0"
     },
     "lint-staged": {
