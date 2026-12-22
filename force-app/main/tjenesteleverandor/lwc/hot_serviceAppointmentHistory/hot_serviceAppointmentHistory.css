@@ -1,10 +1,5 @@
 @import 'c/hot_sharedFonts';
 
-/* c-hot_service-provider-common-table {
-    --table-content-font-size: 1.125rem;
-    --table-mobile-date-font-size: 1.125rem;
-} */
-
 .main-content {
     background-color: #ffffff;
     border-radius: 0.5rem;
