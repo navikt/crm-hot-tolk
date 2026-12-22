@@ -206,8 +206,7 @@ dialog.modal-container .close-btn:hover {
     display: block;
 }
 
-.cancellation-card,
-.message-card {
+.cancellation-card {
     margin-top: 1.75rem;
 }
 

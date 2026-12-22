@@ -62,11 +62,12 @@ jest.mock(
 );
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
-const appointment = (status) => ({
+const appointment = (status, message) => ({
     id: 'sa1',
     fields: {
         Status: { value: status },
-        HOT_TjenesteleverandorStatus__c: { value: 'Accepted' }
+        HOT_TjenesteleverandorStatus__c: { value: 'Accepted' },
+        HOT_MessageToServiceProvider__c: { value: message }
     }
 });
 const assigned = {
@@ -77,11 +78,11 @@ const assigned = {
     }
 };
 
-async function createComponent(status, records) {
+async function createComponent(status, records, message) {
     const element = createElement('c-hot-tjenesteleverandor-service-appointment-detail', { is: Detail });
     element.recordId = 'sa1';
     document.body.appendChild(element);
-    getRecord.emit(appointment(status));
+    getRecord.emit(appointment(status, message));
     getRelatedListRecords.emit({ records });
     await flush();
     getResources.emit([
@@ -92,7 +93,7 @@ async function createComponent(status, records) {
     return element;
 }
 
-describe('detail resource actions', () => {
+describe('appointment details', () => {
     beforeEach(() => {
         HTMLDialogElement.prototype.showModal = jest.fn(function () {
             this.open = true;
@@ -108,6 +109,14 @@ describe('detail resource actions', () => {
             document.body.removeChild(document.body.firstChild);
         }
         jest.clearAllMocks();
+    });
+
+    it('shows the Nav message immediately above the ordered time', async () => {
+        const element = await createComponent('None', [], 'Møt opp i resepsjonen.');
+        const message = element.shadowRoot.querySelector('.side-column .message-body');
+
+        expect(message.textContent).toBe('Møt opp i resepsjonen.');
+        expect(message.closest('section').nextElementSibling.querySelector('h2').textContent).toBe('Bestilt tid');
     });
 
     it('opens assignment with the selected resource and clears it for general actions', async () => {
