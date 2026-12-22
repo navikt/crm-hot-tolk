@@ -57,7 +57,7 @@ th {
     }
 }
 
-tr.row:hover {
+tr.row:not(.read-only-row):hover {
     cursor: pointer;
     background-color: #e5e7e9;
 }
