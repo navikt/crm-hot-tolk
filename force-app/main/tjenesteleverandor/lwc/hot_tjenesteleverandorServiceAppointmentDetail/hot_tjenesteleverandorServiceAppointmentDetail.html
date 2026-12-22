@@ -357,6 +357,27 @@
                                 </dd>
                             </div>
                         </dl>
+                        <div class="resource-actions" role="group" aria-label="Tolkehandlinger">
+                            <template for:each={highlightPanelButtons} for:item="button">
+                                <c-hot_button
+                                    key={button.value}
+                                    button-styling="secondary"
+                                    button-label={button.label}
+                                    size="small"
+                                    value={button.value}
+                                    disabled={button.disabled}
+                                    onbuttonclick={handleHighlightPanelAction}
+                                ></c-hot_button>
+                            </template>
+                        </div>
+                        <c-hot_tjenesteleverandor-interested-resources
+                            record-id={effectiveRecordId}
+                            assigned-service-resource-id={assignedServiceResourceId}
+                            assignment-state-known={assignmentStateKnown}
+                            action-label={interestedResourceAction}
+                            actions-disabled={areAssignmentActionsDisabled}
+                            onresourceaction={handleInterestedResourceAction}
+                        ></c-hot_tjenesteleverandor-interested-resources>
                     </section>
                     <section class="detail-card compact-card" aria-labelledby="ordered-time-heading">
                         <h2 id="ordered-time-heading" class="card-heading">Bestilt tid</h2>
@@ -416,14 +437,6 @@
                             </div>
                         </dl>
                     </section>
-                    <template lwc:if={showProviderResourceSections}>
-                        <section class="detail-card" aria-labelledby="interested-resources-heading">
-                            <h2 id="interested-resources-heading" class="card-heading">Interesserte ressurser</h2>
-                            <c-hot_tjenesteleverandor-interested-resources
-                                record-id={effectiveRecordId}
-                            ></c-hot_tjenesteleverandor-interested-resources>
-                        </section>
-                    </template>
                 </aside>
             </div>
 

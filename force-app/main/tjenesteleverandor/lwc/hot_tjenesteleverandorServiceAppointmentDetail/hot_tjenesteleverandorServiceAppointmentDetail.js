@@ -101,7 +101,20 @@ const FIELDS = [
     HOT_LATE_CANCELLATION_FIELD
 ];
 export default class HotTjenesteleverandorServiceAppointmentDetail extends NavigationMixin(LightningElement) {
-    @api recordId;
+    _recordId;
+
+    @api
+    get recordId() {
+        return this._recordId;
+    }
+
+    set recordId(value) {
+        const previousId = this.effectiveRecordId;
+        this._recordId = value;
+        if (previousId !== this.effectiveRecordId) {
+            this.assignedResourceResult = undefined;
+        }
+    }
 
     routeRecordId;
     recordData;
@@ -118,6 +131,7 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     isAcceptanceEligible = false;
     acceptanceDeadline;
     responseFeedback;
+    selectedServiceResourceId;
 
     renderedCallback() {
         if (!this.activeDialog) {
@@ -155,7 +169,12 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     get assignmentInputVariables() {
-        return [{ name: 'recordId', type: 'String', value: this.effectiveRecordId }];
+        return [
+            { name: 'recordId', type: 'String', value: this.effectiveRecordId },
+            ...(this.selectedServiceResourceId
+                ? [{ name: 'initialServiceResourceId', type: 'String', value: this.selectedServiceResourceId }]
+                : [])
+        ];
     }
 
     get changeInterpreterInputVariables() {
@@ -174,7 +193,11 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     @wire(CurrentPageReference)
     handlePageReference(pageReference) {
+        const previousId = this.effectiveRecordId;
         this.routeRecordId = pageReference?.state?.c__recordId;
+        if (previousId !== this.effectiveRecordId) {
+            this.assignedResourceResult = undefined;
+        }
     }
 
     @wire(getRecord, { recordId: '$effectiveRecordId', fields: FIELDS, optionalFields: PERSON_INFORMATION_FIELDS })
@@ -244,6 +267,25 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         return this.assignedResourceResult?.data?.records[0]?.id;
     }
 
+    get assignedServiceResourceId() {
+        const record = this.assignedResourceResult?.data?.records[0];
+        return getFieldValue(record, 'AssignedResource.ServiceResourceId');
+    }
+
+    get assignmentStateKnown() {
+        return Boolean(this.assignedResourceResult?.data);
+    }
+
+    get interestedResourceAction() {
+        if (!this.assignmentStateKnown) {
+            return undefined;
+        }
+        if (this.assignedResourceId) {
+            return this.showChangeInterpreterAction ? 'Endre tolk' : undefined;
+        }
+        return this.showAssignOrReserveButton ? 'Tildel' : undefined;
+    }
+
     get showRemoveInterpreterAction() {
         return (
             this.showAssignOrReserveAction &&
@@ -287,7 +329,7 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     get areAssignmentActionsDisabled() {
-        return Boolean(this.activeDialog) || this.isRemoving;
+        return Boolean(this.activeDialog) || this.isRemoving || !this.assignmentStateKnown;
     }
 
     get removalConfirmation() {
@@ -531,7 +573,6 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     syncRecordState() {
-
         this.hasCancellationDetails = CANCELLATION_FIELDS.some((fieldName) => {
             const value = this.getFieldValue(fieldName);
             return value !== null && value !== undefined && value !== '' && value !== false;
@@ -598,6 +639,7 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     handleHighlightPanelAction(event) {
+        this.selectedServiceResourceId = undefined;
         switch (event.detail) {
             case 'wanted-registration':
                 this.activeDialog = 'wanted-registration';
@@ -613,6 +655,24 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
             case 'remove-interpreter':
                 this.handleRemoveInterpreter();
                 break;
+        }
+    }
+
+    handleInterestedResourceAction(event) {
+        const resourceId = event.detail;
+        if (
+            !resourceId ||
+            resourceId === this.assignedServiceResourceId ||
+            !this.interestedResourceAction ||
+            this.areAssignmentActionsDisabled
+        ) {
+            return;
+        }
+        this.selectedServiceResourceId = resourceId;
+        if (this.assignedResourceId) {
+            this.handleChangeInterpreter();
+        } else {
+            this.handleAssignOrReserve();
         }
     }
 
@@ -636,6 +696,7 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     closeActionModal() {
         this.activeDialog = undefined;
+        this.selectedServiceResourceId = undefined;
         const dialog = this.template.querySelector('[data-id="action-dialog"]');
         if (dialog?.open) {
             dialog.close();
@@ -738,9 +799,20 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     async refreshAssignment() {
+        const recordId = this.effectiveRecordId;
+        const interestedResources = this.template.querySelector('c-hot_tjenesteleverandor-interested-resources');
         this.markListsForRefresh();
-        await notifyRecordUpdateAvailable([{ recordId: this.effectiveRecordId }]);
+        await notifyRecordUpdateAvailable([{ recordId }]);
+        if (recordId !== this.effectiveRecordId) {
+            return;
+        }
         await refreshApex(this.assignedResourceResult);
+        if (recordId !== this.effectiveRecordId) {
+            return;
+        }
+        if (interestedResources?.isConnected) {
+            await interestedResources.refresh();
+        }
         this.dispatchEvent(new RefreshEvent());
     }
 
