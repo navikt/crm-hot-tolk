@@ -73,6 +73,33 @@ private class HOT_TjenesteleverandorListControllerTest {
     }
 
     @IsTest
+    static void returnsNoHistoryWithoutRecordedRelease() {
+        ServiceAppointment appointment = [
+            SELECT Id
+            FROM ServiceAppointment
+            WHERE HOT_IsReleasedToTjenesteleverandor__c = TRUE
+            LIMIT 1
+        ];
+
+        System.runAs(getTestUser()) {
+            Assert.isTrue(
+                HOT_ServiceAppointmentHistoryController.getServiceAppointmentHistory(appointment.Id).isEmpty(),
+                'A released appointment without a field history cutoff must not return any history'
+            );
+        }
+    }
+
+    @IsTest
+    static void rejectsAnIdThatIsNotForAnAppointment() {
+        try {
+            HOT_ServiceAppointmentHistoryController.getServiceAppointmentHistory(UserInfo.getUserId());
+        } catch (AuraHandledException expected) {
+            return;
+        }
+        Assert.fail('An ID for a different object must be rejected');
+    }
+
+    @IsTest
     static void returnsTransferredAppointmentsCount() {
         Integer count;
         System.runAs(getTestUser()) {
