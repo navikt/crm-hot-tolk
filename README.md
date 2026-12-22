@@ -10,4 +10,4 @@ Løsningen benytter seg av
 - Field Service
 
 ## Lenker
-- https://confluence.adeo.no/display/DigiHoT/Team+HoT+CRM
+- https://nav.atlassian.net/wiki/spaces/DIGIHOT/pages/794919412/Team+HoT+CRM
