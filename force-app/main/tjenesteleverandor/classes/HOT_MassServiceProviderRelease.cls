@@ -140,7 +140,7 @@ public with sharing class HOT_MassServiceProviderRelease {
 
     private static String ineligibleReason(ServiceAppointment appointment) {
         if (appointment.HOT_IsReleasedToTjenesteleverandor__c != false) {
-            return 'Oppdraget er allerede frigitt til leverandør.';
+            return 'Oppdraget er allerede overført til leverandør.';
         }
         return appointment.Status == 'None' ? null : 'Oppdraget kan ikke frigis med gjeldende status.';
     }

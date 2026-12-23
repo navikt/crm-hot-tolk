@@ -112,7 +112,7 @@ private class HOT_MassServiceProviderReleaseTest {
             Assert.areEqual(4, preview.eligibleIds.size());
             Assert.isFalse(preview.eligibleIds.contains(selected[2].Id), 'Status must be None');
             Assert.isFalse(preview.eligibleIds.contains(selected[3].Id));
-            Assert.isTrue(preview.reviewRows.contains('Oppdraget er allerede frigitt til leverandør.'));
+            Assert.isTrue(preview.reviewRows.contains('Oppdraget er allerede overført til leverandør.'));
             Assert.isTrue(preview.reviewRows.contains('Oppdraget kan ikke frigis med gjeldende status.'));
             Assert.isTrue(preview.reviewRows.contains('"HOT_WorkTypeName__c":"workTypeName"'));
             Assert.areEqual(
@@ -141,7 +141,7 @@ private class HOT_MassServiceProviderReleaseTest {
             );
             Assert.isTrue(
                 confirmation.message.contains(
-                    selected[4].AppointmentNumber + ': Oppdraget er allerede frigitt til leverandør.'
+                    selected[4].AppointmentNumber + ': Oppdraget er allerede overført til leverandør.'
                 ),
                 confirmation.message
             );
