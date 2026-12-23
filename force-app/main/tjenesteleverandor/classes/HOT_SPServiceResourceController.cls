@@ -59,11 +59,7 @@ public with sharing class HOT_SPServiceResourceController {
                 AssignmentType__c,
                 WorkTypeName__c
             FROM HOT_WageClaim__c
-            WHERE
-                ServiceResource__c = :resourceId
-                AND Type__c = 'Claim on Wage'
-                AND Status__c != 'Rejected'
-                AND ServiceAppointment__r.HOT_IsReleasedToTjenesteleverandor__c = TRUE
+            WHERE ServiceResource__c = :resourceId AND Type__c = 'Claim on Wage' AND Status__c != 'Rejected'
             ORDER BY StartTime__c DESC NULLS LAST, Id ASC
         ];
     }
