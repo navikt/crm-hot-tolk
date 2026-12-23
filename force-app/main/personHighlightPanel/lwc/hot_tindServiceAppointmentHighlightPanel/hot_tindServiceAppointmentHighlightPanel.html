@@ -1,0 +1,29 @@
+<template>
+    <div class="appointmentBackground">
+        <template lwc:if={hasLoadError}>
+            <p class="slds-p-around_small" role="alert">Kunne ikke laste oppdraget.</p>
+        </template>
+        <template lwc:elseif={isLoading}>
+            <c-hot_tind-skeleton-loading-component></c-hot_tind-skeleton-loading-component>
+        </template>
+        <template lwc:else>
+            <lightning-layout class="panelBackground">
+                <c-hot_tind-snowfall></c-hot_tind-snowfall>
+                <div class="highlightPanel">
+                    <lightning-layout-item class="highlightPanelTop">
+                        <c-hot_tind-service-appointment-panel-top
+                            appointment={appointment.data}
+                        ></c-hot_tind-service-appointment-panel-top>
+                    </lightning-layout-item>
+                    <lightning-layout-item>
+                        <c-hot_tind-service-appointment-panel-bot
+                            record-id={recordId}
+                            appointment={appointment.data}
+                            object-info={objectInfo.data}
+                        ></c-hot_tind-service-appointment-panel-bot>
+                    </lightning-layout-item>
+                </div>
+            </lightning-layout>
+        </template>
+    </div>
+</template>

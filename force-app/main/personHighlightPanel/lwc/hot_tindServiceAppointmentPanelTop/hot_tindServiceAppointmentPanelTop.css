@@ -1,0 +1,30 @@
+.appointmentNumber {
+    font-size: 1.5rem;
+    color: white;
+}
+
+.appointmentInfo {
+    font-size: 1rem;
+    color: white;
+}
+
+.custom-padding-around-small {
+    padding: 0.5rem;
+}
+
+.custom-padding-left {
+    padding-left: 1.875rem;
+}
+
+.custom-padding-left-small {
+    padding-left: 0.5rem;
+}
+
+.custom-grid-vertical-align-center {
+    display: flex;
+    align-items: center;
+}
+
+.appointment-info-container {
+    flex-wrap: wrap;
+}

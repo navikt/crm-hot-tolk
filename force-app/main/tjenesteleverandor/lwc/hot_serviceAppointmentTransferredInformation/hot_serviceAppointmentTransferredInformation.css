@@ -1,0 +1,15 @@
+.transfer-card {
+    background: light-dark(#fff4e3, #3f1701);
+    color: light-dark(#3f1701, #ffe8c1);
+}
+
+.transfer-section-title {
+    background: light-dark(#feba55, #793003);
+    color: inherit;
+}
+
+.transfer-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    column-gap: 1rem;
+}

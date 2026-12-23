@@ -1,0 +1,7 @@
+.actions {
+    flex-wrap: wrap;
+}
+
+.actions .slds-button:hover {
+    color: var(--primaryBackgroundColor);
+}

@@ -29,6 +29,14 @@
                 </button>
             </template>
         </div>
+        <template lwc:if={resourcesError}>
+            <p class="details-error slds-text-heading_small" role="alert">Kunne ikke hente tjenesteressurser.</p>
+        </template>
+        <template lwc:if={preselectionError}>
+            <p class="details-error slds-text-heading_small" role="alert">
+                Den valgte tolken er ikke tilgjengelig. Velg en annen tolk.
+            </p>
+        </template>
         <template lwc:if={showResults}>
             <ul class="search-results" role="listbox" aria-label="Søkeresultater">
                 <template for:each={matchingResources} for:item="resource">
@@ -42,11 +50,26 @@
                             onclick={handleResourceSelect}
                         >
                             <span>{resource.Name}</span>
-                            <template lwc:if={resource.HOT_IsEmployedInterpreter__c}>
-                                <c-hot_tag label="Ansatt" variant="moderate" size="small" color="info"></c-hot_tag>
+                            <template lwc:if={searchServiceProviderDispatcher}>
+                                <c-hot_tag
+                                    label="Leverandør formidler"
+                                    variant="moderate"
+                                    size="small"
+                                    color="info"
+                                ></c-hot_tag>
                             </template>
-                            <template lwc:if={resource.HOT_IsFreelanceInterpreter__c}>
-                                <c-hot_tag label="Frilanstolk" variant="moderate" size="small" color="info"></c-hot_tag>
+                            <template lwc:else>
+                                <template lwc:if={resource.HOT_IsEmployedInterpreter__c}>
+                                    <c-hot_tag label="Ansatt" variant="moderate" size="small" color="info"></c-hot_tag>
+                                </template>
+                                <template lwc:if={resource.HOT_IsFreelanceInterpreter__c}>
+                                    <c-hot_tag
+                                        label="Frilanstolk"
+                                        variant="moderate"
+                                        size="small"
+                                        color="info"
+                                    ></c-hot_tag>
+                                </template>
                             </template>
                         </button>
                     </li>
@@ -59,17 +82,29 @@
             </div>
         </template>
         <template lwc:if={detailsError}>
-            <p class="details-error" role="alert">Kunne ikke hente informasjon om tjenesteressursen.</p>
+            <p class="details-error slds-text-heading_small" role="alert">
+                Kunne ikke hente informasjon om tjenesteressursen.
+            </p>
         </template>
         <template lwc:if={selectedResource}>
             <section class="resource-card" aria-label="Valgt tjenesteressurs">
                 <h2 class="resource-name">{selectedResource.name}</h2>
                 <div class="resource-tags">
-                    <template lwc:if={selectedResource.isEmployedInterpreter}>
-                        <c-hot_tag label="Ansatt" variant="moderate" size="small" color="info"></c-hot_tag>
+                    <template lwc:if={searchServiceProviderDispatcher}>
+                        <c-hot_tag
+                            label="Leverandør formidler"
+                            variant="moderate"
+                            size="small"
+                            color="info"
+                        ></c-hot_tag>
                     </template>
-                    <template lwc:if={selectedResource.isFreelanceInterpreter}>
-                        <c-hot_tag label="Frilanstolk" variant="moderate" size="small" color="info"></c-hot_tag>
+                    <template lwc:else>
+                        <template lwc:if={selectedResource.isEmployedInterpreter}>
+                            <c-hot_tag label="Ansatt" variant="moderate" size="small" color="info"></c-hot_tag>
+                        </template>
+                        <template lwc:if={selectedResource.isFreelanceInterpreter}>
+                            <c-hot_tag label="Frilanstolk" variant="moderate" size="small" color="info"></c-hot_tag>
+                        </template>
                     </template>
                     <c-hot_tag label={overlapLabel} variant="moderate" size="small" color={overlapColor}></c-hot_tag>
                     <template lwc:if={hasRegionMismatch}>
