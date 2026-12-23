@@ -3,6 +3,6 @@
     <fullName>HOT_IsReleasedToTjenesteleverandor__c</fullName>
     <defaultValue>false</defaultValue>
     <label>Released to tjenesteleverandør</label>
-    <trackHistory>false</trackHistory>
+    <trackHistory>true</trackHistory>
     <type>Checkbox</type>
 </CustomField>

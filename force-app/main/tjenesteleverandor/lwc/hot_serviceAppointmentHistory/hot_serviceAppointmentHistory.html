@@ -1,0 +1,25 @@
+<template>
+    <section class="main-content" aria-labelledby="history-heading">
+        <h2 id="history-heading">Oppdragshistorikk</h2>
+        <template lwc:if={error}>
+            <c-hot_local-alert
+                type="error"
+                content-view="title-only"
+                title="Kunne ikke hente oppdragshistorikken. Prøv å laste siden på nytt."
+            ></c-hot_local-alert>
+        </template>
+        <template lwc:elseif={hasRecords}>
+            <c-hot_service-provider-common-table
+                aria-label="Oppdragshistorikk"
+                columns={columns}
+                records={records}
+                content-size="big"
+                read-only
+            ></c-hot_service-provider-common-table>
+        </template>
+        <p lwc:elseif={records} class="empty-state" aria-live="polite">Det finnes ingen oppdragshistorikk.</p>
+        <div lwc:elseif={recordId} class="loading-state" role="status" aria-label="Laster oppdragshistorikk">
+            <c-hot_loader size="3xlarge"></c-hot_loader>
+        </div>
+    </section>
+</template>

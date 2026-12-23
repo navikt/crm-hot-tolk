@@ -7,6 +7,7 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
     @api iconByValue;
 
     @api checkbox = false;
+    @api readOnly = false;
     @api checkedRows = [];
     selectedRowId;
     showAllRows = false;
@@ -98,6 +99,14 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
         return this.rowCount !== undefined && this.records?.length > this.rowCount;
     }
 
+    get cellRole() {
+        return this.readOnly ? null : 'button';
+    }
+
+    get cellTabIndex() {
+        return this.readOnly ? null : '0';
+    }
+
     get showAllButton() {
         return this.hasMoreRows && !this.showAllRows;
     }
@@ -187,7 +196,7 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
                 checked: this.checkedRows.includes(id),
                 fields: fields,
                 ariaLabelTheme: ariaLabelTheme ? `Velg ${ariaLabelTheme}` : '',
-                rowClass: `row${this.selectedRowId === id ? ' selected-row' : ''}`
+                rowClass: `row${this.readOnly ? ' read-only-row' : this.selectedRowId === id ? ' selected-row' : ''}`
             });
             this.recordMap[id] = record;
         }
@@ -223,6 +232,7 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
     }
 
     handleOnRowClick(event) {
+        if (this.readOnly) return;
         const rowId = event.currentTarget.dataset.id;
         this.selectedRowId = rowId;
 
@@ -233,6 +243,7 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
     }
 
     handleOnRowKeyDown(event) {
+        if (this.readOnly) return;
         if (event.code === 'Space') {
             const focusElement = event.target;
 
