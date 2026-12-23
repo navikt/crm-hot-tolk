@@ -365,10 +365,6 @@ dialog.modal-container .close-btn:hover {
     min-height: 60vh;
 }
 
-.error-message {
-    justify-content: flex-start;
-}
-
 .acceptance-message {
     justify-content: flex-start;
     margin-bottom: 1rem;

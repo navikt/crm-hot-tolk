@@ -137,28 +137,37 @@
                                     lwc:if={tab.loading}
                                     class="slds-grid slds-grid_align-center slds-p-vertical_large"
                                 >
-                                    <c-hot_loader title="Laster oppdrag" size="small"></c-hot_loader>
+                                    <c-hot_loader title={tab.loadingTitle} size="small"></c-hot_loader>
                                 </div>
                                 <c-hot_local-alert
                                     lwc:elseif={tab.errorMessage}
+                                    class="slds-show slds-size_1-of-1 slds-medium-size_1-of-2"
                                     type="error"
                                     content-view="title-only"
                                     title={tab.errorMessage}
                                 ></c-hot_local-alert>
                                 <c-hot_info-card
                                     lwc:elseif={tab.showEmptyBanner}
+                                    class="slds-show slds-size_1-of-1 slds-medium-size_1-of-2"
                                     title={tab.emptyBannerTitle}
                                     type="info"
                                     show-icon
                                 ></c-hot_info-card>
                                 <template lwc:else>
+                                    <c-hot_info-card
+                                        lwc:if={tab.infoBannerTitle}
+                                        class="slds-show slds-size_1-of-1 slds-medium-size_1-of-2 slds-m-bottom_medium"
+                                        title={tab.infoBannerTitle}
+                                        type="info"
+                                        show-icon
+                                    ></c-hot_info-card>
                                     <c-hot_service-provider-common-table
                                         aria-label={tab.label}
                                         columns={tab.columns}
                                         records={tab.records}
                                         row-count="6"
                                         content-size="big"
-                                        data-details-page={tab.detailsPage}
+                                        data-appointment-id-field={tab.appointmentIdField}
                                         onrowclick={handleTableRowClick}
                                     ></c-hot_service-provider-common-table>
                                 </template>

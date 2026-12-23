@@ -69,6 +69,7 @@ export default class Hot_serviceProviderCommonTable extends LightningElement {
             'Ikke tildelt deg',
             'Withdrawn',
             'Tatt av oppdraget',
+            'Tolk tatt av oppdraget',
             'Canceled',
             'Avlyst',
             'Canceled by Interpreter',
