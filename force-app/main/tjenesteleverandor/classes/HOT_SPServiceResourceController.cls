@@ -55,6 +55,7 @@ public with sharing class HOT_SPServiceResourceController {
                 ServiceAppointmentName__c,
                 StartTime__c,
                 EndTime__c,
+                toLabel(Reason__c),
                 AssignmentType__c,
                 WorkTypeName__c
             FROM HOT_WageClaim__c

@@ -11,6 +11,7 @@ export const wageClaimColumns = [
     { name: 'ServiceAppointmentName__c', label: 'Oppdrag' },
     { name: 'startTime', label: 'Starttid' },
     { name: 'endTime', label: 'Slutttid' },
+    { name: 'Reason__c', label: 'Årsak' },
     { name: 'AssignmentType__c', label: 'Oppdragstype' },
     { name: 'WorkTypeName__c', label: 'Arbeidstype' }
 ];

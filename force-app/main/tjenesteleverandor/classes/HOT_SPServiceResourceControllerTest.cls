@@ -89,10 +89,12 @@ private class HOT_SPServiceResourceControllerTest {
         older.ServiceAppointment__c = released.Id;
         older.Type__c = 'Claim on Wage';
         older.Status__c = null;
+        older.Reason__c = null;
         HOT_WageClaim__c newer = HOT_TestDataFactory.createWageClaim(resource);
         newer.ServiceAppointment__c = released.Id;
         newer.Type__c = 'Claim on Wage';
         newer.Status__c = null;
+        newer.Reason__c = 'Cancelled';
         newer.StartTime__c = older.StartTime__c.addDays(1);
         newer.EndTime__c = older.EndTime__c.addDays(1);
         HOT_WageClaim__c rejected = HOT_TestDataFactory.createWageClaim(resource);
@@ -116,7 +118,9 @@ private class HOT_SPServiceResourceControllerTest {
         Assert.areEqual(newer.Id, results[0].Id);
         Assert.areEqual(newer.StartTime__c, results[0].StartTime__c);
         Assert.areEqual(newer.EndTime__c, results[0].EndTime__c);
+        Assert.isNotNull(results[0].Reason__c);
         Assert.areEqual(older.Id, results[1].Id);
+        Assert.isNull(results[1].Reason__c);
         Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceWageClaims(null).isEmpty());
     }
 
