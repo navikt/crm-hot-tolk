@@ -75,7 +75,7 @@ private class HOT_SPServiceResourceControllerTest {
     }
 
     @IsTest
-    static void returnsOnlyNonRejectedWageClaimsForReleasedAppointments() {
+    static void returnsNonRejectedWageClaimsRegardlessOfAppointmentRelease() {
         ServiceResource resource = [SELECT Id FROM ServiceResource LIMIT 1];
         WorkOrderLineItem lineItem = createLineItem('Service resource wage claims');
         myTriggers.disable(HOT_ServiceAppointmentHandler.class);
@@ -108,19 +108,25 @@ private class HOT_SPServiceResourceControllerTest {
         unreleasedClaim.ServiceAppointment__c = unreleased.Id;
         unreleasedClaim.Type__c = 'Claim on Wage';
         unreleasedClaim.Status__c = null;
+        unreleasedClaim.StartTime__c = older.StartTime__c.addDays(-1);
+        unreleasedClaim.EndTime__c = older.EndTime__c.addDays(-1);
         HOT_WageClaim__c unlinkedClaim = HOT_TestDataFactory.createWageClaim(resource);
         unlinkedClaim.Type__c = 'Claim on Wage';
         unlinkedClaim.Status__c = null;
+        unlinkedClaim.StartTime__c = older.StartTime__c.addDays(-2);
+        unlinkedClaim.EndTime__c = older.EndTime__c.addDays(-2);
         insert new List<HOT_WageClaim__c>{ older, newer, rejected, availability, unreleasedClaim, unlinkedClaim };
 
         List<HOT_WageClaim__c> results = HOT_SPServiceResourceController.getServiceResourceWageClaims(resource.Id);
-        Assert.areEqual(2, results.size());
+        Assert.areEqual(4, results.size());
         Assert.areEqual(newer.Id, results[0].Id);
         Assert.areEqual(newer.StartTime__c, results[0].StartTime__c);
         Assert.areEqual(newer.EndTime__c, results[0].EndTime__c);
         Assert.isNotNull(results[0].Reason__c);
         Assert.areEqual(older.Id, results[1].Id);
         Assert.isNull(results[1].Reason__c);
+        Assert.areEqual(unreleasedClaim.Id, results[2].Id);
+        Assert.areEqual(unlinkedClaim.Id, results[3].Id);
         Assert.isTrue(HOT_SPServiceResourceController.getServiceResourceWageClaims(null).isEmpty());
     }
 
