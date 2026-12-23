@@ -1,6 +1,6 @@
 @import 'c/hot_sharedFonts';
 
-.transfer-feedback {
+.modal-feedback {
     display: block;
     margin-bottom: 0.5rem;
 }

@@ -58,13 +58,18 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
     isEmptyResultRefreshPending = false;
     isRefreshPending = false
     checkedServiceAppointments = [];
-    showTransferModal = false;
+    activeModal = undefined;
+    
     transferRecordIds = [];
     transferInputVariables = [];
-    transferError;
-    transferFeedback;
+    
+    assignRecordIds = [];
+    assignmentInputVariables = [];
+    
+    modalError;
+    modalFeedback;
+    
     wiredReservedAppointments;
-
     showServiceAppointmentDetailsModal = false;
     serviceAppointment;
     selectedRecordId;
@@ -75,7 +80,7 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
     }
 
     syncModalState() {
-        if (this.showTransferModal || this.showServiceAppointmentDetailsModal) {
+        if (this.activeModal || this.showServiceAppointmentDetailsModal) {
             if (!this.pageScrollLock) {
                 const element = document.scrollingElement;
                 this.pageScrollLock = {
@@ -88,10 +93,9 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
         } else {
             this.unlockPageScroll();
         }
-        const transferDialog = this.template.querySelector('[data-id="transfer-dialog"]');
-        if (this.showTransferModal && transferDialog && !transferDialog.open) {
-            transferDialog.showModal();
-        }
+
+        const dialog = this.template.querySelector(`[data-id="bulk-action-dialog"]`);
+        if (dialog && this.activeModal && !dialog.open) dialog.showModal();
     }
 
     disconnectedCallback() {
@@ -160,11 +164,39 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
     }
 
     get isTransferDisabled() {
-        return this.checkedServiceAppointments.length === 0 || this.showTransferModal;
+        return this.checkedServiceAppointments.length === 0 || this.activeModal === 'transfer';
+    }
+
+    get isAssignDisabled() {
+        return this.checkedServiceAppointments.length === 0 || this.activeModal === 'assign';
+    }
+
+    get bulkActionButtons() {
+        return [
+            { label: 'Overfør', action: 'transfer', disabled: this.isTransferDisabled, styling: 'secondary' },
+            { label: 'Tildel', action: 'assign', disabled: this.isAssignDisabled, styling: 'primary' }
+        ];
     }
 
     get selectedAppointmentsLabel() {
         return `${this.checkedServiceAppointments.length} oppdrag valgt`;
+    }
+
+    get isAssignModalOpen() {
+        return this.activeModal === 'assign';
+    }
+
+    get isTransferModalOpen() {
+        return this.activeModal === 'transfer';
+    }
+
+    get modalHeader() {
+        switch (this.activeModal){
+            case 'transfer':
+                return 'Overfør oppdrag til annen formidler';
+            case 'assign':
+                return 'Tildel oppdrag til tolk';
+        }
     }
 
     @wire(getReservedServiceAppointments)
@@ -262,23 +294,56 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
 
     handleRowChecked(event) {
         this.checkedServiceAppointments = [...event.detail.checkedRows];
-        this.transferFeedback = undefined;
+        this.modalFeedback = undefined;
+    }
+
+    handleBulkAction(event) {
+        switch (event.currentTarget.dataset.id) {
+            case 'assign':
+                this.handleAssign();
+                break;
+            case 'transfer':
+                this.handleTransfer();
+                break;
+        } 
     }
 
     handleTransfer() {
         if (this.isTransferDisabled) {
+                return;
+            }
+            
+            this.transferRecordIds = [...this.checkedServiceAppointments];
+            this.transferInputVariables = [{ name: 'recordIds', type: 'String', value: this.transferRecordIds }];
+            this.modalError = undefined;
+            this.modalFeedback = undefined;
+            this.activeModal = 'transfer';
+        }
+
+    handleAssign() {
+        if (this.isAssignDisabled) {
             return;
         }
-        this.transferRecordIds = [...this.checkedServiceAppointments];
-        this.transferInputVariables = [{ name: 'recordIds', type: 'String', value: this.transferRecordIds }];
-        this.transferError = undefined;
-        this.transferFeedback = undefined;
-        this.showTransferModal = true;
+        this.assignRecordIds = [...this.checkedServiceAppointments];
+        this.assignmentInputVariables = [{ name: 'recordIds', type: 'String', value: this.assignRecordIds }];
+        this.modalError = undefined;
+        this.modalFeedback = undefined;
+        this.activeModal = 'assign';
     }
 
-    closeTransferModal() {
-        this.showTransferModal = false;
-        const dialog = this.template.querySelector('[data-id="transfer-dialog"]');
+    closeBulkActionModal(event) {
+        const shouldRefresh = 
+            this.activeModal &&
+            (event?.type === 'close' || event?.type === 'click');
+            
+        this.activeModal = undefined;
+        
+        if (shouldRefresh) {
+            sessionStorage.setItem(LIST_REFRESH_KEY, String(Date.now()));
+            void this.refreshIfRequested({ background: true });
+        }
+        
+        const dialog = this.template.querySelector('[data-id="bulk-action-dialog"]');
         if (dialog?.open) {
             dialog.close();
         }
@@ -287,23 +352,52 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
     async handleTransferStatusChange(event) {
         const { status, outputVariables } = event.detail;
         if (status === 'ERROR') {
-            this.transferError = 'Overføringen kunne ikke fullføres. Lukk vinduet og prøv igjen.';
+            this.modalError = 'Overføringen kunne ikke fullføres. Lukk vinduet og prøv igjen.';
             return;
         }
         if (status !== 'FINISHED' && status !== 'FINISHED_SCREEN') {
             return;
         }
         const transferred = outputVariables?.find((variable) => variable.name === 'transferred')?.value === true;
-        this.closeTransferModal();
+        this.closeBulkActionModal();
         if (!transferred) {
             return;
         }
         this.checkedServiceAppointments = [];
         this.template.querySelector('c-hot_service-provider-common-table')?.unsetCheckboxes();
-        this.transferFeedback = `${this.transferRecordIds.length} oppdrag overført.`;
+        this.modalFeedback = `${this.transferRecordIds.length} oppdrag overført.`;
         sessionStorage.setItem(LIST_REFRESH_KEY, String(Date.now()));
         void this.refreshIfRequested();
     }
+
+    handleAssignmentStatusChange(event) {
+    const { status, outputVariables } = event.detail;
+
+    if (status === 'ERROR') {
+        this.modalError = 'Tildelingen kunne ikke fullføres. Lukk vinduet og prøv igjen.';
+        return;
+    }
+
+    if (status !== 'FINISHED' && status !== 'FINISHED_SCREEN') {
+        return;
+    }
+
+    const dispatchedCount = Number(
+        outputVariables?.find(({ name }) => name === 'dispatchedCount')?.value ?? 0
+    );
+
+    this.closeBulkActionModal();
+
+    if (dispatchedCount <= 0) {
+        return;
+    }
+
+    this.checkedServiceAppointments = [];
+    this.template.querySelector('c-hot_freelance-common-table')?.unsetCheckboxes();
+    this.modalFeedback = `${dispatchedCount} oppdrag tildelt.`;
+    sessionStorage.setItem(LIST_REFRESH_KEY, String(Date.now()));
+    void this.refreshIfRequested();
+}
 
     reconcileCheckedRows() {
         if (!this.hasLoadedAppointments || (this.showOnlyPreferredRegions && !this.hasLoadedPreferences)) {
@@ -366,14 +460,16 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
         this.selectedRecordId = undefined;
     }
 
-    async refreshIfRequested() {
+    async refreshIfRequested({ background = false } = {}) {
             const marker = sessionStorage.getItem(LIST_REFRESH_KEY);
             if (!marker || !this.wiredReservedAppointments || this.isRefreshPending) {
                 return;
             }
     
             this.isRefreshPending = true;
-            this.dataLoader = true;
+            if (!background) {
+                this.dataLoader = true;
+            }
             try {
                 await refreshApex(this.wiredReservedAppointments);
                 this.error = undefined;
@@ -385,7 +481,7 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
                 this.records = [];
             } finally {
                 this.isRefreshPending = false;
-                this.dataLoader = false;
+                if (!background) this.dataLoader = false;
             }
         }
 
