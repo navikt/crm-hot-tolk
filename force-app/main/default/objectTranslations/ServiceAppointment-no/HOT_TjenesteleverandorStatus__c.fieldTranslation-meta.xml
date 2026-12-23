@@ -4,7 +4,7 @@
     <name>HOT_TjenesteleverandorStatus__c</name>
     <picklistValues>
         <masterLabel>Accepted</masterLabel>
-        <translation>Bekreftet av tjenesteleverandør</translation>
+        <translation>Bekreftet av leverandør</translation>
     </picklistValues>
     <picklistValues>
         <masterLabel>Expired</masterLabel>
@@ -12,6 +12,6 @@
     </picklistValues>
     <picklistValues>
         <masterLabel>Transferred</masterLabel>
-        <translation>Overført til tjenesteleverandør</translation>
+        <translation>Overført til leverandør</translation>
     </picklistValues>
 </CustomFieldTranslation>
