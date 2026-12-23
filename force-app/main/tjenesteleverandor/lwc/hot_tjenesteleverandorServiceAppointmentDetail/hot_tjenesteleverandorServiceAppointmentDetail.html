@@ -283,13 +283,6 @@
                         </div>
                     </section>
 
-                    <template lwc:if={messageToServiceProvider}>
-                        <section class="detail-card message-card" aria-labelledby="nav-message-heading">
-                            <h2 id="nav-message-heading" class="card-heading">Beskjed fra Nav</h2>
-                            <p class="message-body multiline-value">{messageToServiceProvider}</p>
-                        </section>
-                    </template>
-
                     <template lwc:if={hasCancellationDetails}>
                         <section class="detail-card cancellation-card" aria-labelledby="cancellation-heading">
                             <h2 id="cancellation-heading" class="card-heading">Avlysning</h2>
@@ -386,6 +379,12 @@
                             onresourceaction={handleInterestedResourceAction}
                         ></c-hot_tjenesteleverandor-interested-resources>
                     </section>
+                    <template lwc:if={messageToServiceProvider}>
+                        <section class="detail-card" aria-labelledby="nav-message-heading">
+                            <h2 id="nav-message-heading" class="card-heading">Beskjed fra Nav</h2>
+                            <p class="message-body multiline-value">{messageToServiceProvider}</p>
+                        </section>
+                    </template>
                     <section class="detail-card compact-card" aria-labelledby="ordered-time-heading">
                         <h2 id="ordered-time-heading" class="card-heading">Bestilt tid</h2>
                         <dl class="time-grid">
@@ -454,6 +453,9 @@
                     service-appointment-status={providerStatus}
                 ></c-hot_tjenesteleverandor-sa-threads>
             </section>
+            <div class="slds-m-top_medium">
+                <c-hot_service-appointment-history record-id={effectiveRecordId}></c-hot_service-appointment-history>
+            </div>
         </template>
     </article>
 </template>
