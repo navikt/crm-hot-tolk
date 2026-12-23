@@ -1,0 +1,15 @@
+<template>
+    <lightning-layout class="appointment-info-container custom-padding-left-small">
+        <lightning-layout-item class="custom-padding-around-small custom-grid-vertical-align-center" aria-hidden="true">
+            <lightning-icon variant="inverse" icon-name="utility:edit_form" alternative-text="Oppdrag"></lightning-icon>
+        </lightning-layout-item>
+        <lightning-layout-item
+            class="custom-padding-left-small slds-page-header__title custom-grid-vertical-align-center"
+        >
+            <h2 class="appointmentNumber">{appointmentNumber}</h2>
+        </lightning-layout-item>
+        <lightning-layout-item class="custom-padding-left custom-grid-vertical-align-center">
+            <p class="appointmentInfo">{formattedAppointmentInfo}</p>
+        </lightning-layout-item>
+    </lightning-layout>
+</template>

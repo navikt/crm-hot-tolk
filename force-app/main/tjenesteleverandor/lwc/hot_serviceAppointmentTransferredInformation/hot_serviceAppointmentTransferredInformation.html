@@ -1,0 +1,48 @@
+<template>
+    <article lwc:if={recordId} class="slds-card slds-p-around_small transfer-card">
+        <div lwc:if={warning} class="slds-m-bottom_medium">
+            <c-hot_info-card
+                title={warning.title}
+                content={warning.description}
+                type="warning"
+                show-icon="true"
+            ></c-hot_info-card>
+        </div>
+        <p lwc:elseif={hasStatusError} class="slds-m-bottom_medium" role="alert">Kunne ikke laste leverandørstatus.</p>
+        <lightning-record-view-form record-id={recordId} object-api-name="ServiceAppointment">
+            <div class="slds-section slds-is-open slds-m-top_none">
+                <h3 class="slds-section__title transfer-section-title slds-p-horizontal_small slds-p-vertical_x-small">
+                    <span class="slds-truncate" title="Leverandør-informasjon"> Leverandør informasjon </span>
+                </h3>
+                <div class="slds-section__content slds-p-top_small">
+                    <div class="transfer-fields">
+                        <div>
+                            <lightning-output-field
+                                field-name="HOT_TjenesteleverandorStatus__c"
+                                variant="label-stacked"
+                            ></lightning-output-field>
+                            <lightning-output-field
+                                field-name="HOT_MessageToServiceProvider__c"
+                                variant="label-stacked"
+                            ></lightning-output-field>
+                            <lightning-output-field
+                                field-name="HOT_TjenesteleverandorTransferDate__c"
+                                variant="label-stacked"
+                            ></lightning-output-field>
+                        </div>
+                        <div>
+                            <lightning-output-field
+                                field-name="HOT_TjenesteleverandorDeadline__c"
+                                variant="label-stacked"
+                            ></lightning-output-field>
+                            <lightning-output-field
+                                field-name="HOT_TjenesteleverandorAcceptDate__c"
+                                variant="label-stacked"
+                            ></lightning-output-field>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </lightning-record-view-form>
+    </article>
+</template>

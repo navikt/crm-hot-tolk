@@ -1,0 +1,26 @@
+.appointmentBackground {
+    --primaryBackgroundColor: rgb(1, 68, 134);
+    --secondaryBackgroundColor: #ffffff;
+    background: var(--primaryBackgroundColor);
+    border-radius: 0.25rem;
+    color: var(--secondaryBackgroundColor);
+    overflow: hidden;
+}
+
+.panelBackground {
+    position: relative;
+}
+
+.highlightPanel {
+    position: relative;
+    line-height: 1.5rem;
+    width: 100%;
+}
+
+.highlightPanelTop {
+    min-height: 5.5rem;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    flex-wrap: wrap;
+}
