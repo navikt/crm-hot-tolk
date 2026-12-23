@@ -338,7 +338,7 @@
             <defaultValue>
                 <elementReference>CurrentServiceAppointment.HOT_MessageToServiceProvider__c</elementReference>
             </defaultValue>
-            <fieldText>Beskjed til tjenesteleverandør</fieldText>
+            <fieldText>Beskjed til leverandør</fieldText>
             <fieldType>LargeTextArea</fieldType>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>false</isRequired>
@@ -351,7 +351,7 @@
                 </width>
             </styleProperties>
         </fields>
-        <nextOrFinishButtonLabel>Frigi til tjenesteleverandør</nextOrFinishButtonLabel>
+        <nextOrFinishButtonLabel>Frigi til leverandør</nextOrFinishButtonLabel>
         <showFooter>true</showFooter>
         <showHeader>false</showHeader>
     </screens>
@@ -365,7 +365,8 @@
         <allowPause>false</allowPause>
         <fields>
             <name>Info</name>
-            <fieldText>&lt;p&gt;Oppdraget kan ikke frigis, ettersom en ressurs er satt opp.&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;Oppdraget kan ikke frigis, ettersom en ressurs er satt
+                opp.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
             <styleProperties>
                 <verticalAlignment>
@@ -413,7 +414,9 @@
         <allowPause>false</allowPause>
         <fields>
             <name>CloseWindowText</name>
-            <fieldText>&lt;p&gt;&lt;span style=&quot;color: rgb(23, 43, 77); font-family: &amp;quot;Segoe UI&amp;quot;, sans-serif; font-size: 11pt;&quot;&gt;Oppdatert, lukk vinduet&lt;/span&gt;&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;&lt;span style=&quot;color: rgb(23, 43, 77); font-family:
+                &amp;quot;Segoe UI&amp;quot;, sans-serif; font-size: 11pt;&quot;&gt;Oppdatert, lukk
+                vinduet&lt;/span&gt;&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
             <styleProperties>
                 <verticalAlignment>
@@ -437,7 +440,7 @@
         <allowPause>false</allowPause>
         <fields>
             <name>Success</name>
-            <fieldText>&lt;p&gt;Oppdraget ble frigitt til tjenesteleverandør.&lt;/p&gt;</fieldText>
+            <fieldText>&lt;p&gt;Oppdraget ble frigitt til leverandør.&lt;/p&gt;</fieldText>
             <fieldType>DisplayText</fieldType>
             <styleProperties>
                 <verticalAlignment>

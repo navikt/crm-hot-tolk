@@ -3,7 +3,7 @@
     <apiVersion>66.0</apiVersion>
     <isExposed>true</isExposed>
     <masterLabel>HOT - Service Provider Statistics</masterLabel>
-    <description>Statistikk for tjenesteleverandør</description>
+    <description>Statistikk for leverandør</description>
     <targets>
         <target>lightningCommunity__Page</target>
         <target>lightningCommunity__Default</target>

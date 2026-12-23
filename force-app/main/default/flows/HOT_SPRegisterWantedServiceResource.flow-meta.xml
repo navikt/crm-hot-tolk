@@ -381,7 +381,7 @@
             <inputParameters>
                 <name>text</name>
                 <value>
-                    <stringValue>Oppdraget er ikke akseptert av tjenesteleverandør.</stringValue>
+                    <stringValue>Oppdraget er ikke akseptert av leverandør.</stringValue>
                 </value>
             </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
@@ -417,7 +417,8 @@
             <inputParameters>
                 <name>text</name>
                 <value>
-                    <stringValue>Når en ønsket tolk er registrert vil tolken få mulighet til å avslå eller melde interesse for oppdraget.</stringValue>
+                    <stringValue>Når en ønsket tolk er registrert vil tolken få mulighet til å avslå
+                        eller melde interesse for oppdraget.</stringValue>
                 </value>
             </inputParameters>
             <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
