@@ -213,7 +213,7 @@ public without sharing class HOT_MessageHelper {
         //Om det er formidler og oppdraget er overført skal det ikke vises. Fikse denne
         if (irList.size() != 0 || arList.size() != 0 || HOT_ThreadDetailController.isAdminOrFormidler(user)) {
             return [
-                SELECT Id, HOT_IsReleasedToFreelance__c
+                SELECT Id, HOT_IsReleasedToFreelance__c, HOT_IsReleasedToTjenesteleverandor__c
                 FROM ServiceAppointment
                 WHERE Id = :recordId
                 LIMIT 1
@@ -224,7 +224,7 @@ public without sharing class HOT_MessageHelper {
     @AuraEnabled(cacheable=true)
     public static List<String> getThreadTypesOfInterest(Id recordId) {
         ServiceAppointment sa = [
-            SELECT Id, HOT_TjenesteleverandorStatus__c
+            SELECT HOT_TjenesteleverandorStatus__c, HOT_IsReleasedToTjenesteleverandor__c
             FROM ServiceAppointment
             WHERE Id = :recordId
             LIMIT 1
@@ -234,31 +234,16 @@ public without sharing class HOT_MessageHelper {
             sa.HOT_TjenesteleverandorStatus__c == 'Transferred' ||
             sa.HOT_TjenesteleverandorStatus__c == 'Accepted';
 
-        Set<String> threadTypesToShow = new Set<String>();
-
+        List<String> threadTypes = new List<String>();
+        if (isAdmin || !isTransferredToServiceProvider || !sa.HOT_IsReleasedToTjenesteleverandor__c) {
+            threadTypes.add('HOT_TOLK-FORMIDLER');
+        }
+        threadTypes.add('HOT_TJENESTELEVERANDOR-FORMIDLER');
         if (isAdmin) {
-            threadTypesToShow.add('HOT_TOLK-FORMIDLER');
-            threadTypesToShow.add('HOT_TJENESTELEVERANDOR-FORMIDLER');
-            threadTypesToShow.add('HOT_TJENESTELEVERANDOR-TOLK');
-        } else if (isTransferredToServiceProvider) {
-            threadTypesToShow.add('HOT_TJENESTELEVERANDOR-FORMIDLER');
-        } else {
-            threadTypesToShow.add('HOT_TOLK-FORMIDLER');
-            // Om status er satt men ikke overført lenger, behold en evt. eksisterende TJENESTELEVERANDOR-FORMIDLER-tråd
-            if (sa.HOT_TjenesteleverandorStatus__c != null) {
-                List<Thread__c> existingTjenesteleverandorThreads = [
-                    SELECT Id
-                    FROM Thread__c
-                    WHERE CRM_Related_Object__c = :recordId AND CRM_Thread_Type__c = 'HOT_TJENESTELEVERANDOR-FORMIDLER'
-                    LIMIT 1
-                ];
-                if (!existingTjenesteleverandorThreads.isEmpty()) {
-                    threadTypesToShow.add('HOT_TJENESTELEVERANDOR-FORMIDLER');
-                }
-            }
+            threadTypes.add('HOT_TJENESTELEVERANDOR-TOLK');
         }
 
-        return new List<String>(threadTypesToShow);
+        return threadTypes;
     }
 
     @AuraEnabled(cacheable=true)

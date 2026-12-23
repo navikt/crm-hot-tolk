@@ -27,6 +27,7 @@ export default class hot_messagingMessageComponent extends LightningElement {
     visibleTabIds = [];
     overflowTabIds = [];
     showMessageInput = true;
+    serviceAppointmentNewThreadType;
     //show flows
     userSetToRedactionFlow = false;
     ordererSetToRedactionFlow = false;
@@ -364,10 +365,14 @@ export default class hot_messagingMessageComponent extends LightningElement {
                 });
         } else if (this.objectApiName === 'ServiceAppointment') {
             getServiceAppointmentInformation({ recordId: this.recordId })
-                .then(() => {
-                    return getThreadTypesOfInterest({ recordId: this.recordId }).then((threadTypes) => {
-                        this.threadTypesOfInterest = threadTypes;
-                    });
+                .then((appointment) => {
+                    this.serviceAppointmentNewThreadType = appointment.HOT_IsReleasedToTjenesteleverandor__c
+                        ? 'HOT_TJENESTELEVERANDOR-FORMIDLER'
+                        : 'HOT_TOLK-FORMIDLER';
+                    return getThreadTypesOfInterest({ recordId: this.recordId });
+                })
+                .then((threadTypes) => {
+                    this.threadTypesOfInterest = threadTypes;
                 })
                 .catch((error) => {
                     if (error?.body?.message == 'No access') {
@@ -676,13 +681,28 @@ export default class hot_messagingMessageComponent extends LightningElement {
         }
         return null;
     }
+    get visibleThreadTypes() {
+        if (this.objectApiName !== 'ServiceAppointment') {
+            return this.threadTypesOfInterest;
+        }
+        if (!this.threadsAndParticipants) {
+            return [];
+        }
+        return this.threadTypesOfInterest.filter(
+            (type) => type === this.serviceAppointmentNewThreadType || this.hasThreadsOfType(type)
+        );
+    }
+
+    hasThreadsOfType(type) {
+        return Object.keys(this.threadsAndParticipants?.[type] ?? {}).length > 0;
+    }
+
     get threadsAndParticipantsByType() {
         if (!this.threadsAndParticipants) {
             return [];
         }
-        return this.threadTypesOfInterest.map((type) => {
-            const hasThreads =
-                this.threadsAndParticipants[type] && Object.keys(this.threadsAndParticipants[type]).length > 0;
+        return this.visibleThreadTypes.map((type) => {
+            const hasThreads = this.hasThreadsOfType(type);
             let result = {
                 label: this.threadLabels[type],
                 key: type,
@@ -732,18 +752,18 @@ export default class hot_messagingMessageComponent extends LightningElement {
         return this.threadTypesOfInterest.includes('HOT_TOLK-TOLK') && this.isThreadSummaryLoaded;
     }
     get showInterpreterThreadTab() {
-        return this.threadTypesOfInterest.includes('HOT_TOLK-FORMIDLER') && this.isThreadSummaryLoaded;
+        return this.visibleThreadTypes.includes('HOT_TOLK-FORMIDLER') && this.isThreadSummaryLoaded;
     }
     get showOfficeThreadTab() {
         return this.threadTypesOfInterest.includes('HOT_TOLK-RESSURSKONTOR') && this.isThreadSummaryLoaded;
     }
 
     get showTjenesteleverandorFormidlerThreadTab() {
-        return this.threadTypesOfInterest.includes('HOT_TJENESTELEVERANDOR-FORMIDLER') && this.isThreadSummaryLoaded;
+        return this.visibleThreadTypes.includes('HOT_TJENESTELEVERANDOR-FORMIDLER') && this.isThreadSummaryLoaded;
     }
 
     get showTjenesteleverandorTolkThreadTab() {
-        return this.threadTypesOfInterest.includes('HOT_TJENESTELEVERANDOR-TOLK') && this.isThreadSummaryLoaded;
+        return this.visibleThreadTypes.includes('HOT_TJENESTELEVERANDOR-TOLK') && this.isThreadSummaryLoaded;
     }
 
     get openUserThreads() {
@@ -786,6 +806,9 @@ export default class hot_messagingMessageComponent extends LightningElement {
         return this.openThreadsByType('HOT_TJENESTELEVERANDOR-FORMIDLER');
     }
     get tjenesteleverandorFormidlerThreadTabLabel() {
+        if (this.objectApiName === 'ServiceAppointment' && this.hasThreadsOfType('HOT_TJENESTELEVERANDOR-FORMIDLER')) {
+            return this.threadLabels['HOT_TJENESTELEVERANDOR-FORMIDLER'];
+        }
         return this.tabLabelByType('HOT_TJENESTELEVERANDOR-FORMIDLER');
     }
     get openTjenesteleverandorTolkThreads() {
@@ -1106,8 +1129,9 @@ export default class hot_messagingMessageComponent extends LightningElement {
         if (openThreadType) {
             return this.tabByThreadTypesMap[openThreadType];
         }
-        if (this.threadTypesOfInterest && this.threadTypesOfInterest.length > 0) {
-            return this.tabByThreadTypesMap[this.threadTypesOfInterest[0]];
+        const [firstVisibleThreadType] = this.visibleThreadTypes;
+        if (firstVisibleThreadType) {
+            return this.tabByThreadTypesMap[firstVisibleThreadType];
         }
         return this.defaultActiveTab;
     }

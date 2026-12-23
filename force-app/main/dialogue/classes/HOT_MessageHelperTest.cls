@@ -201,7 +201,7 @@ private class HOT_MessageHelperTest {
     }
 
     @IsTest
-    static void getThreadTypesOfInterestAlwaysIncludesInterpreterDispatcherThread() {
+    static void getThreadTypesOfInterestChecksForExistingProviderThreadsBeforeRelease() {
         ServiceAppointment serviceAppointment = [SELECT Id FROM ServiceAppointment WHERE Subject = 'TEST' LIMIT 1];
 
         Test.startTest();
@@ -213,37 +213,30 @@ private class HOT_MessageHelperTest {
             'Interpreter dispatcher thread should always be shown.'
         );
         System.assert(
-            !threadTypes.contains('HOT_TJENESTELEVERANDOR-FORMIDLER'),
-            'Service provider thread should not be shown before transfer or acceptance.'
+            threadTypes.contains('HOT_TJENESTELEVERANDOR-FORMIDLER'),
+            'Existing service provider threads must be checked even before release.'
         );
     }
 
     @IsTest
-    static void getThreadTypesOfInterestIncludesServiceProviderThreadWhenTransferredOrAccepted() {
+    static void getThreadTypesOfInterestKeepsInterpreterAvailableWhenReleaseIsCleared() {
         ServiceAppointment serviceAppointment = [SELECT Id FROM ServiceAppointment WHERE Subject = 'TEST' LIMIT 1];
         myTriggers.disable(HOT_ServiceAppointmentHandler.class);
         myTriggers.disable(HOT_ServiceAppointmentStatusHandler.class);
         myTriggers.disable(HOT_ServiceAppointmentAccessHandler.class);
 
-        List<String> transferredThreadTypes;
-        List<String> acceptedThreadTypes;
-
         Test.startTest();
-        update new ServiceAppointment(Id = serviceAppointment.Id, HOT_TjenesteleverandorStatus__c = 'Transferred');
-        transferredThreadTypes = HOT_MessageHelper.getThreadTypesOfInterest(serviceAppointment.Id);
-
-        update new ServiceAppointment(Id = serviceAppointment.Id, HOT_TjenesteleverandorStatus__c = 'Accepted');
-        acceptedThreadTypes = HOT_MessageHelper.getThreadTypesOfInterest(serviceAppointment.Id);
+        update new ServiceAppointment(
+            Id = serviceAppointment.Id,
+            HOT_TjenesteleverandorStatus__c = 'Transferred',
+            HOT_IsReleasedToTjenesteleverandor__c = false
+        );
+        List<String> threadTypes = HOT_MessageHelper.getThreadTypesOfInterest(serviceAppointment.Id);
         Test.stopTest();
 
         System.assert(
-            transferredThreadTypes.contains('HOT_TJENESTELEVERANDOR-FORMIDLER'),
-            'Service provider thread should be shown after transfer.'
-        );
-
-        System.assert(
-            acceptedThreadTypes.contains('HOT_TJENESTELEVERANDOR-FORMIDLER'),
-            'Service provider thread should be shown after acceptance.'
+            threadTypes.contains('HOT_TOLK-FORMIDLER'),
+            'An old transfer status must not prevent a new interpreter conversation after release is cleared.'
         );
     }
 
