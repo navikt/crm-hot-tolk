@@ -1,5 +1,6 @@
 import { LightningElement, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
+import basePath from '@salesforce/community/basePath';
 import USER_ID from '@salesforce/user/Id';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import FIRST_NAME_FIELD from '@salesforce/schema/User.FirstName';
@@ -27,15 +28,20 @@ export default class Hot_serviceProviderLoginBanner extends NavigationMixin(Ligh
         this.wiredNotificationsResult = result;
         const { error, data } = result;
         if (data) {
-            this.notifications = data.map((notification) => ({
-                id: notification.Id,
-                title: notification.HOT_Subject__c,
-                text: notification.HOT_NotificationText__c,
-                relatedObjectId: notification.HOT_RelatedObject__c,
-                relatedObjectType: notification.HOT_RelatedObjectType__c,
-                createdDate: formatDatetime(notification.CreatedDate),
-                isRead: notification.HOT_IsRead__c
-            }));
+            this.notifications = data.map((notification) => {
+                const threadId = notification.HOT_RelatedObject__c;
+                return {
+                    id: notification.Id,
+                    title: notification.HOT_Subject__c,
+                    text: notification.HOT_NotificationText__c,
+                    url:
+                        notification.HOT_RelatedObjectType__c === 'threadTjenesteleverandor' && threadId
+                            ? `${basePath}/samtaler?recordId=${encodeURIComponent(threadId)}`
+                            : undefined,
+                    createdDate: formatDatetime(notification.CreatedDate),
+                    isRead: notification.HOT_IsRead__c
+                };
+            });
         } else if (error) {
             console.error('Error fetching notifications:', error);
         }
@@ -189,38 +195,6 @@ export default class Hot_serviceProviderLoginBanner extends NavigationMixin(Ligh
                 pageName
             }
         });
-    }
-
-    handleNotificationClick(event) {
-        const { relatedObjectId, relatedObjectType } = event.currentTarget.dataset;
-        if (!relatedObjectId) {
-            console.error('Missing related object ID for notification');
-            return;
-        }
-
-        event.preventDefault();
-        this.closeAllDropdowns();
-
-        if (relatedObjectType === 'threadTjenesteleverandor') {
-            this[NavigationMixin.Navigate]({
-                type: 'standard__webPage',
-                attributes: {
-                    url: `/samtaler?recordId=${relatedObjectId}`
-                }
-            });
-        } else if (relatedObjectType === 'serviceAppointment') {
-            this[NavigationMixin.Navigate]({
-                type: 'comm__namedPage',
-                attributes: {
-                    name: 'Oppdragsdetaljer__c'
-                },
-                state: {
-                    c__recordId: relatedObjectId
-                }
-            });
-        } else {
-            console.error('Unsupported notification type:', relatedObjectType);
-        }
     }
 
     toggleDropdown() {

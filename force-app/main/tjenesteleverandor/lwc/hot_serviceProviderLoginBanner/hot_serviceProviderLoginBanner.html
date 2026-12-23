@@ -73,13 +73,8 @@
                     <template lwc:if={hasNotifications}>
                         <template for:each={notifications} for:item="notification">
                             <div key={notification.id}>
-                                <template lwc:if={notification.isThreadNotification}>
-                                    <a
-                                        class="notification-item notification-link"
-                                        href={notification.url}
-                                        data-thread-id={notification.relatedObjectId}
-                                        onclick={handleNotificationClick}
-                                    >
+                                <template lwc:if={notification.url}>
+                                    <a class="notification-item notification-link" href={notification.url}>
                                         <span class="notification-title">{notification.title}</span>
                                         <span class="notification-text">{notification.text}</span>
                                         <span class="notification-meta">{notification.createdDate}</span>
