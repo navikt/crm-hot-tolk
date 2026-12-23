@@ -108,7 +108,9 @@ private class HOT_SPTransferSADispatcherTest {
         HOT_ServiceProviderTransferSADispatcher.Request input = request(
             new List<Id>{ appointments[0].Id, appointments[1].Id }
         );
+        myTriggers.disable(HOT_ServiceAppointmentStatusHandler.class);
         update new ServiceAppointment(Id = appointments[1].Id, Status = 'Scheduled');
+        myTriggers.enable(HOT_ServiceAppointmentStatusHandler.class);
         System.Test.startTest();
         System.runAs(getDispatcherUser()) {
             HOT_ServiceProviderTransferSADispatcher.transfer(
@@ -124,8 +126,9 @@ private class HOT_SPTransferSADispatcherTest {
         );
         for (Id appointmentId : input.recordIds) {
             Assert.areEqual(input.dispatcherId, actual.get(appointmentId).HOT_TLDispatcher__c);
-            Assert.isTrue(
-                new Set<String>{ 'None', 'Scheduled' }.contains(actual.get(appointmentId).Status),
+            Assert.areEqual(
+                appointmentId == appointments[1].Id ? 'Scheduled' : 'None',
+                actual.get(appointmentId).Status,
                 'The transfer should preserve the appointment status'
             );
             Assert.areEqual('Accepted', actual.get(appointmentId).HOT_TjenesteleverandorStatus__c);
