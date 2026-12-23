@@ -3,7 +3,7 @@ import {
     getRecord,
     getFieldValue,
     getFieldDisplayValue,
-    deleteRecord,
+    updateRecord,
     notifyRecordUpdateAvailable
 } from 'lightning/uiRecordApi';
 import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
@@ -723,7 +723,9 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         this.actionError = undefined;
         let interpreterRemoved = false;
         try {
-            await deleteRecord(this.assignedResourceId);
+            await updateRecord({
+                fields: { Id: this.effectiveRecordId, [STATUS_FIELD.fieldApiName]: 'None' }
+            });
             interpreterRemoved = true;
             this.closeActionModal();
             await this.refreshAssignment();

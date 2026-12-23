@@ -1,6 +1,29 @@
 @IsTest
 private class HOT_ServiceAppointmentAccessHandlerTest {
     @IsTest
+    private static void testChangingOwnerRestoresAcceptedProviderShare() {
+        Group providerGroup = getTjenesteleverandorGroup();
+        Group newOwner = TestDataFactory.getQueue('Provider share owner test', 'HOT_ProviderShareOwnerTest', 'ServiceAppointment');
+        ServiceAppointment appointment = createServiceAppointment();
+        appointment.HOT_TjenesteleverandorStatus__c = 'Accepted';
+        update appointment;
+
+        Test.startTest();
+        update new ServiceAppointment(Id = appointment.Id, OwnerId = newOwner.Id);
+        Test.stopTest();
+
+        Assert.areEqual(1, [
+            SELECT COUNT()
+            FROM ServiceAppointmentShare
+            WHERE
+                ParentId = :appointment.Id
+                AND UserOrGroupId = :providerGroup.Id
+                AND RowCause = 'Manual'
+                AND AccessLevel = 'Edit'
+        ], 'An accepted appointment must retain provider edit access after an ownership transfer');
+    }
+
+    @IsTest
     private static void testTransferredStatusSharesServiceAppointmentWithTjenesteleverandorGroup() {
         Group tjenesteleverandorGroup = getTjenesteleverandorGroup();
         ServiceAppointment serviceAppointment = createServiceAppointment();
