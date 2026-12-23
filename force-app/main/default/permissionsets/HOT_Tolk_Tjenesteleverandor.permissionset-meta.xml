@@ -5,6 +5,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>HOT_SPDispatchReservedAppointments</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>HOT_AnnouncementController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -831,6 +835,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ServiceAppointment.HOT_NumberOfAssignedResources__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ServiceAppointment.HOT_NumberOfInterestedResources__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -947,6 +956,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>ServiceResource.CRM_Domain__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ServiceResource.HOT_IsFreelanceInterpreter__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
