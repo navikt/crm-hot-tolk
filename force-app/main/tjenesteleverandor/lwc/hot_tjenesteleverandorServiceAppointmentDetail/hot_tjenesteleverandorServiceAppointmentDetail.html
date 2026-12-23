@@ -1,27 +1,26 @@
 <template>
     <article class="detail-page">
         <nav class="detail-actions slds-m-bottom_small" aria-label="Navigasjon for oppdragsdetaljer">
-            <c-hot_button
-                button-label="Tilbake"
-                size="small"
-                button-styling="tertiary"
-                onbuttonclick={handleBack}
-            ></c-hot_button>
-            <template lwc:if={hasRecordData}>
-                <div class="highlight-actions" role="group" aria-label="Tolkehandlinger">
-                    <template for:each={highlightPanelButtons} for:item="button">
-                        <c-hot_button
-                            key={button.value}
-                            button-styling="primary"
-                            button-label={button.label}
-                            size="small"
-                            value={button.value}
-                            disabled={button.disabled}
-                            onbuttonclick={handleHighlightPanelAction}
-                        ></c-hot_button>
-                    </template>
-                </div>
-            </template>
+            <button class="back-button" type="button" onclick={handleBack}>
+                <lightning-icon
+                    class="back-button-icon"
+                    icon-name="utility:back"
+                    size="small"
+                    alternative-text=""
+                    aria-hidden="true"
+                ></lightning-icon>
+                <span>Tilbake</span>
+            </button>
+            <div class="highlight-actions" role="group" aria-label="Eksempelhandlinger">
+                <template for:each={highlightPanelButtons} for:item="button">
+                    <c-hot_button
+                        key={button.value}
+                        button-styling="primary"
+                        button-label={button.label}
+                        size="small"
+                    ></c-hot_button>
+                </template>
+            </div>
         </nav>
 
         <dialog
@@ -351,7 +350,7 @@
                             </div>
                         </dl>
                         <div class="resource-actions" role="group" aria-label="Tolkehandlinger">
-                            <template for:each={highlightPanelButtons} for:item="button">
+                            <template for:each={interpreterActions} for:item="button">
                                 <c-hot_button
                                     key={button.value}
                                     button-styling="secondary"
@@ -359,7 +358,7 @@
                                     size="small"
                                     value={button.value}
                                     disabled={button.disabled}
-                                    onbuttonclick={handleHighlightPanelAction}
+                                    onbuttonclick={handleInterpreterAction}
                                 ></c-hot_button>
                             </template>
                         </div>

@@ -363,6 +363,16 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     get highlightPanelButtons() {
         return [
+            { label: 'Knapp', value: 'sample-1' },
+            { label: 'Knapp', value: 'sample-2' },
+            { label: 'Knapp', value: 'sample-3' },
+            { label: 'Knapp', value: 'sample-4' },
+            { label: 'Knapp', value: 'sample-5' }
+        ];
+    }
+
+    get interpreterActions() {
+        return [
             {
                 label: 'Registrer ønsket tolk',
                 value: 'wanted-registration',
@@ -638,7 +648,7 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         }
     }
 
-    handleHighlightPanelAction(event) {
+    handleInterpreterAction(event) {
         this.selectedServiceResourceId = undefined;
         switch (event.detail) {
             case 'wanted-registration':
