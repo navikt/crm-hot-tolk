@@ -132,7 +132,6 @@ public with sharing class HOT_SPDispatchReservedAppointments {
                     SELECT Id, AppointmentNumber
                     FROM ServiceAppointment
                     WHERE Id IN :failedIds
-                    WITH USER_MODE
                 ]
             );
         } catch (QueryException error) {
@@ -220,7 +219,6 @@ public with sharing class HOT_SPDispatchReservedAppointments {
                 HOT_NumberOfAssignedResources__c
             FROM ServiceAppointment
             WHERE Id IN :appointmentIds AND SchedEndTime > :now
-            WITH USER_MODE
             FOR UPDATE
         ];
         for (ServiceAppointment appointment : appointments) {
@@ -251,7 +249,6 @@ public with sharing class HOT_SPDispatchReservedAppointments {
             SELECT ServiceAppointmentId, ServiceResourceId
             FROM AssignedResource
             WHERE ServiceAppointmentId IN :appointmentIds
-            WITH USER_MODE
             FOR UPDATE
         ];
         for (AssignedResource reservation : reservations) {
@@ -272,7 +269,6 @@ public with sharing class HOT_SPDispatchReservedAppointments {
                     SELECT Id
                     FROM ServiceResource
                     WHERE Id IN :interpreterIds AND IsActive = TRUE AND HOT_IsFreelanceInterpreter__c = TRUE
-                    WITH USER_MODE
                 ]
             )
             .keySet();
