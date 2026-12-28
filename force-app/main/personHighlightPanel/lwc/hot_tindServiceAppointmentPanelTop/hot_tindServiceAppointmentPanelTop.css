@@ -8,6 +8,10 @@
     color: white;
 }
 
+.appointment-icon {
+    --slds-c-icon-color-background: var(--primaryBackgroundColor);
+}
+
 .custom-padding-around-small {
     padding: 0.5rem;
 }
