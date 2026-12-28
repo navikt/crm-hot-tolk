@@ -226,7 +226,7 @@
             </value>
         </assignmentItems>
         <connector>
-            <targetReference>ChooseFieldScreen</targetReference>
+            <targetReference>GetSAReleasedToProvider</targetReference>
         </connector>
     </assignments>
     <choices>
@@ -549,6 +549,83 @@ Version two adds in Subject and uses workOrder for values on the screen instead 
         <object>HOT_Request__c</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
+    <recordLookups>
+        <name>GetSAReleasedToProvider</name>
+        <label>Get SA that are released to provider</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>ChooseFieldScreen</targetReference>
+        </connector>
+        <filterLogic>1 AND 2 AND 3 AND (4 OR 5) AND (6 OR 7 OR 8 OR 9)</filterLogic>
+        <filters>
+            <field>HOT_Request__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>getRequest.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>HOT_WorkOrderID__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>recordId.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>HOT_IsReleasedToTjenesteleverandor__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>HOT_TjenesteleverandorStatus__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Transferred</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>HOT_TjenesteleverandorStatus__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Accepted</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>None</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Released to Freelance</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Scheduled</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Dispatched</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ServiceAppointment</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
     <screens>
         <name>Cannot_update_Screen</name>
         <label>Cannot update Screen</label>
@@ -586,6 +663,44 @@ Version two adds in Subject and uses workOrder for values on the screen instead 
         <connector>
             <targetReference>NewValuesScreen</targetReference>
         </connector>
+        <fields>
+            <name>releasedToProviderWarning</name>
+            <extensionName>c:hot_universalAlertBanner</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>message</name>
+                <value>
+                    <stringValue>Minst ett av oppdragene i denne arbeidsordren er overført til tjenesteleverandør. Sjekk hvilke oppdrag du endrer før du lagrer. Hvis du endrer et oppdrag som er overført, blir endringen også registrert i tjenesteleverandørens system.</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>type</name>
+                <value>
+                    <stringValue>Warning</stringValue>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>GetSAReleasedToProvider.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>false</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
         <fields>
             <name>displayWarningText</name>
             <fieldText>&lt;p&gt;&lt;strong style=&quot;color: rgb(0, 0, 0); font-size: 16px;&quot;&gt;Du oppdaterer nå felter fra Arbeidsordre&lt;/strong&gt;&lt;/p&gt;</fieldText>
