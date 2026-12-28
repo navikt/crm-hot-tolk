@@ -3,7 +3,7 @@
         <div class="tab-content-wrapper">
             <div class="list">
                 <div class="header-row">
-                    <h1 class="header-title">Tjenesteleverandør Oppdrag</h1>
+                    <h1 class="header-title">Leverandør Oppdrag</h1>
                 </div>
 
                 <div class="tabset desktop-only" role="tablist">
@@ -34,18 +34,18 @@
                     </template>
                     <template lwc:else>
                         <c-hot_switch
-                        class="owner-switch"
-                        label="Vis bare foretrukne regioner"
-                        size="medium"
-                        checked={showOnlyPreferredRegions}
-                        onchange={handlePreferredRegionsSwitchChange}
+                            class="owner-switch"
+                            label="Vis bare foretrukne regioner"
+                            size="medium"
+                            checked={showOnlyPreferredRegions}
+                            onchange={handlePreferredRegionsSwitchChange}
                         ></c-hot_switch>
                         <div class="filter-anchor">
                             <c-list-filters-button
-                            header="Filtrer søket"
-                            filters={filters}
-                            onapplyfilter={applyFilter}
-                            ongetfilteredrecordslength={sendFilteredRecordsLength}
+                                header="Filtrer søket"
+                                filters={filters}
+                                onapplyfilter={applyFilter}
+                                ongetfilteredrecordslength={sendFilteredRecordsLength}
                             ></c-list-filters-button>
                         </div>
                     </template>
@@ -72,7 +72,7 @@
                         <c-hot_tjenesteleverandor-sa-accepted-list
                             record-id={recordId}
                             data-name="accepted"
-                            show-only-preferred-regions={showOnlyPreferredRegions}  
+                            show-only-preferred-regions={showOnlyPreferredRegions}
                             onsendfilters={handleFilters}
                             onpreferredregionerror={handlePreferredRegionError}
                         ></c-hot_tjenesteleverandor-sa-accepted-list>
@@ -94,7 +94,7 @@
                         <c-hot_service-provider-sa-reserved-list
                             record-id={recordId}
                             data-name="reserved"
-                            show-only-preferred-regions={showOnlyPreferredRegions}  
+                            show-only-preferred-regions={showOnlyPreferredRegions}
                             onsendfilters={handleFilters}
                             onpreferredregionerror={handlePreferredRegionError}
                         ></c-hot_service-provider-sa-reserved-list>

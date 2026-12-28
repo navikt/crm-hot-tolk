@@ -14,7 +14,7 @@
             "components": [
                 {
                     "componentAttributes": {},
-                    "componentName": "c:hot_tjenesteleverandorServiceappointmentWrapper",
+                    "componentName": "c:hot_serviceProviderServiceAppointmentWrapper",
                     "id": "8fcee513-6f3a-4801-966e-dd574fed85af",
                     "renderPriority": "NEUTRAL",
                     "renditionMap": {},

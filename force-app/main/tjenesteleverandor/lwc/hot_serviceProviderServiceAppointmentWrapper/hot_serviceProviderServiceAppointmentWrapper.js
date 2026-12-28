@@ -4,7 +4,7 @@ import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
 const ACTIVE_TAB_STORAGE_KEY = 'activeTabTjenesteleverandorHome';
 const DEFAULT_TAB = 'transferred';
 
-export default class Hot_tjenesteleverandorServiceappointmentWrapper extends NavigationMixin(LightningElement) {
+export default class Hot_serviceProviderServiceAppointmentWrapper extends NavigationMixin(LightningElement) {
     activeTab = DEFAULT_TAB;
     recordId;
     filters = [];

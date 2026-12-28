@@ -2,8 +2,8 @@
 <LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
     <apiVersion>66.0</apiVersion>
     <isExposed>true</isExposed>
-    <masterLabel>HOT - Tjenesteleverandør Service Appointment Wrapper</masterLabel>
-    <description>List of Service appointments in tjenesteleverandør based of status</description>
+    <masterLabel>HOT - Service Provider ServiceAppointment Wrapper</masterLabel>
+    <description>List of ServiceAppointments in service provider based of status</description>
     <targets>
         <target>lightningCommunity__Page</target>
     </targets>
