@@ -2,7 +2,7 @@ import { LightningElement, api } from 'lwc';
 import acceptServiceAppointments from '@salesforce/apex/HOT_TjenesteleverandorAcceptanceService.acceptServiceAppointments';
 import canAcceptAppointments from '@salesforce/customPermission/HOT_AcceptTjenesteleverandorOppdrag';
 
-export default class HotTjenesteleverandorBulkAcceptance extends LightningElement {
+export default class HotServiceProviderBulkAcceptance extends LightningElement {
     @api appointments = [];
 
     isProcessing = false;

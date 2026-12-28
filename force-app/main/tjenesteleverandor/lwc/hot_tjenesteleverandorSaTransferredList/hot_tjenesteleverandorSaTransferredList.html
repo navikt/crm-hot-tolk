@@ -1,10 +1,10 @@
 <template>
     <template lwc:if={showBulkReview}>
-        <c-hot_tjenesteleverandor-bulk-acceptance
+        <c-hot_service-provider-bulk-acceptance
             appointments={bulkReviewRecords}
             oncancel={handleCancelBulkReview}
             onresponsecomplete={handleBulkResponseComplete}
-        ></c-hot_tjenesteleverandor-bulk-acceptance>
+        ></c-hot_service-provider-bulk-acceptance>
     </template>
 
     <template lwc:else>

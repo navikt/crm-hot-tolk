@@ -137,7 +137,7 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
             .dispatchEvent(new CustomEvent('buttonclick'));
         await flushPromises();
 
-        const review = element.shadowRoot.querySelector('c-hot_tjenesteleverandor-bulk-acceptance');
+        const review = element.shadowRoot.querySelector('c-hot_service-provider-bulk-acceptance');
         expect(review.appointments).toHaveLength(2);
         expect(review.action).toBe('accept');
 
@@ -186,7 +186,7 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
             .dispatchEvent(new CustomEvent('buttonclick'));
         await flushPromises();
 
-        element.shadowRoot.querySelector('c-hot_tjenesteleverandor-bulk-acceptance').dispatchEvent(
+        element.shadowRoot.querySelector('c-hot_service-provider-bulk-acceptance').dispatchEvent(
             new CustomEvent('responsecomplete', {
                 detail: {
                     action: 'accept',
@@ -223,7 +223,7 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
             .dispatchEvent(new CustomEvent('buttonclick'));
         await flushPromises();
 
-        const review = element.shadowRoot.querySelector('c-hot_tjenesteleverandor-bulk-acceptance');
+        const review = element.shadowRoot.querySelector('c-hot_service-provider-bulk-acceptance');
         expect(review.appointments).toHaveLength(2);
         expect(review.action).toBe('decline');
 
