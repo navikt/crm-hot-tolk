@@ -34,13 +34,14 @@ private class HOT_TjenesteleverandorFlowTest {
     }
 
     @IsTest
-    static void acceptedSetsAcceptanceDateAndClearsDeadline() {
+    static void acceptedSetsAcceptanceDateAndPreservesDeadline() {
         ServiceAppointment serviceAppointment = createServiceAppointment();
         insert serviceAppointment;
         serviceAppointment.HOT_IsReleasedToTjenesteleverandor__c = true;
         update serviceAppointment;
 
-        System.assertNotEquals(null, getServiceAppointment(serviceAppointment.Id).HOT_TjenesteleverandorDeadline__c);
+        Datetime deadline = getServiceAppointment(serviceAppointment.Id).HOT_TjenesteleverandorDeadline__c;
+        System.assertNotEquals(null, deadline);
 
         Test.startTest();
         update new ServiceAppointment(Id = serviceAppointment.Id, HOT_TjenesteleverandorStatus__c = 'Accepted');
@@ -48,7 +49,7 @@ private class HOT_TjenesteleverandorFlowTest {
 
         ServiceAppointment actual = getServiceAppointment(serviceAppointment.Id);
         System.assertNotEquals(null, actual.HOT_TjenesteleverandorAcceptDate__c);
-        System.assertEquals(null, actual.HOT_TjenesteleverandorDeadline__c);
+        System.assertEquals(deadline, actual.HOT_TjenesteleverandorDeadline__c);
         System.assertEquals('Accepted', actual.HOT_TjenesteleverandorStatus__c);
     }
 

@@ -307,13 +307,15 @@ private class HOT_SPAssignOrReserveSAServiceTest {
             ServiceResourceId = getServiceResources()[0].Id
         );
         insert assignment;
+        Datetime deadline = System.now().addHours(1);
         update new ServiceAppointment(
             Id = appointment.Id,
             Status = targetStatus,
             HOT_IsReleasedToTjenesteleverandor__c = true,
             HOT_IsReleasedToFreelance__c = true,
             HOT_TjenesteleverandorStatus__c = 'Accepted',
-            HOT_TjenesteleverandorTransferDate__c = System.now().addHours(-1)
+            HOT_TjenesteleverandorTransferDate__c = System.now().addHours(-1),
+            HOT_TjenesteleverandorDeadline__c = deadline
         );
         ServiceAppointment beforeRemoval = [
             SELECT HOT_TjenesteleverandorTransferDate__c, HOT_TjenesteleverandorAcceptDate__c
@@ -343,7 +345,7 @@ private class HOT_SPAssignOrReserveSAServiceTest {
             actual.HOT_TjenesteleverandorTransferDate__c
         );
         Assert.areEqual(beforeRemoval.HOT_TjenesteleverandorAcceptDate__c, actual.HOT_TjenesteleverandorAcceptDate__c);
-        Assert.isNull(actual.HOT_TjenesteleverandorDeadline__c);
+        Assert.areEqual(deadline, actual.HOT_TjenesteleverandorDeadline__c);
         Assert.isNull(actual.HOT_ServiceResource__c);
         Assert.isNull(actual.HOT_AssignedResourceId__c);
         Assert.areEqual(0, [SELECT COUNT() FROM AssignedResource WHERE ServiceAppointmentId = :appointment.Id]);

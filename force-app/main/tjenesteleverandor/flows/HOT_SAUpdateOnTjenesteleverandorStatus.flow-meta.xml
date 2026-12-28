@@ -13,10 +13,6 @@
                 <elementReference>$Flow.CurrentDateTime</elementReference>
             </value>
         </assignmentItems>
-        <assignmentItems>
-            <assignToReference>$Record.HOT_TjenesteleverandorDeadline__c</assignToReference>
-            <operator>Assign</operator>
-        </assignmentItems>
     </assignments>
     <environments>Default</environments>
     <interviewLabel>HOT_SAUpdateOnTjenesteleverandorStatus {!$Flow.CurrentDateTime}</interviewLabel>

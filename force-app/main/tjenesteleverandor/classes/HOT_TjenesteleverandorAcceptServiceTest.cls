@@ -62,7 +62,11 @@ private class HOT_TjenesteleverandorAcceptServiceTest {
         Assert.isTrue(results[0].success, 'The transferred appointment should be accepted');
         Assert.areEqual('Accepted', actual.HOT_TjenesteleverandorStatus__c, 'Supplier status should be accepted');
         Assert.isNotNull(actual.HOT_TjenesteleverandorAcceptDate__c, 'Acceptance time should be stamped by Flow');
-        Assert.isNull(actual.HOT_TjenesteleverandorDeadline__c, 'Acceptance should clear the supplier deadline');
+        Assert.areEqual(
+            appointment.HOT_TjenesteleverandorDeadline__c,
+            actual.HOT_TjenesteleverandorDeadline__c,
+            'Acceptance should preserve the supplier deadline'
+        );
         Assert.areEqual(getTestUser().Id, actual.HOT_TLDispatcher__c, 'Confirmation should stamp the dispatcher');
     }
 
