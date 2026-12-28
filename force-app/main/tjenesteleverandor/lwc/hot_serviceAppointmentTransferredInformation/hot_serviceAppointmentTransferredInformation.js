@@ -32,8 +32,16 @@ export default class HotServiceAppointmentTransferredInformation extends Lightni
     @wire(getRecord, { recordId: '$recordId', fields: [PROVIDER_STATUS] })
     appointment;
 
+    get providerStatus() {
+        return getFieldValue(this.appointment?.data, PROVIDER_STATUS);
+    }
+
+    get showCard() {
+        return Boolean(this.recordId && (this.providerStatus || this.hasStatusError));
+    }
+
     get banner() {
-        return BANNERS_BY_STATUS[getFieldValue(this.appointment?.data, PROVIDER_STATUS)];
+        return BANNERS_BY_STATUS[this.providerStatus];
     }
 
     get cardClass() {

@@ -61,7 +61,6 @@ it.each([
     });
 });
 
-it('does not show a banner when the supplier status is empty', async () => {
-    const card = await renderCard(null);
-    expect(card.querySelector('c-hot_info-card')).toBeNull();
+it('does not render the supplier information card when the supplier status is null', async () => {
+    expect(await renderCard(null)).toBeNull();
 });

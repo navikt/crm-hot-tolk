@@ -1,5 +1,5 @@
 <template>
-    <article lwc:if={recordId} class={cardClass}>
+    <article lwc:if={showCard} class={cardClass}>
         <div lwc:if={banner} class="slds-m-bottom_medium">
             <c-hot_info-card
                 title={banner.title}
