@@ -84,7 +84,6 @@ public with sharing class HOT_ServiceAppointmentHistoryController {
                 SELECT HOT_IsReleasedToTjenesteleverandor__c
                 FROM ServiceAppointment
                 WHERE Id = :serviceAppointmentId
-                WITH USER_MODE
             ];
             if (appointments.isEmpty()) {
                 return new List<HOT_ServiceProviderAssignmentHistoryRow>();
@@ -163,7 +162,6 @@ public with sharing class HOT_ServiceAppointmentHistoryController {
                 SELECT Id, Name
                 FROM ServiceResource
                 WHERE Id IN :resourceIds
-                WITH USER_MODE
             ]
         );
     }
