@@ -1,10 +1,10 @@
 <template>
-    <article lwc:if={recordId} class="slds-card slds-p-around_small transfer-card">
-        <div lwc:if={warning} class="slds-m-bottom_medium">
+    <article lwc:if={recordId} class={cardClass}>
+        <div lwc:if={banner} class="slds-m-bottom_medium">
             <c-hot_info-card
-                title={warning.title}
-                content={warning.description}
-                type="warning"
+                title={banner.title}
+                content={banner.description}
+                type={banner.type}
                 show-icon="true"
             ></c-hot_info-card>
         </div>

@@ -35,31 +35,6 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
-                <componentInstanceProperties>
-                    <name>closeButton</name>
-                    <value>false</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>message</name>
-                    <value>Fristen for tjenesteleverandør til å akseptere oppdraget er utløpt.</value>
-                </componentInstanceProperties>
-                <componentInstanceProperties>
-                    <name>type</name>
-                    <value>Warning</value>
-                </componentInstanceProperties>
-                <componentName>hot_universalAlertBanner</componentName>
-                <identifier>c_hot_universalAlertBanner8</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.HOT_TjenesteleverandorStatus__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>Expired</rightValue>
-                    </criteria>
-                </visibilityRule>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
                 <componentName>hot_interpreterWantedChoice</componentName>
                 <identifier>c_hot_interpreterWantedChoice2</identifier>
                 <visibilityRule>
@@ -1007,6 +982,19 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>hot_interestedResourceInternalList</componentName>
+                <identifier>c_hot_interestedResourceInternalList</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.HOT_IsReleasedToTjenesteleverandor__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>true</rightValue>
+                    </criteria>
+                </visibilityRule>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentInstanceProperties>
                     <name>actionNames</name>
                     <valueList>
@@ -1069,6 +1057,13 @@
                 </componentInstanceProperties>
                 <componentName>lst:dynamicRelatedList</componentName>
                 <identifier>lst_dynamicRelatedList</identifier>
+                <visibilityRule>
+                    <criteria>
+                        <leftValue>{!Record.HOT_IsReleasedToTjenesteleverandor__c}</leftValue>
+                        <operator>EQUAL</operator>
+                        <rightValue>false</rightValue>
+                    </criteria>
+                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
@@ -1424,13 +1419,6 @@
             <componentInstance>
                 <componentName>hot_serviceAppointmentTransferredInformation</componentName>
                 <identifier>c_hot_serviceAppointmentTransferredInformation</identifier>
-                <visibilityRule>
-                    <criteria>
-                        <leftValue>{!Record.HOT_IsReleasedToTjenesteleverandor__c}</leftValue>
-                        <operator>EQUAL</operator>
-                        <rightValue>true</rightValue>
-                    </criteria>
-                </visibilityRule>
             </componentInstance>
         </itemInstances>
         <itemInstances>
