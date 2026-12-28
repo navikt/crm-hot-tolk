@@ -162,9 +162,6 @@ private class HOT_TjenesteleverandorListControllerTest {
         List<Id> appointmentIds = getAppointmentIds();
         Datetime startAt = System.now().addDays(-2);
         User testUser = getTestUser();
-        System.runAs(testUser) {
-            HOT_TestDataFactory.ensureFieldServicePermission(testUser);
-        }
         List<HOT_HistoricallyAssignedResource__c> expected = insertReleasedAssignmentEvents(
             appointmentIds,
             startAt,
