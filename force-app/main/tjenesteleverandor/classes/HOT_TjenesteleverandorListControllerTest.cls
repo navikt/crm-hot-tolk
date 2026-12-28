@@ -100,6 +100,208 @@ private class HOT_TjenesteleverandorListControllerTest {
     }
 
     @IsTest
+    static void assignmentHistoryRequiresServiceProviderPermission() {
+        Id appointmentId = getAppointmentIds()[0];
+        Boolean denied = false;
+        System.runAs(getTestUser()) {
+            Test.startTest();
+            try {
+                HOT_ServiceAppointmentHistoryController.getHistoricallyAssignedResources(appointmentId);
+            } catch (AuraHandledException expected) {
+                denied = true;
+            }
+            Test.stopTest();
+        }
+        Assert.isTrue(denied, 'Appointment and HAR access alone must not grant service provider history access.');
+    }
+
+    @IsTest
+    static void assignmentHistoryIsEmptyWithoutRecordedRelease() {
+        Id appointmentId = getAppointmentIds()[0];
+        User testUser = getUserWithAssignmentHistoryPermission();
+
+        List<HOT_ServiceProviderAssignmentHistoryRow> rows;
+        System.runAs(testUser) {
+            Test.startTest();
+            rows = HOT_ServiceAppointmentHistoryController.getHistoricallyAssignedResources(appointmentId);
+            Test.stopTest();
+        }
+        Assert.isTrue(rows.isEmpty(), 'The current release flag is not sufficient without a recorded boundary.');
+    }
+
+    @IsTest
+    static void historyIsEmptyWhenAppointmentDoesNotExist() {
+        Id missingId = Id.valueOf(ServiceAppointment.SObjectType.getDescribe().getKeyPrefix() + '000000000000');
+        User testUser = getUserWithAssignmentHistoryPermission();
+        List<HOT_ServiceProviderAssignmentHistoryRow> assignments;
+        List<HOT_ServiceAppointmentHistoryRow> history;
+
+        System.runAs(testUser) {
+            Test.startTest();
+            assignments = HOT_ServiceAppointmentHistoryController.getHistoricallyAssignedResources(missingId);
+            history = HOT_ServiceAppointmentHistoryController.getServiceAppointmentHistory(missingId);
+            Test.stopTest();
+        }
+        Assert.isTrue(assignments.isEmpty(), 'A valid appointment ID without a matching record must return no events.');
+        Assert.isTrue(history.isEmpty(), 'The existing history endpoint must also return no events.');
+    }
+
+    private static User getUserWithAssignmentHistoryPermission() {
+        User testUser = getTestUser();
+        PermissionSet serviceProviderPermission = [
+            SELECT Id
+            FROM PermissionSet
+            WHERE Name = 'HOT_Tolk_Tjenesteleverandor_Admin'
+        ];
+        insert new PermissionSetAssignment(AssigneeId = testUser.Id, PermissionSetId = serviceProviderPermission.Id);
+        return testUser;
+    }
+
+    @IsTest
+    static void releasedAssignmentHistoryKeepsEveryEventInCreationOrder() {
+        List<Id> appointmentIds = getAppointmentIds();
+        Datetime startAt = System.now().addDays(-2);
+        User testUser = getTestUser();
+        System.runAs(testUser) {
+            HOT_TestDataFactory.ensureFieldServicePermission(testUser);
+        }
+        List<HOT_HistoricallyAssignedResource__c> expected = insertReleasedAssignmentEvents(
+            appointmentIds,
+            startAt,
+            testUser.Id
+        );
+        List<HOT_ServiceAppointmentHistoryController.ReleaseChange> changes = new List<HOT_ServiceAppointmentHistoryController.ReleaseChange>{
+            new HOT_ServiceAppointmentHistoryController.ReleaseChange(null, startAt, 'true')
+        };
+
+        System.runAs(testUser) {
+            Test.startTest();
+            List<HOT_ServiceProviderAssignmentHistoryRow> rows = getAssignmentRows(appointmentIds[0], true, changes);
+            Test.stopTest();
+            Assert.areEqual(3, rows.size(), 'Only the three events from this appointment after release are visible.');
+            assertAssignmentRows(expected, rows);
+        }
+    }
+
+    @IsTest
+    static void withdrawnAssignmentHistoryEndsStrictlyBeforeWithdrawal() {
+        Id appointmentId = getAppointmentIds()[0];
+        Datetime startAt = System.now().addDays(-2);
+        Datetime endAt = startAt.addHours(2);
+        List<HOT_HistoricallyAssignedResource__c> events = insertAssignmentEvents(
+            appointmentId,
+            null,
+            new List<Datetime>{ startAt, startAt.addHours(1), endAt, endAt.addSeconds(1) }
+        );
+        List<HOT_ServiceAppointmentHistoryController.ReleaseChange> changes = new List<HOT_ServiceAppointmentHistoryController.ReleaseChange>{
+            new HOT_ServiceAppointmentHistoryController.ReleaseChange(null, endAt, 'false'),
+            new HOT_ServiceAppointmentHistoryController.ReleaseChange(null, startAt, 'true')
+        };
+
+        Test.startTest();
+        List<HOT_ServiceProviderAssignmentHistoryRow> rows = getAssignmentRows(appointmentId, false, changes);
+        Test.stopTest();
+        Assert.areEqual(1, rows.size(), 'Only the event strictly inside the last period is visible.');
+        Assert.areEqual(events[1].Id, rows[0].id, 'Neither boundary nor events outside the period may be shown.');
+    }
+
+    @IsTest
+    static void assignmentHistoryFailsClosedWhenReleaseAndPriorWithdrawalShareTimestamp() {
+        Id appointmentId = getAppointmentIds()[0];
+        Datetime startAt = System.now().addDays(-2);
+        insertAssignmentEvents(appointmentId, null, new List<Datetime>{ startAt.addSeconds(1) });
+        List<HOT_ServiceAppointmentHistoryController.ReleaseChange> changes = new List<HOT_ServiceAppointmentHistoryController.ReleaseChange>{
+            new HOT_ServiceAppointmentHistoryController.ReleaseChange(null, startAt, 'true'),
+            new HOT_ServiceAppointmentHistoryController.ReleaseChange(null, startAt, 'false')
+        };
+
+        Test.startTest();
+        List<HOT_ServiceProviderAssignmentHistoryRow> rows = getAssignmentRows(appointmentId, true, changes);
+        Test.stopTest();
+        Assert.isTrue(rows.isEmpty(), 'Tied transitions do not establish an unambiguous period for assignment events.');
+    }
+
+    private static List<Id> getAppointmentIds() {
+        return new List<Id>(new Map<Id, ServiceAppointment>([SELECT Id FROM ServiceAppointment LIMIT 2]).keySet());
+    }
+
+    // Field audit rows are not generated in Apex tests. Exercise the real period calculation and HAR query
+    // with synthetic release transitions and inserted HAR records.
+    private static List<HOT_ServiceProviderAssignmentHistoryRow> getAssignmentRows(
+        Id appointmentId,
+        Boolean released,
+        List<HOT_ServiceAppointmentHistoryController.ReleaseChange> changes
+    ) {
+        return HOT_ServiceAppointmentHistoryController.getAssignmentEvents(
+            appointmentId,
+            HOT_ServiceAppointmentHistoryController.calculateReleasePeriod(released, changes)
+        );
+    }
+
+    private static List<HOT_HistoricallyAssignedResource__c> insertReleasedAssignmentEvents(
+        List<Id> appointmentIds,
+        Datetime startAt,
+        Id userId
+    ) {
+        ServiceResource resource = HOT_TestDataFactory.createServiceResource(userId);
+        insert resource;
+        Datetime earlier = startAt.addHours(1);
+        Datetime later = startAt.addHours(2);
+        insertAssignmentEvents(appointmentIds[1], resource.Id, new List<Datetime>{ earlier });
+        List<HOT_HistoricallyAssignedResource__c> events = insertAssignmentEvents(
+            appointmentIds[0],
+            resource.Id,
+            new List<Datetime>{ later, earlier, startAt, earlier, startAt.addSeconds(-1) }
+        );
+        Set<Id> expectedEventIds = new Set<Id>{ events[0].Id, events[1].Id, events[3].Id };
+        return [
+            SELECT Id, Name, Status__c, StatusComment__c, CreatedDate, ServiceResource__r.Name
+            FROM HOT_HistoricallyAssignedResource__c
+            WHERE Id IN :expectedEventIds
+            ORDER BY CreatedDate ASC, Id ASC
+        ];
+    }
+
+    private static List<HOT_HistoricallyAssignedResource__c> insertAssignmentEvents(
+        Id appointmentId,
+        Id resourceId,
+        List<Datetime> timestamps
+    ) {
+        List<HOT_HistoricallyAssignedResource__c> events = new List<HOT_HistoricallyAssignedResource__c>();
+        for (Integer index = 0; index < timestamps.size(); index++) {
+            events.add(
+                new HOT_HistoricallyAssignedResource__c(
+                    ServiceAppointment__c = appointmentId,
+                    ServiceResource__c = resourceId,
+                    Status__c = 'Fjernet',
+                    StatusComment__c = 'Hendelse ' + index
+                )
+            );
+        }
+        insert events;
+        for (Integer index = 0; index < timestamps.size(); index++) {
+            Test.setCreatedDate(events[index].Id, timestamps[index]);
+        }
+        return events;
+    }
+
+    private static void assertAssignmentRows(
+        List<HOT_HistoricallyAssignedResource__c> expected,
+        List<HOT_ServiceProviderAssignmentHistoryRow> rows
+    ) {
+        for (Integer index = 0; index < expected.size(); index++) {
+            HOT_HistoricallyAssignedResource__c entry = expected[index];
+            HOT_ServiceProviderAssignmentHistoryRow row = rows[index];
+            Assert.areEqual(entry.Id, row.id, 'Order by CreatedDate and then by Id for tied events.');
+            Assert.areEqual(entry.Name, row.name, 'Show the HAR name, not the record ID.');
+            Assert.areEqual(entry.ServiceResource__r.Name, row.resourceName, 'Show the readable resource name.');
+            Assert.areEqual(entry.Status__c, row.status, 'Return the event status.');
+            Assert.areEqual(entry.StatusComment__c, row.statusComment, 'Return the comment for this event.');
+            Assert.areEqual(entry.CreatedDate, row.createdDate, 'Return the creation timestamp.');
+        }
+    }
+
+    @IsTest
     static void returnsTransferredAppointmentsCount() {
         Integer count;
         System.runAs(getTestUser()) {

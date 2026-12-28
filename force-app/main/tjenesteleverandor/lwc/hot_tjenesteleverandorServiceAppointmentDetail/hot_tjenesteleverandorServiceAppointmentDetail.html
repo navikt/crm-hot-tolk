@@ -446,9 +446,10 @@
                     service-appointment-status={providerStatus}
                 ></c-hot_tjenesteleverandor-sa-threads>
             </section>
-            <div class="slds-m-top_medium">
+            <section class="detail-card history-card" aria-labelledby="history-heading">
+                <h2 id="history-heading" class="card-heading">Historikk</h2>
                 <c-hot_service-appointment-history record-id={effectiveRecordId}></c-hot_service-appointment-history>
-            </div>
+            </section>
         </template>
     </article>
 </template>

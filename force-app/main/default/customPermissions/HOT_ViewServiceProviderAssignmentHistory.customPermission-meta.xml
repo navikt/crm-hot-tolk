@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Allows service provider to read assignment events within the last release period of appointments they can access.</description>
+    <isLicensed>false</isLicensed>
+    <label>Vis historisk tildelte ressurser</label>
+</CustomPermission>
