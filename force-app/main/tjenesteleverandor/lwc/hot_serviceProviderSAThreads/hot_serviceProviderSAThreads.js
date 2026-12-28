@@ -21,7 +21,7 @@ const INTERPRETER_THREAD_CONFIGURATION = {
     requiresAssignedInterpreter: true
 };
 
-export default class Hot_tjenesteleverandorSaThreads extends LightningElement {
+export default class Hot_serviceProviderSAThreads extends LightningElement {
     _serviceAppointmentId;
     _serviceAppointmentStatus;
     requestId = 0;
