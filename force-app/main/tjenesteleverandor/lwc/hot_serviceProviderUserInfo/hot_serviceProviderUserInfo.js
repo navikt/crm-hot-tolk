@@ -3,7 +3,7 @@ import { refreshApex } from '@salesforce/apex';
 import getCurrentUserServiceResource from '@salesforce/apex/HOT_TLUserInformationController.getCurrentUserServiceResource';
 import updatePreferredRegions from '@salesforce/apex/HOT_TLUserInformationController.updatePreferredRegions';
 
-export default class Hot_tjenesteleverandorUserInfo extends LightningElement {
+export default class Hot_serviceProviderUserInfo extends LightningElement {
     isLoading = true;
     loadError;
     saveError;
