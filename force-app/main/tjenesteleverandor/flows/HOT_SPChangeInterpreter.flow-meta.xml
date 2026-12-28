@@ -511,6 +511,23 @@
             </styleProperties>
         </fields>
         <fields>
+            <name>SelectedInterpreterGenderWarning</name>
+            <extensionName>c:hot_genderMismatchBanner</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>requestedGender</name>
+                <value>
+                    <elementReference>Get_Service_Appointment.HOT_UserPreferredGender__c</elementReference>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>selectedResourceId</name>
+                <value>
+                    <elementReference>SelectedResource.value</elementReference>
+                </value>
+            </inputParameters>
+        </fields>
+        <fields>
             <name>ChangeFooter</name>
             <extensionName>c:hot_flowFooterButtons</extensionName>
             <fieldType>ComponentInstance</fieldType>

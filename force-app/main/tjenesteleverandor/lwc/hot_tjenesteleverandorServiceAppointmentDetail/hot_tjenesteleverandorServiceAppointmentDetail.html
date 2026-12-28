@@ -179,6 +179,7 @@
         </template>
 
         <template lwc:if={hasRecordData}>
+            <c-hot_gender-mismatch-banner record-id={effectiveRecordId}></c-hot_gender-mismatch-banner>
             <div class="detail-layout">
                 <div class="main-column">
                     <section class="detail-card assignment-card" aria-labelledby="assignment-details-heading">
