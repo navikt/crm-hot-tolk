@@ -5,7 +5,7 @@
         <visible>true</visible>
     </applicationVisibilities>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>HOT_Announcement__c.Audience__c</field>
         <readable>true</readable>
     </fieldPermissions>

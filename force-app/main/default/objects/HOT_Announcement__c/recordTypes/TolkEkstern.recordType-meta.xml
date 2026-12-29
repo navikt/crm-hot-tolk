@@ -7,15 +7,7 @@
         <picklist>Audience__c</picklist>
         <values>
             <fullName>Alle</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Bare frilanstolk</fullName>
-            <default>false</default>
-        </values>
-        <values>
-            <fullName>Bare tolkebruker</fullName>
-            <default>false</default>
+            <default>true</default>
         </values>
     </picklistValues>
     <picklistValues>

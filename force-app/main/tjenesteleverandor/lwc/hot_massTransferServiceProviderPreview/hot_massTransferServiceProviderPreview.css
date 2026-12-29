@@ -1,0 +1,47 @@
+.review-section {
+    margin-bottom: 1rem;
+    border: 1px solid var(--review-border);
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.review-section_eligible {
+    --review-heading: #e2f4e9;
+    --review-ink: #144e32;
+    --review-border: #b7d9c6;
+    --review-table-tint: #eaf7ef;
+}
+
+.review-section_ineligible {
+    --review-heading: #fbd8d6;
+    --review-ink: #8e1613;
+    --review-border: #e6a19e;
+    --review-table-tint: #fde7e6;
+}
+
+.section-title {
+    padding: 0.75rem 1rem;
+    background: var(--review-heading);
+    color: var(--review-ink);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+table {
+    min-width: 48rem;
+}
+
+thead th {
+    background: var(--review-table-tint);
+}
+
+tbody td,
+tbody th {
+    background: #fff;
+    vertical-align: middle;
+}
+
+.slds-scrollable_x:focus-visible {
+    outline: 2px solid #0176d3;
+    outline-offset: -2px;
+}

@@ -1,0 +1,19 @@
+<template>
+    <lightning-layout lwc:if={hasActions} class="slds-p-around_x-small">
+        <lightning-layout-item>
+            <div class="actions slds-button-group" role="group" aria-label="Oppdragshandlinger">
+                <button
+                    for:each={actions}
+                    for:item="action"
+                    key={action.name}
+                    type="button"
+                    class="slds-button slds-button_inverse"
+                    data-action={action.name}
+                    onclick={handleAction}
+                >
+                    {action.label}
+                </button>
+            </div>
+        </lightning-layout-item>
+    </lightning-layout>
+</template>
