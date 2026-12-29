@@ -4,6 +4,12 @@ import getMyNotifications from '@salesforce/apex/HOT_TLNotificationController.ge
 
 jest.mock('@salesforce/community/basePath', () => ({ __esModule: true, default: '/leverandor/s' }), { virtual: true });
 
+jest.mock(
+    '@salesforce/customPermission/HOT_ServiceProviderViewDashboard',
+    () => ({ __esModule: true, default: undefined }),
+    { virtual: true }
+);
+
 jest.mock('lightning/uiRecordApi', () => {
     const { createLdsTestWireAdapter } = require('@salesforce/sfdx-lwc-jest');
     return { getRecord: createLdsTestWireAdapter(jest.fn()), getFieldValue: jest.fn() };
@@ -63,11 +69,54 @@ async function renderNotification(type, threadId) {
     return element.shadowRoot.querySelector('.notification-item');
 }
 
-describe('supplier notification links', () => {
+afterEach(() => {
+    document.body.replaceChildren();
+});
+
+describe('Kontrollpanel navigation', () => {
+    const permission = jest.requireMock('@salesforce/customPermission/HOT_ServiceProviderViewDashboard');
+    const menus = ['.desktop-navigation', '.mobile-navigation'];
+
+    function renderBanner() {
+        let banner;
+        jest.isolateModules(() => {
+            const { createElement: createIsolatedElement } = require('@lwc/engine-dom');
+            const { default: LoginBanner } = require('c/hot_serviceProviderLoginBanner');
+            const element = createIsolatedElement('c-hot-service-provider-login-banner', { is: LoginBanner });
+            document.body.appendChild(element);
+            banner = element.shadowRoot;
+        });
+        return banner;
+    }
+
     afterEach(() => {
-        document.body.replaceChildren();
+        permission.default = undefined;
     });
 
+    it('links to Kontrollpanel directly after Tjenesteressurser in both menus when allowed', () => {
+        permission.default = true;
+        const banner = renderBanner();
+
+        for (const menu of menus) {
+            const resources = banner.querySelector(`${menu} a[data-page-name="tjenesteressurser"]`);
+            const dashboard = resources.nextElementSibling;
+            expect(dashboard.textContent.trim()).toBe('Kontrollpanel');
+            expect(dashboard.getAttribute('href')).toBe('/s/kontrollpanel');
+            expect(dashboard.dataset.pageName).toBe('kontrollpanel');
+        }
+    });
+
+    it('does not show Kontrollpanel in either menu without the permission', () => {
+        const banner = renderBanner();
+
+        for (const menu of menus) {
+            expect(banner.querySelector(`${menu} a[data-page-name="tjenesteressurser"]`)).not.toBeNull();
+            expect(banner.querySelector(`${menu} a[data-page-name="kontrollpanel"]`)).toBeNull();
+        }
+    });
+});
+
+describe('supplier notification links', () => {
     it('links a thread notification to that conversation under the portal base path', async () => {
         const notification = await renderNotification('threadTjenesteleverandor', 'thread-id');
 

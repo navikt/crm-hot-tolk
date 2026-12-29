@@ -1,6 +1,7 @@
 import { LightningElement, wire } from 'lwc';
 import { NavigationMixin } from 'lightning/navigation';
 import basePath from '@salesforce/community/basePath';
+import canViewDashboard from '@salesforce/customPermission/HOT_ServiceProviderViewDashboard';
 import USER_ID from '@salesforce/user/Id';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import FIRST_NAME_FIELD from '@salesforce/schema/User.FirstName';
@@ -61,7 +62,7 @@ export default class Hot_serviceProviderLoginBanner extends NavigationMixin(Ligh
     }
 
     // Lenker som vises på venstre side
-    navLinks = [
+    resourceNavLinks = [
         {
             id: '1',
             label: 'Hjem',
@@ -87,6 +88,22 @@ export default class Hot_serviceProviderLoginBanner extends NavigationMixin(Ligh
             pageName: 'tjenesteressurser'
         }
     ];
+
+    get navLinks() {
+        if (!canViewDashboard) {
+            return this.resourceNavLinks;
+        }
+
+        return [
+            ...this.resourceNavLinks,
+            {
+                id: '6',
+                label: 'Kontrollpanel',
+                url: '/s/kontrollpanel',
+                pageName: 'kontrollpanel'
+            }
+        ];
+    }
 
     @wire(getRecord, { recordId: USER_ID, fields: USER_FIELDS })
     userRecord;
