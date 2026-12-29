@@ -4,7 +4,7 @@
         <name>UpdateChildRecords</name>
         <label>UpdateChildRecords</label>
         <locationX>182</locationX>
-        <locationY>2498</locationY>
+        <locationY>2606</locationY>
         <actionName>HOT_UpdateChildRecordsService</actionName>
         <actionType>apex</actionType>
         <flowTransactionModel>Automatic</flowTransactionModel>
@@ -84,7 +84,7 @@
         <name>Assign_Owner_list_picklist_to_Request_Ownerlist</name>
         <label>Assign Owner_list_picklist to Request Ownerlist</label>
         <locationX>50</locationX>
-        <locationY>1682</locationY>
+        <locationY>1790</locationY>
         <assignmentItems>
             <assignToReference>getRequest.OwnerList__c</assignToReference>
             <operator>Assign</operator>
@@ -100,7 +100,7 @@
         <name>Owner_list_assign_to_ownerId</name>
         <label>Owner list assign to ownerId</label>
         <locationX>50</locationX>
-        <locationY>1898</locationY>
+        <locationY>2006</locationY>
         <assignmentItems>
             <assignToReference>getRequest.OwnerId</assignToReference>
             <operator>Assign</operator>
@@ -116,7 +116,7 @@
         <name>Store_Account_Value</name>
         <label>Store Account Value</label>
         <locationX>50</locationX>
-        <locationY>1382</locationY>
+        <locationY>1490</locationY>
         <assignmentItems>
             <assignToReference>getRequest.Account__c</assignToReference>
             <operator>Assign</operator>
@@ -153,7 +153,7 @@
         <name>Store_Dispatcher_Value</name>
         <label>Store Dispatcher Value</label>
         <locationX>50</locationX>
-        <locationY>974</locationY>
+        <locationY>1082</locationY>
         <assignmentItems>
             <assignToReference>getRequest.Dispatcher__c</assignToReference>
             <operator>Assign</operator>
@@ -169,7 +169,7 @@
         <name>Store_Interpreter_method_value</name>
         <label>Store Interpreter method value</label>
         <locationX>50</locationX>
-        <locationY>2306</locationY>
+        <locationY>2414</locationY>
         <assignmentItems>
             <assignToReference>getRequest.InterpretationMethod__c</assignToReference>
             <operator>Assign</operator>
@@ -400,7 +400,7 @@
                 </rightValue>
             </conditions>
             <connector>
-                <targetReference>ChooseFieldScreen</targetReference>
+                <targetReference>GetSAReleasedToProvider</targetReference>
             </connector>
             <label>Ok</label>
         </rules>
@@ -409,7 +409,7 @@
         <name>Is_Account</name>
         <label>Is Account?</label>
         <locationX>182</locationX>
-        <locationY>1166</locationY>
+        <locationY>1274</locationY>
         <defaultConnector>
             <targetReference>isOwnerCheck</targetReference>
         </defaultConnector>
@@ -434,7 +434,7 @@
         <name>Is_Dispatcher</name>
         <label>Is Dispatcher?</label>
         <locationX>182</locationX>
-        <locationY>866</locationY>
+        <locationY>974</locationY>
         <defaultConnector>
             <targetReference>Is_Account</targetReference>
         </defaultConnector>
@@ -498,7 +498,7 @@
         <name>isInterpreterMethodCheck</name>
         <label>isInterpreterMethodCheck</label>
         <locationX>182</locationX>
-        <locationY>2090</locationY>
+        <locationY>2198</locationY>
         <defaultConnector>
             <targetReference>UpdateChildRecords</targetReference>
         </defaultConnector>
@@ -523,7 +523,7 @@
         <name>isOwnerCheck</name>
         <label>isOwnerCheck</label>
         <locationX>182</locationX>
-        <locationY>1574</locationY>
+        <locationY>1682</locationY>
         <defaultConnector>
             <targetReference>isInterpreterMethodCheck</targetReference>
         </defaultConnector>
@@ -666,7 +666,7 @@ CONTAINS({!ChosenFieldsOwner}, {!Subject})
         <name>Get_Group_From_Owner_List</name>
         <label>Get Group From Owner List</label>
         <locationX>50</locationX>
-        <locationY>1790</locationY>
+        <locationY>1898</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Owner_list_assign_to_ownerId</targetReference>
@@ -694,7 +694,7 @@ CONTAINS({!ChosenFieldsOwner}, {!Subject})
         <name>Get_New_Interpretation_Method</name>
         <label>Get New Interpretation Method</label>
         <locationX>50</locationX>
-        <locationY>2198</locationY>
+        <locationY>2306</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Store_Interpreter_method_value</targetReference>
@@ -715,7 +715,7 @@ CONTAINS({!ChosenFieldsOwner}, {!Subject})
         <name>getPerson</name>
         <label>getPerson</label>
         <locationX>50</locationX>
-        <locationY>1274</locationY>
+        <locationY>1382</locationY>
         <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
         <connector>
             <targetReference>Store_Account_Value</targetReference>
@@ -751,6 +751,69 @@ CONTAINS({!ChosenFieldsOwner}, {!Subject})
         </filters>
         <getFirstRecordOnly>true</getFirstRecordOnly>
         <object>HOT_Request__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>GetSAReleasedToProvider</name>
+        <label>Get SA that are released to provider</label>
+        <locationX>182</locationX>
+        <locationY>650</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>ChooseFieldScreen</targetReference>
+        </connector>
+        <filterLogic>1 AND 2 AND (3 OR 4) AND (5 OR 6 OR 7)</filterLogic>
+        <filters>
+            <field>HOT_Request__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>getRequest.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>HOT_IsReleasedToTjenesteleverandor__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>HOT_TjenesteleverandorStatus__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Transferred</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>HOT_TjenesteleverandorStatus__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Accepted</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>None</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Scheduled</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Dispatched</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>ServiceAppointment</object>
         <storeOutputAutomatically>true</storeOutputAutomatically>
     </recordLookups>
     <recordLookups>
@@ -802,13 +865,51 @@ CONTAINS({!ChosenFieldsOwner}, {!Subject})
         <name>ChooseFieldScreen</name>
         <label>ChooseFieldScreen</label>
         <locationX>182</locationX>
-        <locationY>650</locationY>
+        <locationY>758</locationY>
         <allowBack>false</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
         <connector>
             <targetReference>NewValuesScreen</targetReference>
         </connector>
+        <fields>
+            <name>releasedToProviderWarning</name>
+            <extensionName>c:hot_universalAlertBanner</extensionName>
+            <fieldType>ComponentInstance</fieldType>
+            <inputParameters>
+                <name>message</name>
+                <value>
+                    <stringValue>Et eller flere oppdrag tilknyttet dette forespørselet er overført til leverandør, og endringer skal gjøres etter avtale med leverandør.</stringValue>
+                </value>
+            </inputParameters>
+            <inputParameters>
+                <name>type</name>
+                <value>
+                    <stringValue>Warning</stringValue>
+                </value>
+            </inputParameters>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+            <storeOutputAutomatically>true</storeOutputAutomatically>
+            <styleProperties>
+                <verticalAlignment>
+                    <stringValue>top</stringValue>
+                </verticalAlignment>
+                <width>
+                    <stringValue>12</stringValue>
+                </width>
+            </styleProperties>
+            <visibilityRule>
+                <conditionLogic>and</conditionLogic>
+                <conditions>
+                    <leftValueReference>GetSAReleasedToProvider.Id</leftValueReference>
+                    <operator>IsNull</operator>
+                    <rightValue>
+                        <booleanValue>false</booleanValue>
+                    </rightValue>
+                </conditions>
+            </visibilityRule>
+        </fields>
         <fields>
             <name>Display_warning_text</name>
             <fieldText>&lt;p&gt;&lt;strong style=&quot;color: rgb(0, 0, 0); font-size: 16px;&quot;&gt;Du oppdaterer nå felter fra Forespørsel&lt;/strong&gt;&lt;/p&gt;</fieldText>
@@ -1003,7 +1104,7 @@ CONTAINS({!ChosenFieldsOwner}, {!Subject})
         <name>NewValuesScreen</name>
         <label>NewValuesScreen</label>
         <locationX>182</locationX>
-        <locationY>758</locationY>
+        <locationY>866</locationY>
         <allowBack>true</allowBack>
         <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
