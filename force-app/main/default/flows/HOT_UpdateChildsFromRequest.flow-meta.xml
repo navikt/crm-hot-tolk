@@ -762,7 +762,7 @@ CONTAINS({!ChosenFieldsOwner}, {!Subject})
         <connector>
             <targetReference>ChooseFieldScreen</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND (3 OR 4) AND (5 OR 6 OR 7 OR 8)</filterLogic>
+        <filterLogic>1 AND 2 AND (3 OR 4) AND (5 OR 6 OR 7)</filterLogic>
         <filters>
             <field>HOT_Request__c</field>
             <operator>EqualTo</operator>
@@ -796,13 +796,6 @@ CONTAINS({!ChosenFieldsOwner}, {!Subject})
             <operator>EqualTo</operator>
             <value>
                 <stringValue>None</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Status</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Released to Freelance</stringValue>
             </value>
         </filters>
         <filters>

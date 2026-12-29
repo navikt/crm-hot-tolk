@@ -558,7 +558,7 @@ Version two adds in Subject and uses workOrder for values on the screen instead 
         <connector>
             <targetReference>ChooseFieldScreen</targetReference>
         </connector>
-        <filterLogic>1 AND 2 AND 3 AND (4 OR 5) AND (6 OR 7 OR 8 OR 9)</filterLogic>
+        <filterLogic>1 AND 2 AND 3 AND (4 OR 5) AND (6 OR 7 OR 8)</filterLogic>
         <filters>
             <field>HOT_Request__c</field>
             <operator>EqualTo</operator>
@@ -599,13 +599,6 @@ Version two adds in Subject and uses workOrder for values on the screen instead 
             <operator>EqualTo</operator>
             <value>
                 <stringValue>None</stringValue>
-            </value>
-        </filters>
-        <filters>
-            <field>Status</field>
-            <operator>EqualTo</operator>
-            <value>
-                <stringValue>Released to Freelance</stringValue>
             </value>
         </filters>
         <filters>
