@@ -21,7 +21,8 @@ const ACTIONS = [
         label: 'Reserver eller tildel tolk',
         flowApiName: 'HOT_AssignOrReserveServiceAppointment'
     },
-    { name: 'requestInterpreter', label: 'Ønsk en tolk', flowApiName: 'HOT_RegisterWantedServiceResourceInternal' }
+    { name: 'requestInterpreter', label: 'Ønsk en tolk', flowApiName: 'HOT_RegisterWantedServiceResourceInternal' },
+    { name: 'transferToProvider', label: 'Overfør til leverandør', flowApiName: 'HOT_ReleaseToTjenesteleverandor' }
 ];
 
 export default class HotTindServiceAppointmentPanelBot extends NavigationMixin(LightningElement) {
@@ -42,7 +43,8 @@ export default class HotTindServiceAppointmentPanelBot extends NavigationMixin(L
             deleteFiles: hasDeleteFilesAccess === true,
             changeStatus: isNotReleasedToProvider,
             assignOrReserve: isNotReleasedToProvider && Boolean(status) && !UNASSIGNABLE_STATUSES.has(status),
-            requestInterpreter: isNotReleasedToProvider
+            requestInterpreter: isNotReleasedToProvider,
+            transferToProvider: isNotReleasedToProvider
         };
 
         return ACTIONS.filter(({ name }) => visibility[name]);
