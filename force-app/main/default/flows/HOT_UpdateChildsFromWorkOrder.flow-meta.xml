@@ -663,7 +663,7 @@ Version two adds in Subject and uses workOrder for values on the screen instead 
             <inputParameters>
                 <name>message</name>
                 <value>
-                    <stringValue>Minst ett av oppdragene i denne arbeidsordren er overført til tjenesteleverandør. Sjekk hvilke oppdrag du endrer før du lagrer. Hvis du endrer et oppdrag som er overført, blir endringen også registrert i tjenesteleverandørens system.</stringValue>
+                    <stringValue>Et eller flere oppdrag tilknyttet denne arbeidsordren er overført til leverandør, og endringer skal gjøres etter avtale med leverandør.</stringValue>
                 </value>
             </inputParameters>
             <inputParameters>
@@ -729,6 +729,7 @@ Version two adds in Subject and uses workOrder for values on the screen instead 
             <dataType>String</dataType>
             <fieldText>Velg felter</fieldText>
             <fieldType>MultiSelectCheckboxes</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <styleProperties>
                 <verticalAlignment>
@@ -759,6 +760,7 @@ Version two adds in Subject and uses workOrder for values on the screen instead 
             <dataType>String</dataType>
             <fieldText>Velg felter</fieldText>
             <fieldType>MultiSelectCheckboxes</fieldType>
+            <inputsOnNextNavToAssocScrn>UseStoredValues</inputsOnNextNavToAssocScrn>
             <isRequired>true</isRequired>
             <styleProperties>
                 <verticalAlignment>
