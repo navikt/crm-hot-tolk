@@ -13,6 +13,47 @@ h2 {
     margin-bottom: 0.5rem;
 }
 
+.history-tabs {
+    display: flex;
+    overflow-x: auto;
+    border-bottom: 1px solid #c9cdd3;
+}
+
+.history-tab {
+    flex: 1 0 auto;
+    min-height: 3.25rem;
+    padding: 0.75rem 1.25rem;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #1f2937;
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.history-tab[aria-selected='true'] {
+    border-bottom-color: #005bb6;
+    color: #005bb6;
+}
+
+.history-tab:hover {
+    background: #0165f42b;
+}
+
+.history-tab:focus-visible,
+.history-panel:focus-visible {
+    outline: 2px solid #005bb6;
+    outline-offset: -2px;
+}
+
+.history-panel {
+    padding-block-start: 1rem;
+}
+
 .empty-state,
 .loading-state {
     padding: 1.5rem 0;

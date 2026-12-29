@@ -279,6 +279,16 @@ dialog.modal-container .close-btn:hover {
     padding: 0 2rem;
 }
 
+.history-card {
+    margin-top: 1.75rem;
+    padding: 2.5rem 0;
+}
+
+.history-card .card-heading {
+    margin-bottom: 1rem;
+    padding: 0 2rem;
+}
+
 .card-heading {
     margin: 0 0 0.5rem;
     color: #1f2937;

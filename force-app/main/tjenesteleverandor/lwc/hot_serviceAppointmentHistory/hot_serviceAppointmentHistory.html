@@ -1,25 +1,57 @@
 <template>
     <section class="main-content" aria-labelledby="history-heading">
-        <h2 id="history-heading">Oppdragshistorikk</h2>
-        <template lwc:if={error}>
-            <c-hot_local-alert
-                type="error"
-                content-view="title-only"
-                title="Kunne ikke hente oppdragshistorikken. Prøv å laste siden på nytt."
-            ></c-hot_local-alert>
-        </template>
-        <template lwc:elseif={hasRecords}>
-            <c-hot_service-provider-common-table
-                aria-label="Oppdragshistorikk"
-                columns={columns}
-                records={records}
-                content-size="big"
-                read-only
-            ></c-hot_service-provider-common-table>
-        </template>
-        <p lwc:elseif={records} class="empty-state" aria-live="polite">Det finnes ingen oppdragshistorikk.</p>
-        <div lwc:elseif={recordId} class="loading-state" role="status" aria-label="Laster oppdragshistorikk">
-            <c-hot_loader size="3xlarge"></c-hot_loader>
+        <div class="history-tabs" role="tablist" aria-labelledby="history-heading" onkeydown={handleTabKeydown}>
+            <template for:each={tabList} for:item="tab">
+                <button
+                    key={tab.id}
+                    id={tab.buttonId}
+                    class="history-tab"
+                    type="button"
+                    role="tab"
+                    aria-controls={tab.panelId}
+                    aria-selected={tab.ariaSelected}
+                    tabindex={tab.tabIndex}
+                    data-tab-id={tab.id}
+                    onclick={handleTabClick}
+                >
+                    {tab.label}
+                </button>
+            </template>
         </div>
+        <template for:each={tabList} for:item="tab">
+            <div
+                key={tab.id}
+                id={tab.panelId}
+                class="history-panel"
+                role="tabpanel"
+                aria-labelledby={tab.buttonId}
+                hidden={tab.hidden}
+                tabindex="0"
+            >
+                <template lwc:if={tab.selected}>
+                    <c-hot_local-alert
+                        lwc:if={tab.hasError}
+                        type="error"
+                        content-view="title-only"
+                        title={tab.errorMessage}
+                    ></c-hot_local-alert>
+                    <c-hot_service-provider-common-table
+                        lwc:elseif={tab.hasRecords}
+                        aria-label={tab.label}
+                        columns={tab.columns}
+                        records={tab.records}
+                        row-count="6"
+                        content-size="big"
+                        read-only
+                    ></c-hot_service-provider-common-table>
+                    <p style="font-size: 20px" lwc:elseif={tab.empty} class="empty-state" aria-live="polite">
+                        {tab.emptyMessage}
+                    </p>
+                    <div lwc:elseif={tab.loading} class="loading-state" role="status" aria-label={tab.loadingLabel}>
+                        <c-hot_loader size="3xlarge"></c-hot_loader>
+                    </div>
+                </template>
+            </div>
+        </template>
     </section>
 </template>

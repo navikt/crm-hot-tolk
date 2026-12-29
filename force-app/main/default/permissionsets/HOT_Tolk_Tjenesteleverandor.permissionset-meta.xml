@@ -128,6 +128,10 @@
         <enabled>true</enabled>
         <name>HOT_AcceptTjenesteleverandorOppdrag</name>
     </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>HOT_ViewServiceProviderAssignmentHistory</name>
+    </customPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>ServiceAppointment.HOT_AssignedResourceId__c</field>
