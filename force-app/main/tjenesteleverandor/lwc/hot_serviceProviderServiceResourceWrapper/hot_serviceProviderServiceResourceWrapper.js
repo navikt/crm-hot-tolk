@@ -48,7 +48,8 @@ export default class Hot_serviceProviderServiceResourceWrapper extends Navigatio
                 name: 'Tjenesteressursdetaljer__c'
             },
             state: {
-                c__recordId: recordId
+                c__recordId: recordId,
+                c__backTo: 'resourceList'
             }
         });
     }

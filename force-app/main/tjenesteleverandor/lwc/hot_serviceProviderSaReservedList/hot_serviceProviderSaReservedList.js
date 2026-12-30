@@ -445,7 +445,8 @@ export default class HotServiceProviderSaReservedList extends NavigationMixin(Li
                 name: 'Oppdragsdetaljer__c'
             },
             state: {
-                c__recordId: appointmentId
+                c__recordId: appointmentId,
+                c__backTo: 'appointmentList'
             }
         });
     }

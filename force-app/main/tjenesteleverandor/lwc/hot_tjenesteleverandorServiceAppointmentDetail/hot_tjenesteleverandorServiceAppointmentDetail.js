@@ -117,6 +117,8 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     routeRecordId;
+    backTo;
+    returnServiceResourceId;
     recordData;
 
     isLoading = true;
@@ -195,6 +197,8 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     handlePageReference(pageReference) {
         const previousId = this.effectiveRecordId;
         this.routeRecordId = pageReference?.state?.c__recordId;
+        this.backTo = pageReference?.state?.c__backTo;
+        this.returnServiceResourceId = pageReference?.state?.c__returnServiceResourceId;
         if (previousId !== this.effectiveRecordId) {
             this.assignedResourceResult = undefined;
         }
@@ -833,9 +837,25 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         sessionStorage.setItem(RESERVED_LIST_REFRESH_KEY, marker);
     }
 
+    get backButtonLabel() {
+        if (this.returnServiceResourceId) {
+            return 'Tilbake til tjenesteressursdetaljer';
+        }
+        return this.backTo === 'appointmentList' ? 'Tilbake til oppdragsoversikten' : 'Tilbake';
+    }
+
     handleBack() {
         if (window.history && window.history.length > 1) {
             window.history.back();
+            return;
+        }
+
+        if (this.returnServiceResourceId) {
+            this[NavigationMixin.Navigate]({
+                type: 'comm__namedPage',
+                attributes: { name: 'Tjenesteressursdetaljer__c' },
+                state: { c__recordId: this.returnServiceResourceId }
+            });
             return;
         }
 

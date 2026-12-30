@@ -498,7 +498,8 @@ export default class Hot_tjenesteleverandorSaAcceptedList extends NavigationMixi
                 name: 'Oppdragsdetaljer__c'
             },
             state: {
-                c__recordId: appointmentId
+                c__recordId: appointmentId,
+                c__backTo: 'appointmentList'
             }
         });
     }
