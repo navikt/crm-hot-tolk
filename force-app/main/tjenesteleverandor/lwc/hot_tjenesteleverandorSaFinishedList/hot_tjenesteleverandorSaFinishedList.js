@@ -236,7 +236,7 @@ export default class Hot_tjenesteleverandorSaFinishedList extends NavigationMixi
         this[NavigationMixin.Navigate]({
             type: 'comm__namedPage',
             attributes: { name: 'Oppdragsdetaljer__c' },
-            state: { c__recordId: appointmentId }
+            state: { c__recordId: appointmentId, c__backTo: 'appointmentList' }
         });
     }
 

@@ -138,7 +138,7 @@ describe('c-hot-tjenesteleverandor-sa-accepted-list', () => {
             {
                 type: 'comm__namedPage',
                 attributes: { name: 'Oppdragsdetaljer__c' },
-                state: { c__recordId: APPOINTMENT.Id }
+                state: { c__recordId: APPOINTMENT.Id, c__backTo: 'appointmentList' }
             },
             undefined
         );

@@ -267,7 +267,7 @@ describe('c-hot-tjenesteleverandor-sa-transferred-list', () => {
             {
                 type: 'comm__namedPage',
                 attributes: { name: 'Oppdragsdetaljer__c' },
-                state: { c__recordId: APPOINTMENTS[0].Id }
+                state: { c__recordId: APPOINTMENTS[0].Id, c__backTo: 'appointmentList' }
             },
             undefined
         );

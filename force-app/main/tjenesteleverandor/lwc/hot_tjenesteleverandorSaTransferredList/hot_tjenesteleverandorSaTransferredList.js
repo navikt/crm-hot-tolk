@@ -441,7 +441,8 @@ export default class Hot_tjenesteleverandorSaTransferredList extends NavigationM
                 name: 'Oppdragsdetaljer__c'
             },
             state: {
-                c__recordId: appointmentId
+                c__recordId: appointmentId,
+                c__backTo: 'appointmentList'
             }
         });
     }

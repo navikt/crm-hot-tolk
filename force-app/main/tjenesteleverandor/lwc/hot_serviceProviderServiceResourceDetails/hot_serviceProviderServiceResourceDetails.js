@@ -113,6 +113,7 @@ const TAG_DEFINITIONS = [
 export default class Hot_serviceProviderServiceResourceDetails extends NavigationMixin(LightningElement) {
     routeRecordId;
     serviceAppointmentId;
+    backTo;
     recordData;
     qualifications;
     appointments;
@@ -145,6 +146,7 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
         }
 
         this.serviceAppointmentId = pageReference.state?.c__serviceAppointmentId;
+        this.backTo = pageReference.state?.c__backTo;
         const recordId = pageReference.state?.c__recordId;
         if (recordId !== this.routeRecordId || !recordId) {
             this.recordData = undefined;
@@ -354,7 +356,7 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
         this[NavigationMixin.Navigate]({
             type: 'comm__namedPage',
             attributes: { name: 'Oppdragsdetaljer__c' },
-            state: { c__recordId: appointmentId }
+            state: { c__recordId: appointmentId, c__returnServiceResourceId: this.recordId }
         });
     }
 
@@ -415,7 +417,10 @@ export default class Hot_serviceProviderServiceResourceDetails extends Navigatio
     }
 
     get backButtonLabel() {
-        return this.serviceAppointmentId ? 'Tilbake til oppdragsdetaljer' : 'Tilbake til tjenesteressurser';
+        if (this.serviceAppointmentId) {
+            return 'Tilbake til oppdragsdetaljer';
+        }
+        return this.backTo === 'resourceList' ? 'Tilbake til tjenesteressurser' : 'Tilbake';
     }
 
     handleBack() {
