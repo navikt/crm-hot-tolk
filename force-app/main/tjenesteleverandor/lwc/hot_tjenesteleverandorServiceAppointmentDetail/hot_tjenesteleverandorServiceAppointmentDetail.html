@@ -375,6 +375,39 @@
                             <p class="message-body multiline-value">{messageToServiceProvider}</p>
                         </section>
                     </template>
+                    <template lwc:if={hasDeviatingPlannedTime}>
+                        <section class="detail-card compact-card" aria-labelledby="planned-time-heading">
+                            <h2 id="planned-time-heading" class="card-heading">Planlagt tid</h2>
+                            <dl class="time-grid">
+                                <div class="data-row">
+                                    <dt>Planlagt starttid</dt>
+                                    <dd>
+                                        <lightning-formatted-date-time
+                                            value={plannedStartTime}
+                                            year="numeric"
+                                            month="2-digit"
+                                            day="2-digit"
+                                            hour="2-digit"
+                                            minute="2-digit"
+                                        ></lightning-formatted-date-time>
+                                    </dd>
+                                </div>
+                                <div class="data-row">
+                                    <dt>Planlagt sluttid</dt>
+                                    <dd>
+                                        <lightning-formatted-date-time
+                                            value={plannedEndTime}
+                                            year="numeric"
+                                            month="2-digit"
+                                            day="2-digit"
+                                            hour="2-digit"
+                                            minute="2-digit"
+                                        ></lightning-formatted-date-time>
+                                    </dd>
+                                </div>
+                            </dl>
+                        </section>
+                    </template>
                     <section class="detail-card compact-card" aria-labelledby="ordered-time-heading">
                         <h2 id="ordered-time-heading" class="card-heading">Bestilt tid</h2>
                         <dl class="time-grid">

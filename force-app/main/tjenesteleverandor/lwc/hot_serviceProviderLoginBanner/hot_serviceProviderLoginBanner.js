@@ -13,6 +13,10 @@ import { refreshApex } from '@salesforce/apex';
 import { formatDatetime } from 'c/datetimeFormatterNorwegianTime';
 
 const USER_FIELDS = [FIRST_NAME_FIELD, LAST_NAME_FIELD];
+const RELATED_OBJECT_PATHS = {
+    threadTjenesteleverandor: '/samtaler?recordId=',
+    serviceAppointment: '/oppdragsdetaljer?c__recordId='
+};
 
 export default class Hot_serviceProviderLoginBanner extends NavigationMixin(LightningElement) {
     LeaveIcon = icons + '/Law_and_security/Leave.svg';
@@ -30,14 +34,15 @@ export default class Hot_serviceProviderLoginBanner extends NavigationMixin(Ligh
         const { error, data } = result;
         if (data) {
             this.notifications = data.map((notification) => {
-                const threadId = notification.HOT_RelatedObject__c;
+                const relatedObjectId = notification.HOT_RelatedObject__c;
+                const relatedObjectPath = RELATED_OBJECT_PATHS[notification.HOT_RelatedObjectType__c];
                 return {
                     id: notification.Id,
                     title: notification.HOT_Subject__c,
                     text: notification.HOT_NotificationText__c,
                     url:
-                        notification.HOT_RelatedObjectType__c === 'threadTjenesteleverandor' && threadId
-                            ? `${basePath}/samtaler?recordId=${encodeURIComponent(threadId)}`
+                        relatedObjectPath && relatedObjectId
+                            ? `${basePath}${relatedObjectPath}${encodeURIComponent(relatedObjectId)}`
                             : undefined,
                     createdDate: formatDatetime(notification.CreatedDate),
                     isRead: notification.HOT_IsRead__c
