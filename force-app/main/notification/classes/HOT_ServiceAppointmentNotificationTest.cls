@@ -1,5 +1,10 @@
 @IsTest
 private class HOT_ServiceAppointmentNotificationTest {
+    private static final String NAV_DISPATCHER_PROFILE = 'HOT Tolk Formidler';
+    // 09.00–11.00 norsk tid
+    private static final Datetime ORDERED_START = Datetime.newInstanceGmt(2036, 3, 12, 8, 0, 0);
+    private static final Datetime ORDERED_END = Datetime.newInstanceGmt(2036, 3, 12, 10, 0, 0);
+
     @testSetup
     static void setup() {
         OperatingHours operatingHours = HOT_TestDataFactory.createOperatingHours();
@@ -1149,5 +1154,317 @@ private class HOT_ServiceAppointmentNotificationTest {
             [SELECT COUNT() FROM HOT_Notification__c],
             'There should be 0 notification records after interpreter type change'
         );
+    }
+
+    @IsTest
+    private static void navChangesPlannedTimeTest() {
+        User recipient = [SELECT Id FROM User WHERE LastName = 'user' LIMIT 1];
+        User navDispatcher = insertUserWithProfile('navform', NAV_DISPATCHER_PROFILE);
+        ServiceAppointment sa = acceptServiceAppointments(recipient)[0];
+
+        Test.startTest();
+        System.runAs(navDispatcher) {
+            update new ServiceAppointment(
+                Id = sa.Id,
+                SchedStartTime = ORDERED_START.addHours(1),
+                SchedEndTime = ORDERED_END.addHours(1)
+            );
+        }
+        Test.stopTest();
+
+        assertNavChangeNotification(sa, recipient, 'Tidspunktet ble endret til 12.03.2036 10.00–12.00');
+    }
+
+    @IsTest
+    private static void navChangesOrderedTimeAcrossMidnightTest() {
+        User recipient = [SELECT Id FROM User WHERE LastName = 'user' LIMIT 1];
+        User navDispatcher = insertUserWithProfile('navform', NAV_DISPATCHER_PROFILE);
+        ServiceAppointment sa = acceptServiceAppointments(recipient)[0];
+
+        Test.startTest();
+        System.runAs(navDispatcher) {
+            update new ServiceAppointment(
+                Id = sa.Id,
+                EarliestStartTime = ORDERED_START.addHours(14),
+                DueDate = ORDERED_END.addHours(14)
+            );
+        }
+        Test.stopTest();
+
+        assertNavChangeNotification(sa, recipient, 'Tidspunktet ble endret til 12.03.2036 23.00 – 13.03.2036 01.00');
+    }
+
+    @IsTest
+    private static void navChangesWorkTypeTest() {
+        User recipient = [SELECT Id FROM User WHERE LastName = 'user' LIMIT 1];
+        User navDispatcher = insertUserWithProfile('navform', NAV_DISPATCHER_PROFILE);
+        ServiceAppointment sa = acceptServiceAppointments(recipient)[0];
+        WorkType newWorkType = HOT_TestDataFactory.createWorkType('Ny tolkemetode');
+        insert newWorkType;
+
+        Test.startTest();
+        System.runAs(navDispatcher) {
+            update new ServiceAppointment(Id = sa.Id, WorkTypeId = newWorkType.Id);
+        }
+        Test.stopTest();
+
+        assertNavChangeNotification(sa, recipient, 'Tolkemetode ble endret til Ny tolkemetode');
+    }
+
+    @IsTest
+    private static void navChangesAddressInBulkTest() {
+        User recipient = [SELECT Id FROM User WHERE LastName = 'user' LIMIT 1];
+        User navDispatcher = insertUserWithProfile('navform', NAV_DISPATCHER_PROFILE);
+        List<ServiceAppointment> serviceAppointments = acceptServiceAppointments(recipient);
+        System.assertEquals(3, serviceAppointments.size(), 'Expected 3 service appointments from setup');
+
+        serviceAppointments[0].Street = 'Nygata 2';
+        serviceAppointments[1].Street = null;
+        serviceAppointments[1].PostalCode = null;
+        serviceAppointments[1].City = null;
+        serviceAppointments[2].Street = 'a'.repeat(250);
+        Test.startTest();
+        System.runAs(navDispatcher) {
+            update serviceAppointments;
+        }
+        Test.stopTest();
+
+        assertNavChangeNotification(serviceAppointments[0], recipient, 'Adressen ble endret til Nygata 2, 0150 Oslo');
+        assertNavChangeNotification(serviceAppointments[1], recipient, 'Adressen ble fjernet');
+        String longText = 'Adressen ble endret til ' + 'a'.repeat(250);
+        assertNavChangeNotification(serviceAppointments[2], recipient, longText.substring(0, 254) + '…');
+    }
+
+    @IsTest
+    private static void navChangesSeveralFieldsTest() {
+        User recipient = [SELECT Id FROM User WHERE LastName = 'user' LIMIT 1];
+        User navDispatcher = insertUserWithProfile('navform', NAV_DISPATCHER_PROFILE);
+        ServiceAppointment sa = acceptServiceAppointments(recipient)[0];
+        WorkType newWorkType = HOT_TestDataFactory.createWorkType('Ny tolkemetode');
+        insert newWorkType;
+
+        Test.startTest();
+        System.runAs(navDispatcher) {
+            update new ServiceAppointment(
+                Id = sa.Id,
+                SchedStartTime = ORDERED_START.addHours(1),
+                SchedEndTime = ORDERED_END.addHours(1),
+                WorkTypeId = newWorkType.Id,
+                Street = 'Nygata 2'
+            );
+        }
+        Test.stopTest();
+
+        assertNavChangeNotification(
+            sa,
+            recipient,
+            'Tidspunktet ble endret til 12.03.2036 10.00–12.00\n' +
+                'Tolkemetode ble endret til Ny tolkemetode\n' +
+                'Adressen ble endret til Nygata 2, 0150 Oslo'
+        );
+    }
+
+    @IsTest
+    private static void navDerivedPlannedTimeChangeTest() {
+        User recipient = [SELECT Id FROM User WHERE LastName = 'user' LIMIT 1];
+        User navDispatcher = insertUserWithProfile('navform', NAV_DISPATCHER_PROFILE);
+        List<ServiceAppointment> serviceAppointments = acceptServiceAppointments(recipient);
+        ServiceAppointment actualTimeSa = serviceAppointments[0];
+        ServiceAppointment statusNoneSa = serviceAppointments[1];
+        update new ServiceAppointment(
+            Id = statusNoneSa.Id,
+            Status = 'Scheduled',
+            SchedStartTime = ORDERED_START.addHours(1),
+            SchedEndTime = ORDERED_END.addHours(1)
+        );
+
+        // Adressen endres samtidig for å vise at kun tidslinjen utelates
+        Test.startTest();
+        System.runAs(navDispatcher) {
+            update new List<ServiceAppointment>{
+                new ServiceAppointment(
+                    Id = actualTimeSa.Id,
+                    ActualStartTime = ORDERED_START.addHours(1),
+                    ActualEndTime = ORDERED_END.addHours(1),
+                    Street = 'Nygata 2'
+                ),
+                new ServiceAppointment(Id = statusNoneSa.Id, Status = 'None', Street = 'Nygata 2')
+            };
+        }
+        Test.stopTest();
+
+        Map<Id, ServiceAppointment> updatedById = new Map<Id, ServiceAppointment>(
+            [SELECT SchedStartTime FROM ServiceAppointment WHERE Id IN :serviceAppointments]
+        );
+        System.assertEquals(
+            ORDERED_START.addHours(1),
+            updatedById.get(actualTimeSa.Id).SchedStartTime,
+            'Actual time should overwrite planned time'
+        );
+        System.assertEquals(
+            ORDERED_START,
+            updatedById.get(statusNoneSa.Id).SchedStartTime,
+            'Status None should reset planned time to ordered time'
+        );
+        assertNavChangeNotification(actualTimeSa, recipient, 'Adressen ble endret til Nygata 2, 0150 Oslo');
+        assertNavChangeNotification(statusNoneSa, recipient, 'Adressen ble endret til Nygata 2, 0150 Oslo');
+    }
+
+    @IsTest
+    private static void navChangesOutsideCriteriaTest() {
+        User recipient = [SELECT Id FROM User WHERE LastName = 'user' LIMIT 1];
+        User navDispatcher = insertUserWithProfile('navform', NAV_DISPATCHER_PROFILE);
+        List<ServiceAppointment> serviceAppointments = acceptServiceAppointments(recipient);
+        serviceAppointments[0].HOT_TjenesteleverandorStatus__c = 'Transferred';
+        serviceAppointments[2].HOT_TLDispatcher__c = null;
+        update serviceAppointments;
+
+        Test.startTest();
+        System.runAs(navDispatcher) {
+            update new List<ServiceAppointment>{
+                new ServiceAppointment(Id = serviceAppointments[0].Id, Street = 'Ikke akseptert'),
+                new ServiceAppointment(Id = serviceAppointments[1].Id, Description = 'Ny beskrivelse'),
+                new ServiceAppointment(Id = serviceAppointments[2].Id, Street = 'Uten TL-formidler')
+            };
+        }
+        Test.stopTest();
+
+        System.assertEquals(0, getNavChangeNotifications(serviceAppointments).size(), 'Expected no notifications');
+    }
+
+    @IsTest
+    private static void changesByOtherProfileTest() {
+        User recipient = [SELECT Id FROM User WHERE LastName = 'user' LIMIT 1];
+        User otherUser = insertUserWithProfile('annen', 'System Administrator');
+        List<ServiceAppointment> serviceAppointments = acceptServiceAppointments(recipient);
+
+        Test.startTest();
+        System.runAs(otherUser) {
+            update new ServiceAppointment(Id = serviceAppointments[0].Id, Street = 'Nygata 2');
+        }
+        Test.stopTest();
+
+        System.assertEquals(0, getNavChangeNotifications(serviceAppointments).size(), 'Expected no notifications');
+    }
+
+    @IsTest
+    private static void changesByServiceProviderTest() {
+        User recipient = [SELECT Id FROM User WHERE LastName = 'user' LIMIT 1];
+        User serviceProvider = insertUserWithProfile('tlform', 'HOT Tolk Tjenesteleverandør');
+        List<ServiceAppointment> serviceAppointments = acceptServiceAppointments(recipient);
+        insert new ServiceAppointmentShare(
+            ParentId = serviceAppointments[0].Id,
+            UserOrGroupId = serviceProvider.Id,
+            AccessLevel = 'Edit'
+        );
+
+        Test.startTest();
+        System.runAs(serviceProvider) {
+            update new ServiceAppointment(Id = serviceAppointments[0].Id, Street = 'Nygata 2');
+        }
+        Test.stopTest();
+
+        System.assertEquals(0, getNavChangeNotifications(serviceAppointments).size(), 'Expected no notifications');
+    }
+
+    private static User insertUserWithProfile(String lastName, String profileName) {
+        myTriggers.disable(UserPermissionSetAssignmentHandler.class);
+        List<Profile> profiles = [SELECT Id, UserType FROM Profile WHERE Name = :profileName];
+        if (profiles.isEmpty()) {
+            // Profilen finnes ikke i alle orger
+            profiles = [SELECT Id, UserType FROM Profile WHERE Id = :UserInfo.getProfileId()];
+        }
+        User user = HOT_TestDataFactory.createUser(lastName, profiles[0]);
+        if (profiles[0].UserType != 'Standard') {
+            user.ContactId = createPortalContactId();
+        }
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert user;
+        }
+        assignPermissionSet(user.Id, profiles[0].UserType == 'Standard' ? 'HOT_Admin' : 'HOT_Tolk_Tjenesteleverandor');
+        return user;
+    }
+
+    private static void assignPermissionSet(Id userId, String permissionSetName) {
+        myTriggers.disable(UserPermissionSetAssignmentHandler.class);
+        PermissionSet permissionSet = [SELECT Id FROM PermissionSet WHERE Name = :permissionSetName LIMIT 1];
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            insert new PermissionSetAssignment(AssigneeId = userId, PermissionSetId = permissionSet.Id);
+        }
+    }
+
+    private static Id createPortalContactId() {
+        // Eieren av kontoen må ha en rolle for at det skal kunne opprettes en portalbruker
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            UserRole role = new UserRole(Name = 'Test Rolle', DeveloperName = 'Test_Rolle');
+            insert role;
+            update new User(Id = UserInfo.getUserId(), UserRoleId = role.Id);
+        }
+        Person__c person = new Person__c(
+            Name = '1',
+            INT_FirstName__c = 'Person',
+            INT_LastName__c = '1',
+            INT_Confidential__c = 'UGRADERT'
+        );
+        insert person;
+        return [SELECT PersonContactId FROM Account WHERE CRM_Person__c = :person.Id LIMIT 1].PersonContactId;
+    }
+
+    private static List<ServiceAppointment> acceptServiceAppointments(User recipient) {
+        List<ServiceAppointment> serviceAppointments = [
+            SELECT Id, AppointmentNumber
+            FROM ServiceAppointment
+            WHERE Subject = 'subject'
+            ORDER BY AppointmentNumber
+        ];
+        for (ServiceAppointment sa : serviceAppointments) {
+            sa.HOT_TjenesteleverandorStatus__c = 'Accepted';
+            sa.HOT_TLDispatcher__c = recipient.Id;
+            sa.EarliestStartTime = ORDERED_START;
+            sa.DueDate = ORDERED_END;
+            sa.Street = 'Gamlegata 1';
+            sa.PostalCode = '0150';
+            sa.City = 'Oslo';
+        }
+        update serviceAppointments;
+        System.assertEquals(
+            0,
+            getNavChangeNotifications(serviceAppointments).size(),
+            'There should be no notifications before the Nav change'
+        );
+        return serviceAppointments;
+    }
+
+    private static List<HOT_Notification__c> getNavChangeNotifications(List<ServiceAppointment> serviceAppointments) {
+        Set<String> serviceAppointmentIds = new Set<String>();
+        for (ServiceAppointment sa : serviceAppointments) {
+            serviceAppointmentIds.add(sa.Id);
+        }
+        return [
+            SELECT HOT_Subject__c, HOT_NotificationText__c, HOT_RelatedObjectType__c, Tjenesteleverandor__c
+            FROM HOT_Notification__c
+            WHERE HOT_RelatedObject__c IN :serviceAppointmentIds AND Tjenesteleverandor__c != NULL
+        ];
+    }
+
+    private static void assertNavChangeNotification(ServiceAppointment sa, User recipient, String expectedText) {
+        List<HOT_Notification__c> notifications = getNavChangeNotifications(new List<ServiceAppointment>{ sa });
+        if ([SELECT COUNT() FROM Profile WHERE Name = :NAV_DISPATCHER_PROFILE] == 0) {
+            System.assertEquals(
+                0,
+                notifications.size(),
+                'Only the Nav dispatcher profile should trigger notifications'
+            );
+            return;
+        }
+        System.assertEquals(1, notifications.size(), 'Expected exactly one notification per service appointment');
+        System.assertEquals(recipient.Id, notifications[0].Tjenesteleverandor__c, 'Wrong recipient');
+        System.assertEquals('serviceAppointment', notifications[0].HOT_RelatedObjectType__c, 'Wrong related type');
+        System.assertEquals(
+            'Nav har gjort endring på oppdraget ' + sa.AppointmentNumber,
+            notifications[0].HOT_Subject__c,
+            'Wrong title'
+        );
+        System.assertEquals(expectedText, notifications[0].HOT_NotificationText__c, 'Wrong text');
     }
 }

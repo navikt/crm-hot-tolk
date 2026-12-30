@@ -50,7 +50,7 @@ jest.mock(
     { virtual: true }
 );
 
-async function renderNotification(type, threadId) {
+async function renderNotification(type, relatedObjectId) {
     const element = createElement('c-hot-service-provider-login-banner', { is: HotServiceProviderLoginBanner });
     document.body.appendChild(element);
     getMyNotifications.emit([
@@ -58,7 +58,7 @@ async function renderNotification(type, threadId) {
             Id: 'notification-id',
             HOT_Subject__c: 'Ny melding',
             HOT_RelatedObjectType__c: type,
-            HOT_RelatedObject__c: threadId,
+            HOT_RelatedObject__c: relatedObjectId,
             HOT_IsRead__c: true,
             CreatedDate: '2026-01-01T10:00:00Z'
         }
@@ -124,9 +124,17 @@ describe('supplier notification links', () => {
         expect(notification.getAttribute('href')).toBe('/leverandor/s/samtaler?recordId=thread-id');
     });
 
+    it('links a service appointment notification to the appointment details under the portal base path', async () => {
+        const notification = await renderNotification('serviceAppointment', 'appointment-id');
+
+        expect(notification.tagName).toBe('A');
+        expect(notification.getAttribute('href')).toBe('/leverandor/s/oppdragsdetaljer?c__recordId=appointment-id');
+    });
+
     it.each([
         ['a thread notification without an ID', 'threadTjenesteleverandor', null],
-        ['a non-thread notification', 'serviceAppointment', 'appointment-id']
+        ['a service appointment notification without an ID', 'serviceAppointment', null],
+        ['a notification with an unknown type', 'noServiceAppointment', 'appointment-id']
     ])('renders %s without a link', async (_description, type, recordId) => {
         const notification = await renderNotification(type, recordId);
 

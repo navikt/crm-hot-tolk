@@ -368,6 +368,123 @@ public without sharing class HOT_ServiceAppointmentNotification {
         }
     }
 
+    // Varsler TL-formidler når Nav-formidler endrer tid, tolkemetode eller adresse på et akseptert oppdrag
+    public static void notifyServiceProviderOnNavChanges(
+        List<ServiceAppointment> serviceAppointments,
+        Map<Id, sObject> triggerOldMap
+    ) {
+        try {
+            List<HOT_Notification__c> notifications = new List<HOT_Notification__c>();
+            for (ServiceAppointment serviceAppointment : serviceAppointments) {
+                ServiceAppointment oldServiceAppointment = (ServiceAppointment) triggerOldMap.get(
+                    serviceAppointment.Id
+                );
+                if (
+                    serviceAppointment.HOT_TjenesteleverandorStatus__c != 'Accepted' ||
+                    serviceAppointment.HOT_TLDispatcher__c == null
+                ) {
+                    continue;
+                }
+                String changeText = getNavChangeText(serviceAppointment, oldServiceAppointment);
+                if (String.isNotBlank(changeText)) {
+                    notifications.addAll(
+                        notifyServiceProvider(
+                            serviceAppointment,
+                            new NotificationContent(
+                                'Nav har gjort endring på oppdraget ' + serviceAppointment.AppointmentNumber,
+                                changeText
+                            )
+                        )
+                    );
+                }
+            }
+            if (!notifications.isEmpty() && isCurrentUserNavDispatcher()) {
+                insert notifications;
+            }
+        } catch (Exception e) {
+            handleException(e);
+        }
+    }
+
+    private static Boolean isCurrentUserNavDispatcher() {
+        User currentUser = [SELECT Profile.Name FROM User WHERE Id = :UserInfo.getUserId() LIMIT 1];
+        return currentUser.Profile.Name == 'HOT Tolk Formidler';
+    }
+
+    private static String getNavChangeText(
+        ServiceAppointment serviceAppointment,
+        ServiceAppointment oldServiceAppointment
+    ) {
+        List<String> changes = new List<String>();
+        if (isPlannedTimeChanged(serviceAppointment, oldServiceAppointment)) {
+            changes.add(
+                'Tidspunktet ble endret til ' +
+                formatPlannedTime(serviceAppointment.SchedStartTime, serviceAppointment.SchedEndTime)
+            );
+        }
+        addFieldChange(
+            changes,
+            'Tolkemetode',
+            serviceAppointment.HOT_WorkTypeName__c,
+            oldServiceAppointment.HOT_WorkTypeName__c
+        );
+        // Adressen er lengst og står sist, slik at det er den som eventuelt kortes ned
+        addFieldChange(
+            changes,
+            'Adressen',
+            serviceAppointment.HOT_AddressFormated__c,
+            oldServiceAppointment.HOT_AddressFormated__c
+        );
+
+        String changeText = String.join(changes, '\n');
+        Integer maxLength = 255;
+        return changeText.length() > maxLength ? changeText.substring(0, maxLength - 1) + '…' : changeText;
+    }
+
+    private static void addFieldChange(List<String> changes, String label, String newValue, String oldValue) {
+        if ((newValue ?? '') == (oldValue ?? '')) {
+            return;
+        }
+        changes.add(label + (String.isBlank(newValue) ? ' ble fjernet' : ' ble endret til ' + newValue));
+    }
+
+    private static Boolean isPlannedTimeChanged(
+        ServiceAppointment serviceAppointment,
+        ServiceAppointment oldServiceAppointment
+    ) {
+        if (
+            serviceAppointment.SchedStartTime == null ||
+            serviceAppointment.SchedEndTime == null ||
+            (serviceAppointment.SchedStartTime == oldServiceAppointment.SchedStartTime &&
+            serviceAppointment.SchedEndTime == oldServiceAppointment.SchedEndTime)
+        ) {
+            return false;
+        }
+        if (
+            serviceAppointment.EarliestStartTime != oldServiceAppointment.EarliestStartTime ||
+            serviceAppointment.DueDate != oldServiceAppointment.DueDate
+        ) {
+            return true;
+        }
+        // HOT_ServiceAppointmentHandler overskriver planlagt tid ved registrering av faktisk tid og ved status None
+        Boolean isActualTimeChanged =
+            serviceAppointment.ActualStartTime != oldServiceAppointment.ActualStartTime ||
+            serviceAppointment.ActualEndTime != oldServiceAppointment.ActualEndTime;
+        Boolean isResetToNone =
+            serviceAppointment.Status == 'None' &&
+            serviceAppointment.Status != oldServiceAppointment.Status;
+        return !isActualTimeChanged && !isResetToNone;
+    }
+
+    private static String formatPlannedTime(Datetime startTime, Datetime endTime) {
+        String timeZone = 'Europe/Oslo';
+        String startDate = startTime.format('dd.MM.yyyy', timeZone);
+        String endDate = endTime.format('dd.MM.yyyy', timeZone);
+        String startText = startDate + ' ' + startTime.format('HH.mm', timeZone);
+        String endText = endTime.format('HH.mm', timeZone);
+        return startDate == endDate ? startText + '–' + endText : startText + ' – ' + endDate + ' ' + endText;
+    }
+
     private class NotificationContent {
         String title;
         String body;

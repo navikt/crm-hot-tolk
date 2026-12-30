@@ -44,6 +44,8 @@ import HOT_IS_RELEASED_TO_FREELANCE_FIELD from '@salesforce/schema/ServiceAppoin
 import HOT_TJENESTELEVERANDOR_DEADLINE_FIELD from '@salesforce/schema/ServiceAppointment.HOT_TjenesteleverandorDeadline__c';
 import EARLIEST_START_TIME_FIELD from '@salesforce/schema/ServiceAppointment.EarliestStartTime';
 import DUE_DATE_FIELD from '@salesforce/schema/ServiceAppointment.DueDate';
+import SCHED_START_TIME_FIELD from '@salesforce/schema/ServiceAppointment.SchedStartTime';
+import SCHED_END_TIME_FIELD from '@salesforce/schema/ServiceAppointment.SchedEndTime';
 import HOT_CANCEL_COMMENT_FIELD from '@salesforce/schema/ServiceAppointment.HOT_CancelComment__c';
 import HOT_CANCELED_BY_INTERPRETER_FIELD from '@salesforce/schema/ServiceAppointment.HOT_CanceledByInterpreter__c';
 import HOT_CANCELED_DATE_FIELD from '@salesforce/schema/ServiceAppointment.HOT_CanceledDate__c';
@@ -58,7 +60,12 @@ const CANCELLATION_FIELDS = [
 const TRANSFERRED_LIST_REFRESH_KEY = 'tjenesteleverandorTransferredListRefresh';
 const ACCEPTED_LIST_REFRESH_KEY = 'tjenesteleverandorAcceptedListRefresh';
 const RESERVED_LIST_REFRESH_KEY = 'tjenesteleverandorReservedListRefresh';
-const PERSON_INFORMATION_FIELDS = [HOT_PERSON_RESERVATIONS_FIELD, HOT_PERSON_LANGUAGE_AND_COMMUNICATION_METHODS_FIELD];
+const OPTIONAL_FIELDS = [
+    HOT_PERSON_RESERVATIONS_FIELD,
+    HOT_PERSON_LANGUAGE_AND_COMMUNICATION_METHODS_FIELD,
+    SCHED_START_TIME_FIELD,
+    SCHED_END_TIME_FIELD
+];
 
 const TAG_DEFINITIONS = [
     { id: 'acute', field: HOT_IS_ACUTE_FIELD, label: 'Akuttvaktoppdrag', color: 'danger' },
@@ -200,7 +207,7 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
         }
     }
 
-    @wire(getRecord, { recordId: '$effectiveRecordId', fields: FIELDS, optionalFields: PERSON_INFORMATION_FIELDS })
+    @wire(getRecord, { recordId: '$effectiveRecordId', fields: FIELDS, optionalFields: OPTIONAL_FIELDS })
     wiredRecord({ data, error }) {
         if (data) {
             this.recordData = data;
@@ -417,6 +424,9 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
     }
 
     get highlightPanelTime() {
+        if (this.hasDeviatingPlannedTime) {
+            return formatDatetimeinterval(this.plannedStartTime, this.plannedEndTime).replace(', ', ' ');
+        }
         if (!this.earliestStartTime || !this.dueDate) {
             return this.displayValue(null);
         }
@@ -523,6 +533,24 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     get dueDate() {
         return this.getFieldValue(DUE_DATE_FIELD);
+    }
+
+    get plannedStartTime() {
+        return this.getFieldValue(SCHED_START_TIME_FIELD);
+    }
+
+    get plannedEndTime() {
+        return this.getFieldValue(SCHED_END_TIME_FIELD);
+    }
+
+    get hasDeviatingPlannedTime() {
+        if (!this.plannedStartTime || !this.plannedEndTime) {
+            return false;
+        }
+        const isSameTime = (first, second) => new Date(first).getTime() === new Date(second).getTime();
+        return (
+            !isSameTime(this.plannedStartTime, this.earliestStartTime) || !isSameTime(this.plannedEndTime, this.dueDate)
+        );
     }
 
     get dayOfWeek() {

@@ -364,6 +364,10 @@ public without sharing class HOT_ServiceAppointmentHandler extends MyTriggers {
             (List<ServiceAppointment>) records,
             triggerOldMap
         );
+        HOT_ServiceAppointmentNotification.notifyServiceProviderOnNavChanges(
+            (List<ServiceAppointment>) records,
+            triggerOldMap
+        );
         HOT_EventController.updateServiceAppointmentEvents((List<ServiceAppointment>) records, triggerOldMap);
 
         if (serviceAppointmentsToRemoveAssignedResource.size() > 0) {
