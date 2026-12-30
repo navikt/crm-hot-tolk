@@ -376,15 +376,27 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
             {
                 label: 'Registrer ønsket tolk',
                 value: 'wanted-registration',
+                styling: 'primary',
                 show: this.showWantedRegistrationAction
             },
             {
                 label: 'Reserver eller tildel tolk',
                 value: 'assign-or-reserve',
+                styling: 'primary',
                 show: this.showAssignOrReserveButton
             },
-            { label: 'Endre tolk', value: 'change-interpreter', show: this.showChangeInterpreterAction },
-            { label: 'Fjern tolk', value: 'remove-interpreter', show: this.showRemoveInterpreterAction }
+            {
+                label: 'Endre tolk',
+                value: 'change-interpreter',
+                styling: 'primary',
+                show: this.showChangeInterpreterAction
+            },
+            {
+                label: 'Fjern tolk',
+                value: 'remove-interpreter',
+                styling: 'danger',
+                show: this.showRemoveInterpreterAction
+            }
         ]
             .filter((button) => button.show)
             .map((button) => ({ ...button, disabled: this.areAssignmentActionsDisabled }));
