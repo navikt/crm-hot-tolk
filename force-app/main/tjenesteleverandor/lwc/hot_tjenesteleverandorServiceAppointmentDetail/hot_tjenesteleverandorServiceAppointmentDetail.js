@@ -195,10 +195,17 @@ export default class HotTjenesteleverandorServiceAppointmentDetail extends Navig
 
     @wire(CurrentPageReference)
     handlePageReference(pageReference) {
+        const isDetailsPage =
+            pageReference?.type === 'comm__namedPage' && pageReference.attributes?.name === 'Oppdragsdetaljer__c';
+
+        if (!isDetailsPage) {
+            return;
+        }
+
         const previousId = this.effectiveRecordId;
-        this.routeRecordId = pageReference?.state?.c__recordId;
-        this.backTo = pageReference?.state?.c__backTo;
-        this.returnServiceResourceId = pageReference?.state?.c__returnServiceResourceId;
+        this.routeRecordId = pageReference.state?.c__recordId;
+        this.backTo = pageReference.state?.c__backTo;
+        this.returnServiceResourceId = pageReference.state?.c__returnServiceResourceId;
         if (previousId !== this.effectiveRecordId) {
             this.assignedResourceResult = undefined;
         }
